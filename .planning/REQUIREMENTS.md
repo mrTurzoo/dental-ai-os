@@ -1,0 +1,167 @@
+# Requirements: Dental AI OS
+
+**Defined:** 2026-04-25
+**Core Value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
+
+## v1 Requirements
+
+### Foundation
+
+- [ ] **FND-01**: Clinic owner can operate inside a clinic workspace stored as an explicit tenant with a unique slug, status, and timezone
+- [ ] **FND-02**: Authorized staff actions and clinic-owned records are always scoped through `clinicId`-backed models and queries
+- [ ] **FND-03**: Developers can load synthetic clinic, staff, and patient seed data without using real patient information
+- [ ] **FND-04**: Authenticated users cannot reach clinic data until a valid clinic membership resolves current clinic context
+
+### Clinic Settings
+
+- [ ] **CLN-01**: Clinic owner can view the current clinic profile and settings for their clinic
+- [ ] **CLN-02**: Clinic owner can update clinic identity, contact, and timezone settings
+- [ ] **CLN-03**: Clinic owner can update clinic business hours used by downstream scheduling workflows
+- [ ] **CLN-04**: Clinic owner can update appointment slot defaults used by downstream scheduling workflows
+- [ ] **CLN-05**: Clinic owner can update billing and invoice defaults used by downstream billing workflows
+
+### Staff Roles
+
+- [ ] **STAF-01**: Clinic owner can invite or create staff memberships within the current clinic
+- [ ] **STAF-02**: Authorized admin can assign one MVP role to each clinic membership
+- [ ] **STAF-03**: Users with inactive or missing clinic membership cannot access clinic routes or actions
+- [ ] **STAF-04**: Authorized actions are enforced through shared clinic-scoped capabilities rather than scattered inline role checks
+- [ ] **STAF-05**: Billing and AI review permissions are more restrictive than general patient viewing when required by the workflow
+
+### Dashboard
+
+- [ ] **DASH-01**: Staff member sees a clinic-scoped dashboard after sign-in
+- [ ] **DASH-02**: Dashboard shows near-term appointments and work queues appropriate to the current role
+- [ ] **DASH-03**: Dashboard shows accurate clinic-scoped counts for patients, treatments, billing records, and pending review work
+
+### Patient CRM
+
+- [ ] **PAT-01**: Authorized staff can create patient records using demo-only data
+- [ ] **PAT-02**: Authorized staff can search and list patients within the current clinic
+- [ ] **PAT-03**: Authorized staff can view patient detail with linked operational context
+- [ ] **PAT-04**: Authorized staff can update patient profile fields within their permitted scope
+- [ ] **PAT-05**: Authorized staff can archive patient records without destructive deletion
+
+### Appointments
+
+- [ ] **APT-01**: Authorized staff can create appointments linked to a valid clinic and patient
+- [ ] **APT-02**: Authorized staff can reschedule, cancel, and update appointment status
+- [ ] **APT-03**: Staff can view daily and near-term schedules scoped to the current clinic
+- [ ] **APT-04**: Appointment workflows validate same-clinic ownership across related records
+
+### Treatments
+
+- [ ] **TRT-01**: Authorized clinical staff can create treatment records linked to a clinic and patient
+- [ ] **TRT-02**: Treatment records can optionally link to appointments and assigned clinical staff
+- [ ] **TRT-03**: Authorized clinical staff can move treatments through valid workflow states
+- [ ] **TRT-04**: Treatment records support draft operational notes without implying autonomous clinical recommendations
+
+### Billing
+
+- [ ] **BILL-01**: Authorized billing staff can create billing records linked to clinic, patient, and appointment or treatment context
+- [ ] **BILL-02**: Billing records track line items, totals, adjustments, payment state, and balance due with decimal accuracy
+- [ ] **BILL-03**: Billing visibility and editing are more restricted than general patient viewing where appropriate
+
+### AI Assistant
+
+- [ ] **AI-01**: Authorized staff can request AI-generated operational drafts using minimized, non-sensitive, synthetic context only
+- [ ] **AI-02**: AI outputs are visibly labeled draft-only and require human review before operational use
+- [ ] **AI-03**: Authorized reviewers can approve, reject, or discard AI artifacts with status tracking
+- [ ] **AI-04**: Stored AI artifacts preserve sanitized provenance without raw sensitive payloads
+
+### Audit Logs
+
+- [ ] **AUD-01**: Patient, appointment, treatment, billing, and AI actions emit clinic-scoped audit events at action time
+- [ ] **AUD-02**: Audit summaries and metadata stay minimal and redacted
+- [ ] **AUD-03**: Authorized users can view clinic-scoped audit logs filtered by actor, module, entity, action, and date
+- [ ] **AUD-04**: Audit log visibility is read-only
+
+## v2 Requirements
+
+### Platform Expansion
+
+- **PLAT-01**: Clinic owner can manage multiple clinic locations under one parent organization
+- **PLAT-02**: Authorized admin can create custom permission sets beyond the MVP role model
+
+### Communications
+
+- **COMM-01**: Clinic can send production email or SMS reminders through integrated delivery channels
+- **COMM-02**: Patients can self-serve appointment booking and updates through a portal
+
+### Revenue And Integrations
+
+- **REV-01**: Billing staff can submit insurance claims through clearinghouse integrations
+- **REV-02**: Clinic can collect payments through a production payment gateway
+
+### Advanced Operations
+
+- **ADV-01**: Staff can manage imaging and radiograph workflows inside the platform
+- **ADV-02**: Managers can use advanced analytics, benchmarking, and forecasting views
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Autonomous diagnosis or treatment planning | Prohibited by product and AI policy |
+| Real patient data in development or testing | Violates demo-only privacy rules |
+| Payment gateway integration | Explicitly deferred beyond MVP |
+| Insurance clearinghouse workflows | Explicitly deferred beyond MVP |
+| Patient self-service portal | Outside the MVP's staff-first operational scope |
+| Native mobile apps | Web-first release only |
+| Imaging and radiographs | Outside the MVP's operational scope |
+| Enterprise parent-organization rollups | Excluded from the initial tenant model |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Pending |
+| CLN-01 | Phase 1 | Pending |
+| CLN-02 | Phase 1 | Pending |
+| CLN-03 | Phase 1 | Pending |
+| CLN-04 | Phase 1 | Pending |
+| CLN-05 | Phase 1 | Pending |
+| STAF-01 | Phase 2 | Pending |
+| STAF-02 | Phase 2 | Pending |
+| STAF-03 | Phase 2 | Pending |
+| STAF-04 | Phase 2 | Pending |
+| STAF-05 | Phase 2 | Pending |
+| DASH-01 | Phase 3 | Pending |
+| DASH-02 | Phase 3 | Pending |
+| DASH-03 | Phase 3 | Pending |
+| PAT-01 | Phase 4 | Pending |
+| PAT-02 | Phase 4 | Pending |
+| PAT-03 | Phase 4 | Pending |
+| PAT-04 | Phase 4 | Pending |
+| PAT-05 | Phase 4 | Pending |
+| APT-01 | Phase 5 | Pending |
+| APT-02 | Phase 5 | Pending |
+| APT-03 | Phase 5 | Pending |
+| APT-04 | Phase 5 | Pending |
+| TRT-01 | Phase 6 | Pending |
+| TRT-02 | Phase 6 | Pending |
+| TRT-03 | Phase 6 | Pending |
+| TRT-04 | Phase 6 | Pending |
+| BILL-01 | Phase 7 | Pending |
+| BILL-02 | Phase 7 | Pending |
+| BILL-03 | Phase 7 | Pending |
+| AI-01 | Phase 8 | Pending |
+| AI-02 | Phase 8 | Pending |
+| AI-03 | Phase 8 | Pending |
+| AI-04 | Phase 8 | Pending |
+| AUD-01 | Phase 9 | Pending |
+| AUD-02 | Phase 9 | Pending |
+| AUD-03 | Phase 9 | Pending |
+| AUD-04 | Phase 9 | Pending |
+
+**Coverage:**
+- v1 requirements: 41 total
+- Mapped to phases: 41
+- Unmapped: 0
+
+---
+*Requirements defined: 2026-04-25*
+*Last updated: 2026-04-25 after initial definition*
