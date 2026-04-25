@@ -74,5 +74,7 @@ export function hasCapability(
   role: StaffRole,
   capability: Capability,
 ): boolean {
-  return capabilitiesByRole[role].includes(capability);
+  const roleCapabilityList: readonly Capability[] = capabilitiesByRole[role];
+
+  return roleCapabilityList.includes(capability);
 }
