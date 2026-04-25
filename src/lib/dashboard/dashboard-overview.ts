@@ -1,0 +1,413 @@
+import "server-only";
+
+import { MembershipStatus } from "@prisma/client";
+
+import { getCurrentClinicContext } from "@/lib/auth/current-clinic";
+import {
+  type Capability,
+  type StaffRole,
+  getCapabilitiesForRole,
+  hasCapability,
+} from "@/lib/auth/capabilities";
+import { prisma } from "@/lib/db/prisma";
+
+const dashboardAccessError = "Unable to access the current clinic workspace.";
+
+export type DashboardModuleKey =
+  | "patients"
+  | "appointments"
+  | "treatments"
+  | "billing"
+  | "ai"
+  | "audit";
+
+export type DashboardReadinessStatus =
+  | "not_started"
+  | "foundation_ready"
+  | "available";
+
+export type DashboardSummaryItem = {
+  kind: "real_count" | "real_status";
+  label: string;
+  value: number | string;
+  detail: string;
+};
+
+export type DashboardQueueItem = {
+  id: string;
+  label: string;
+  priority:
+    | "setup"
+    | "admin"
+    | "clinical"
+    | "front_desk"
+    | "treatment"
+    | "billing";
+  status: DashboardReadinessStatus;
+  detail: string;
+  capability: Capability | null;
+  moduleKey: DashboardModuleKey | "settings" | "staff";
+};
+
+export type DashboardReadinessItem = {
+  moduleKey: DashboardModuleKey;
+  label: string;
+  status: DashboardReadinessStatus;
+  detail: string;
+  capability: Capability | null;
+  href: null;
+};
+
+export type DashboardQuickAction = {
+  label: string;
+  href: "/settings" | "/settings/staff";
+  capability: Capability;
+};
+
+export type DashboardOverview = {
+  clinic: { name: string; slug: string; timezone: string };
+  actor: { role: StaffRole; capabilities: readonly Capability[] };
+  summaries: DashboardSummaryItem[];
+  roleQueue: DashboardQueueItem[];
+  moduleReadiness: DashboardReadinessItem[];
+  quickActions: DashboardQuickAction[];
+  securityNotice: string;
+};
+
+type ClinicSettingsState = {
+  exists: boolean;
+};
+
+const readinessCapabilities = {
+  patients: ["patients.read"],
+  appointments: ["appointments.read"],
+  treatments: ["treatments.read"],
+  billing: ["billing.read"],
+  ai: ["ai.request", "ai.review"],
+  audit: ["audit.read"],
+} as const satisfies Record<DashboardModuleKey, readonly Capability[]>;
+
+function getVisibleReadinessItems(
+  role: StaffRole,
+  settings: ClinicSettingsState,
+): DashboardReadinessItem[] {
+  const readinessItems: DashboardReadinessItem[] = [
+    {
+      moduleKey: "patients",
+      label: "Patient CRM",
+      status: "not_started",
+      detail: "Patient CRM starts in Phase 4.",
+      capability: "patients.read",
+      href: null,
+    },
+    {
+      moduleKey: "appointments",
+      label: "Appointments",
+      status: settings.exists ? "foundation_ready" : "not_started",
+      detail:
+        "Scheduling uses clinic hours and slot defaults once Phase 5 ships.",
+      capability: "appointments.read",
+      href: null,
+    },
+    {
+      moduleKey: "treatments",
+      label: "Treatments",
+      status: "not_started",
+      detail: "Treatment workflows start in Phase 6.",
+      capability: "treatments.read",
+      href: null,
+    },
+    {
+      moduleKey: "billing",
+      label: "Billing",
+      status: settings.exists ? "foundation_ready" : "not_started",
+      detail:
+        "Billing preferences are configured before Phase 7 records ship.",
+      capability: "billing.read",
+      href: null,
+    },
+    {
+      moduleKey: "ai",
+      label: "AI assistant",
+      status: "not_started",
+      detail:
+        "AI draft assistance starts in Phase 8 and remains human-reviewed.",
+      capability: "ai.request",
+      href: null,
+    },
+    {
+      moduleKey: "audit",
+      label: "Audit infrastructure",
+      status: "foundation_ready",
+      detail: "Audit capture exists; read-only audit log UI starts in Phase 9.",
+      capability: "audit.read",
+      href: null,
+    },
+  ];
+
+  return readinessItems.filter((item) =>
+    readinessCapabilities[item.moduleKey].some((capability) =>
+      hasCapability(role, capability),
+    ),
+  );
+}
+
+function getRoleQueue(
+  role: StaffRole,
+  settings: ClinicSettingsState,
+): DashboardQueueItem[] {
+  const settingsStatus: DashboardReadinessStatus = settings.exists
+    ? "foundation_ready"
+    : "not_started";
+
+  const queueByRole = {
+    CLINIC_OWNER: [
+      {
+        id: "owner-settings",
+        label: "Clinic settings readiness",
+        priority: "setup",
+        status: settingsStatus,
+        detail:
+          "Keep profile, hours, slot defaults, and billing defaults ready for downstream modules.",
+        capability: "clinic.settings.read",
+        moduleKey: "settings",
+      },
+      {
+        id: "owner-staff",
+        label: "Staff coverage",
+        priority: "admin",
+        status: "foundation_ready",
+        detail:
+          "Review active memberships and role coverage before patient workflows begin.",
+        capability: "staff.read",
+        moduleKey: "staff",
+      },
+      {
+        id: "owner-audit",
+        label: "Tenant-safe audit capture",
+        priority: "admin",
+        status: "foundation_ready",
+        detail:
+          "Audit capture is available as infrastructure while the read-only log UI waits for Phase 9.",
+        capability: "audit.read",
+        moduleKey: "audit",
+      },
+    ],
+    DENTIST: [
+      {
+        id: "dentist-patient-readiness",
+        label: "Clinical record readiness",
+        priority: "clinical",
+        status: "not_started",
+        detail:
+          "Patient CRM, appointment context, and treatment workflows arrive in later phases.",
+        capability: "patients.read",
+        moduleKey: "patients",
+      },
+      {
+        id: "dentist-treatment-readiness",
+        label: "Treatment workflow readiness",
+        priority: "treatment",
+        status: "not_started",
+        detail:
+          "Treatment tracking starts in Phase 6 with human-authored operational notes.",
+        capability: "treatments.read",
+        moduleKey: "treatments",
+      },
+      {
+        id: "dentist-ai-review",
+        label: "AI review readiness",
+        priority: "clinical",
+        status: "not_started",
+        detail:
+          "AI assistance begins as draft-only support that requires human review.",
+        capability: "ai.review",
+        moduleKey: "ai",
+      },
+    ],
+    RECEPTIONIST: [
+      {
+        id: "reception-patient-intake",
+        label: "Patient intake readiness",
+        priority: "front_desk",
+        status: "not_started",
+        detail:
+          "Patient profiles and intake workflows start after dashboard validation.",
+        capability: "patients.write",
+        moduleKey: "patients",
+      },
+      {
+        id: "reception-scheduling",
+        label: "Scheduling readiness",
+        priority: "front_desk",
+        status: settingsStatus,
+        detail:
+          "Clinic hours and slot defaults are the scheduling foundation for Phase 5.",
+        capability: "appointments.write",
+        moduleKey: "appointments",
+      },
+    ],
+    DENTAL_ASSISTANT: [
+      {
+        id: "assistant-appointment-context",
+        label: "Appointment context readiness",
+        priority: "treatment",
+        status: settingsStatus,
+        detail:
+          "Scheduling context becomes available when appointment workflows ship.",
+        capability: "appointments.read",
+        moduleKey: "appointments",
+      },
+      {
+        id: "assistant-treatment-support",
+        label: "Treatment support readiness",
+        priority: "treatment",
+        status: "not_started",
+        detail:
+          "Treatment support workflows start in Phase 6 after scheduling is in place.",
+        capability: "treatments.write",
+        moduleKey: "treatments",
+      },
+    ],
+    BILLING_ADMIN: [
+      {
+        id: "billing-preferences",
+        label: "Billing workflow setup",
+        priority: "billing",
+        status: settingsStatus,
+        detail:
+          "Billing preferences are configured before Phase 7 billing records ship.",
+        capability: "billing.read",
+        moduleKey: "billing",
+      },
+      {
+        id: "billing-patient-context",
+        label: "Patient context readiness",
+        priority: "billing",
+        status: "not_started",
+        detail:
+          "Patient records arrive first so billing records can stay clinic-scoped.",
+        capability: "patients.read",
+        moduleKey: "patients",
+      },
+    ],
+  } as const satisfies Record<StaffRole, readonly DashboardQueueItem[]>;
+
+  return queueByRole[role].filter((item) =>
+    item.capability ? hasCapability(role, item.capability) : true,
+  );
+}
+
+function getQuickActions(role: StaffRole): DashboardQuickAction[] {
+  const actions: DashboardQuickAction[] = [];
+
+  if (hasCapability(role, "clinic.settings.read")) {
+    actions.push({
+      label: "Clinic Settings",
+      href: "/settings",
+      capability: "clinic.settings.read",
+    });
+  }
+
+  if (hasCapability(role, "staff.read")) {
+    actions.push({
+      label: "Staff Roles",
+      href: "/settings/staff",
+      capability: "staff.read",
+    });
+  }
+
+  return actions;
+}
+
+export async function getDashboardOverview(): Promise<DashboardOverview> {
+  const access = await getCurrentClinicContext();
+  const role = access.role as StaffRole;
+  const capabilities = getCapabilitiesForRole(role);
+  const canReadAudit = hasCapability(role, "audit.read");
+
+  const [clinic, activeStaffCount, totalStaffCount, auditCaptureCount] =
+    await Promise.all([
+      prisma.clinic.findUnique({
+        where: { id: access.clinicId },
+        select: {
+          name: true,
+          slug: true,
+          timezone: true,
+          settings: {
+            select: {
+              displayName: true,
+              timezone: true,
+              businessHoursJson: true,
+              appointmentSlotDefaultsJson: true,
+              billingPreferencesJson: true,
+            },
+          },
+        },
+      }),
+      prisma.staffMembership.count({
+        where: {
+          clinicId: access.clinicId,
+          status: MembershipStatus.ACTIVE,
+        },
+      }),
+      prisma.staffMembership.count({
+        where: { clinicId: access.clinicId },
+      }),
+      canReadAudit
+        ? prisma.auditLog.count({
+            where: { clinicId: access.clinicId },
+          })
+        : Promise.resolve(null),
+    ]);
+
+  if (!clinic) {
+    throw new Error(dashboardAccessError);
+  }
+
+  const settings = { exists: clinic.settings !== null };
+  const summaries: DashboardSummaryItem[] = [
+    {
+      kind: "real_count",
+      label: "Active staff",
+      value: activeStaffCount,
+      detail: "ACTIVE memberships in the current clinic.",
+    },
+    {
+      kind: "real_count",
+      label: "Memberships",
+      value: totalStaffCount,
+      detail: "All staff memberships scoped to this clinic.",
+    },
+    {
+      kind: "real_status",
+      label: "Settings",
+      value: settings.exists ? "Configured" : "Needs setup",
+      detail:
+        "Clinic profile, business hours, slot defaults, and billing preferences.",
+    },
+  ];
+
+  if (auditCaptureCount !== null) {
+    summaries.push({
+      kind: "real_count",
+      label: "Audit capture",
+      value: auditCaptureCount,
+      detail: "Infrastructure events captured for this clinic.",
+    });
+  }
+
+  return {
+    clinic: {
+      name: clinic.settings?.displayName ?? clinic.name,
+      slug: clinic.slug || access.clinicSlug,
+      timezone: clinic.settings?.timezone ?? access.timezone ?? clinic.timezone,
+    },
+    actor: { role, capabilities },
+    summaries,
+    roleQueue: getRoleQueue(role, settings),
+    moduleReadiness: getVisibleReadinessItems(role, settings),
+    quickActions: getQuickActions(role),
+    securityNotice: "Dashboard data is scoped to the active clinic membership.",
+  };
+}
