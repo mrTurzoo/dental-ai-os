@@ -14,10 +14,10 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 
 - [x] Phase 1 validated the Prisma and PostgreSQL foundation with explicit clinic tenancy from day one
 - [x] Phase 1 validated Clinic Settings as the first clinic-facing module, including profile, hours, scheduling defaults, and billing defaults
+- [x] Phase 2 validated clinic-scoped staff membership, MVP role assignment, and shared capability-based RBAC
 
 ### Active
 
-- [ ] Add clinic-scoped staff membership and role-based access control before broader operational modules
 - [ ] Ship a role-aware dashboard only after clinic settings and staff permissions are stable
 - [ ] Build patient CRM, appointments, treatments, and billing in the documented module order
 - [ ] Treat audit logging as required infrastructure from the first sensitive workflow, even though the audit UI ships later
@@ -63,7 +63,7 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 | Start Phase 1 with Prisma foundation plus Clinic Settings | Downstream modules depend on tenant-aware schema and clinic defaults | Validated in Phase 1 |
 | Delay dashboard work until after settings and RBAC foundations | Dashboard accuracy depends on trustworthy settings, roles, and domain data | - Pending |
 | Capture audit events as infrastructure before the audit log UI phase | Sensitive operational actions must be traceable from the start | - Pending |
-| Model permissions as clinic-scoped capabilities in code | Centralizing permissions avoids scattered role checks and supports least privilege | - Pending |
+| Model permissions as clinic-scoped capabilities in code | Centralizing permissions avoids scattered role checks and supports least privilege | Validated in Phase 2 |
 | Keep AI assistance operational and draft-only | The product must never imply autonomous diagnosis or treatment authority | - Pending |
 
 ## Evolution
@@ -84,4 +84,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-25 after Phase 1 completion*
+*Last updated: 2026-04-25 after Phase 2 completion*
