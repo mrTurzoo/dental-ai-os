@@ -70,7 +70,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md - Build dashboard query layer and role-aware summary contracts
+- [x] 03-01-PLAN.md - Build dashboard query layer and role-aware summary contracts
 - [ ] 03-02-PLAN.md - Implement responsive operational dashboard UI
 - [ ] 03-03-PLAN.md - Validate dashboard data accuracy, empty states, and permission behavior
 
