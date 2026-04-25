@@ -5,6 +5,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { requireOwner } from "@/lib/auth/require-owner";
 import { writeAuditLog } from "@/lib/audit/audit-log";
 import {
   createStaffMembership,
@@ -32,6 +33,8 @@ export async function getStaffRolesPageData() {
 }
 
 export async function createStaffMembershipAction(payload: FormData) {
+  await requireOwner();
+
   const result = await createStaffMembership({
     name: getTextValue(payload, "name"),
     email: getTextValue(payload, "email"),
@@ -58,6 +61,8 @@ export async function createStaffMembershipAction(payload: FormData) {
 }
 
 export async function updateStaffMembershipRoleAction(payload: FormData) {
+  await requireOwner();
+
   const result = await updateStaffMembershipRole({
     membershipId: getTextValue(payload, "membershipId"),
     role: getTextValue(payload, "role") as UpdateStaffMembershipRoleInput["role"],
@@ -84,6 +89,8 @@ export async function updateStaffMembershipRoleAction(payload: FormData) {
 }
 
 export async function updateStaffMembershipStatusAction(payload: FormData) {
+  await requireOwner();
+
   const result = await updateStaffMembershipStatus({
     membershipId: getTextValue(payload, "membershipId"),
     status: getTextValue(
