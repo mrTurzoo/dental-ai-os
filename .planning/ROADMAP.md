@@ -56,7 +56,7 @@ Plans:
 - [x] 02-01: Add membership schema, role enums, and clinic-scoped identity relationships
 - [x] 02-02: Implement capability mapping and shared authorization guards
 - [x] 02-03: Build staff membership management flows and role assignment UI
-- [ ] 02-04: Verify RBAC behavior across navigation, queries, and mutations
+- [x] 02-04: Verify RBAC behavior across navigation, queries, and mutations
 
 ### Phase 3: Operational Dashboard
 **Goal**: Deliver a role-aware dashboard that reflects real clinic data without outrunning the underlying workflows.
