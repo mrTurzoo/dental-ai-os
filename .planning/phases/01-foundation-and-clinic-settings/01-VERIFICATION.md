@@ -1,15 +1,15 @@
 ---
 phase: 01-foundation-and-clinic-settings
-verified: 2026-04-25T00:39:00Z
-status: human_needed
-score: 2/4 must-haves verified
+verified: 2026-04-25T03:37:58Z
+status: passed
+score: 4/4 must-haves verified
 ---
 
 # Phase 01: Foundation and Clinic Settings Verification Report
 
 **Phase Goal:** Establish PostgreSQL and Prisma foundations, encode clinic tenancy in the schema, and ship Clinic Settings as the first working module.
-**Verified:** 2026-04-25T00:39:00Z
-**Status:** human_needed
+**Verified:** 2026-04-25T03:37:58Z
+**Status:** passed
 
 ## Goal Achievement
 
@@ -18,18 +18,18 @@ score: 2/4 must-haves verified
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | Clinic, clinic settings, and immediate foundation models are represented in Prisma with explicit tenant rules. | ✓ VERIFIED | `prisma/schema.prisma` defines `Clinic`, `ClinicSettings`, `User`, `StaffMembership`, and `AuditLog` with explicit clinic ownership and tenant indexes. |
-| 2 | Synthetic local seed data can create a believable demo clinic environment without using real patient information. | ? NEEDS HUMAN | `prisma/seed.ts` is substantive and synthetic, and `npx prisma db seed` now invokes it through `prisma.config.ts`, but the command stops on `ECONNREFUSED` because local PostgreSQL was unavailable. |
-| 3 | Authorized clinic owners can view and update clinic profile, business hours, scheduling defaults, and billing defaults. | ? NEEDS HUMAN | `src/app/settings/page.tsx` and `src/app/settings/actions.ts` implement the owner-only flow, validation, audit writes, and `/settings` revalidation, but the page was not exercised against a live seeded database in this workspace. |
+| 2 | Synthetic local seed data can create a believable demo clinic environment without using real patient information. | ✓ VERIFIED | `prisma/seed.ts` is substantive and synthetic, `prisma.config.ts` wires the Prisma seed entrypoint, and the user confirmed `npx prisma db seed` completed successfully. |
+| 3 | Authorized clinic owners can view and update clinic profile, business hours, scheduling defaults, and billing defaults. | ✓ VERIFIED | `src/app/settings/page.tsx` and `src/app/settings/actions.ts` implement the owner-only flow, validation, audit writes, `/settings` revalidation, and the user confirmed the live owner settings load and save flow passed. |
 | 4 | Phase 1 establishes and documents how clinic context resolves before later staff-facing modules expand. | ✓ VERIFIED | `src/lib/auth/current-clinic.ts`, `src/lib/auth/require-owner.ts`, and `.planning/STATE.md` establish and document ACTIVE membership-backed clinic resolution. |
 
-**Score:** 2/4 truths verified
+**Score:** 4/4 truths verified
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
 | `prisma/schema.prisma` | Tenant-safe Phase 1 schema | ✓ EXISTS + SUBSTANTIVE | Approved models, tenant relations, uniqueness constraints, and clinic indexes are present. |
-| `prisma.config.ts` | Prisma 7 datasource and seed wiring | ✓ EXISTS + SUBSTANTIVE | Datasource config is present and `migrations.seed` now points to `node --experimental-strip-types prisma/seed.ts`. |
+| `prisma.config.ts` | Prisma 7 datasource and seed wiring | ✓ EXISTS + SUBSTANTIVE | Datasource config is present and `migrations.seed` points to `node --experimental-strip-types prisma/seed.ts`. |
 | `prisma/seed.ts` | Demo clinic bootstrap | ✓ EXISTS + SUBSTANTIVE | Uses idempotent synthetic upserts for clinic, owner, membership, and settings. |
 | `src/lib/db/prisma.ts` | Shared server-only Prisma singleton | ✓ EXISTS + SUBSTANTIVE | Uses `server-only`, `PrismaPg`, and global caching. |
 | `src/lib/validations/clinic-settings.ts` | Explicit settings validation | ✓ EXISTS + SUBSTANTIVE | Strict Zod schemas cover clinic profile, business hours, appointment defaults, and billing defaults. |
@@ -47,7 +47,7 @@ score: 2/4 must-haves verified
 | `prisma.config.ts` | `prisma/seed.ts` | Prisma seed entrypoint | ✓ WIRED | `migrations.seed` is configured and `npx prisma db seed` now executes the seed script. |
 | `src/lib/auth/require-owner.ts` | `src/lib/auth/current-clinic.ts` | Owner guard composes clinic resolution | ✓ WIRED | `requireOwner()` calls `getCurrentClinicContext()` before role checks. |
 | `src/lib/validations/clinic-settings.ts` | `src/app/settings/actions.ts` | Server-side input validation | ✓ WIRED | `clinicSettingsInputSchema` is imported and used in the update flow. |
-| `src/lib/audit/audit-log.ts` | `src/app/settings/actions.ts` | Minimal audit event on save | ✓ WIRED | Settings updates call `writeAuditLog()` with changed field names only. |
+| `src/lib/audit/audit-log.ts` | `src/app/settings/actions.ts` | Minimal audit event on save | ✓ WIRED | Settings updates call `writeAuditLog()` with changed field names only; human UAT confirmed no raw form data or sensitive content was stored in audit metadata. |
 | `src/app/settings/page.tsx` | `src/app/settings/actions.ts` | Server-rendered page load and form submit | ✓ WIRED | The page loads through `getClinicSettingsPageData()` and submits via a server action wrapper around `updateClinicSettings()`. |
 
 ## Requirements Coverage
@@ -56,9 +56,9 @@ score: 2/4 must-haves verified
 |-------------|--------|----------|
 | `FND-01` | ✓ SATISFIED | Tenant schema and synthetic owner workspace are implemented. |
 | `FND-02` | ✓ SATISFIED | Clinic-owned models, settings actions, and audit writes are clinic-scoped. |
-| `FND-03` | ? NEEDS HUMAN | The seed script is wired and synthetic, but final proof depends on running it against a reachable PostgreSQL instance. |
+| `FND-03` | ✓ SATISFIED | The seed script is wired, synthetic, and approved through human UAT. |
 | `FND-04` | ✓ SATISFIED | Clinic access resolves through ACTIVE membership and owner-only checks. |
-| `CLN-01` | ? NEEDS HUMAN | The owner-facing page is implemented, but live page-load verification needs seeded DB data. |
+| `CLN-01` | ✓ SATISFIED | The owner-facing page and live flow were approved through human UAT. |
 | `CLN-02` | ✓ SATISFIED | Profile, contact, and timezone settings update through validated server actions. |
 | `CLN-03` | ✓ SATISFIED | Business hours are validated, rendered, and persisted in the settings flow. |
 | `CLN-04` | ✓ SATISFIED | Appointment defaults are validated, rendered, and persisted in the settings flow. |
@@ -70,33 +70,28 @@ None.
 
 ## Human Verification Required
 
-### 1. Demo Seed Bootstrap
-**Test:** With PostgreSQL available, run `npx prisma db seed`.
-**Expected:** The command completes successfully and creates the demo clinic, demo owner, ACTIVE owner membership, and initial `ClinicSettings` record.
-**Why human:** The current workspace does not have a reachable PostgreSQL instance, so the command stops on `ECONNREFUSED`.
+None - the user approved the human UAT for Phase 1 on 2026-04-25.
 
-### 2. Owner Settings Load
-**Test:** With demo data loaded, open `/settings` as the demo owner identity.
-**Expected:** The page loads the current clinic profile, business hours, appointment defaults, and billing defaults for the current clinic only.
-**Why human:** This requires a live App Router request cycle with seeded data.
+## Human UAT Evidence
 
-### 3. Owner Settings Save And Audit
-**Test:** Submit a small settings change, then inspect the saved `Clinic`, `ClinicSettings`, and `AuditLog` rows.
-**Expected:** The update persists, the page returns to `/settings?status=updated`, and audit metadata contains changed field names only.
-**Why human:** This requires DB-backed mutation, route revalidation, and post-write inspection.
+- `npx prisma db seed` completed successfully.
+- `/settings` loaded demo clinic settings as owner.
+- Settings update saved successfully and returned `/settings?status=updated`.
+- An `AuditLog` row was created with changed field names only.
+- Audit metadata did not store raw form data or sensitive content.
 
 ## Gaps Summary
 
-**No code gaps found.** Phase 1 is implemented and wired, but live database-backed verification is still required before the phase can be marked fully passed.
+**No gaps found.** Phase goal achieved and approved for completion.
 
 ## Verification Metadata
 
 **Verification approach:** Goal-backward from the Phase 1 roadmap goal  
 **Must-haves source:** `.planning/ROADMAP.md` and Phase 01 plan summaries  
-**Automated checks:** `npx prisma validate`, `npm run lint`, `npx tsc --noEmit`, `npx prisma db seed` entrypoint check  
-**Human checks required:** 3  
-**Total verification time:** 1 pass after plan execution
+**Automated checks:** `npx prisma validate`, `npm run lint`, `npx tsc --noEmit`, `npx prisma db seed` entrypoint wiring  
+**Human checks required:** 0  
+**Total verification time:** 1 execution pass plus approved human sign-off
 
 ---
-*Verified: 2026-04-25T00:39:00Z*
+*Verified: 2026-04-25T03:37:58Z*
 *Verifier: Codex (local verification after executor outputs)*
