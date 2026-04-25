@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready
-stopped_at: Phase 01 approved and complete; Phase 2 not started
-last_updated: "2026-04-25T03:37:58Z"
+status: executing
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-04-25T04:32:59.222Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 8
+  completed_plans: 5
   percent: 11
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 1 closure recorded - Phase 2 is ready but not started
+**Current focus:** Phase 02 — staff-roles-and-rbac
 
 ## Current Position
 
-Phase: 1 complete (next: 2 - Staff Roles and RBAC)
-Plan: None in progress
-Status: Phase 1 complete - Phase 2 not started
+Phase: 02 (staff-roles-and-rbac) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-25
 
 Progress: [█░░░░░░░░░] 11%
@@ -55,6 +55,7 @@ Progress: [█░░░░░░░░░] 11%
 | Phase 01 P02 | 6 min | 2 tasks | 3 files |
 | Phase 01 P03 | 35 min | 3 tasks | 4 files |
 | Phase 01 P04 | 2 min | 3 tasks | 2 files |
+| Phase 02 P01 | 4 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Resolve clinic context through ACTIVE `StaffMembership` and layer owner authorization separately
 - [Phase 01]: Keep the Clinic Settings route fully server-rendered in Phase 1
 - [Phase 01]: Drive settings notices from the server action result contract and safe query parameters
+- [Phase 02]: Preserved the existing Role enum values and StaffMembership model as the canonical Phase 2 membership foundation.
+- [Phase 02]: Kept lifecycle status out of staff creation input so status defaults remain controlled by server-side workflow code.
+- [Phase 02]: Used direct synthetic staff creation in seed data only, without adding invite delivery, token, or acceptance flows.
 
 ### Pending Todos
 
@@ -86,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T03:37:58Z
-Stopped at: Phase 01 approved and complete; Phase 2 not started
+Last session: 2026-04-25T04:32:59.215Z
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
