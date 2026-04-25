@@ -106,6 +106,8 @@ Avoid patient-sensitive values in notices, validation summaries, logs surfaced t
 
 ## Patient CRM Layout Contract
 
+Primary visual anchor: the search/filter strip and patient table form the main working area. Hierarchy order is: first priority is the page title plus `Add patient`, second priority is search/filter controls, and third priority is patient rows and row-level actions.
+
 ### `/patients` List
 
 - Use a compact operational directory, not a card grid on desktop.
@@ -113,9 +115,9 @@ Avoid patient-sensitive values in notices, validation summaries, logs surfaced t
 - Table columns: patient name, date of birth or age cue, phone/email, status, external reference, updated date, row action.
 - Default list excludes archived records.
 - Archived records appear only when the explicit archived filter is active.
-- Row action label: `View`.
+- Row action label: `View patient`.
 - Staff with `patients.write` see the `Add patient` CTA. Staff with only `patients.read` do not see create/edit/archive controls.
-- Mobile layout switches to stacked patient cards at widths below `md`, preserving the same fields and `View` action.
+- Mobile layout switches to stacked patient cards at widths below `md`, preserving the same fields and `View patient` action.
 
 ### `/patients/new` And `/patients/[id]/edit`
 
@@ -124,7 +126,7 @@ Avoid patient-sensitive values in notices, validation summaries, logs surfaced t
 - Required fields appear first: first name, last name, date of birth, sex, phone or email if validation requires a contact method.
 - Operational notes are a short plain textarea only. No rich text, clinical note editor, medical history, uploads, or imaging controls.
 - Primary submit labels: `Create patient` and `Save changes`.
-- Secondary action label: `Cancel`.
+- Secondary navigation labels: `/patients/new` uses `Return to patient list`; `/patients/[id]/edit` uses `Return to patient details`.
 
 ### `/patients/[id]` Detail
 
@@ -141,7 +143,7 @@ Avoid patient-sensitive values in notices, validation summaries, logs surfaced t
 |-------------|----------|
 | Search | Server-side, clinic-scoped search across name, contact fields, and external reference. Submitting an empty search returns the default active list. |
 | Filter | Archived visibility is an explicit binary filter. Active patients remain the default. |
-| Table row | Row hover may use `bg-slate-50`; navigation remains through the visible `View` action, not hidden row-only behavior. |
+| Table row | Row hover may use `bg-slate-50`; navigation remains through the visible `View patient` action, not hidden row-only behavior. |
 | Create/edit submit | Validate inline near the field and show one safe top-level failure message. Do not echo sensitive field values. |
 | Archive | Use a confirmation step before mutation. The action changes status to archived and returns to patient detail with archived status visible. |
 | Permissions | Read-only users can list/search/detail. Write users can create/edit/archive. Hidden controls must also be enforced server-side. |
