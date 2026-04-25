@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-04-25T00:19:07.184Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-04-25T00:19:40.814Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 01 (foundation-and-clinic-settings) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-25
 
@@ -53,6 +53,7 @@ Progress: [----------] 0%
 
 | Phase 01 P01 | 4 min | 3 tasks | 5 files |
 | Phase 01 P02 | 6 min | 2 tasks | 3 files |
+| Phase 01 P03 | 35 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Use a server-only Prisma singleton backed by the PostgreSQL driver adapter. — Prisma 7 requires a runtime driver adapter, and the shared singleton keeps App Router server imports connection-safe and centralized.
 - [Phase 01]: Reject out-of-scope clinic settings fields with strict Zod objects. — Clinic Settings writes need explicit server-side contracts so only the approved Phase 1 groups can reach persistence.
 - [Phase 01]: Require actor memberships to belong to the provided clinic before audit inserts. — Audit writes must enforce tenant boundaries, not trust actorMembershipId and clinicId independently.
+- [Phase 01]: Use DEMO_USER_EMAIL with a seeded owner fallback until real auth ships. — Phase 1 needs a narrow development identity source without introducing premature auth UI or session infrastructure.
+- [Phase 01]: Resolve clinic context through ACTIVE StaffMembership and layer owner authorization separately. — Tenant access must be membership-backed, and keeping owner checks separate makes later staff workflows easier to compose.
 
 ### Pending Todos
 
@@ -81,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T00:19:07.160Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-04-25T00:19:40.803Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None

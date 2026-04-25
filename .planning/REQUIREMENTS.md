@@ -9,12 +9,12 @@
 
 - [x] **FND-01**: Clinic owner can operate inside a clinic workspace stored as an explicit tenant with a unique slug, status, and timezone
 - [x] **FND-02**: Authorized staff actions and clinic-owned records are always scoped through `clinicId`-backed models and queries
-- [ ] **FND-03**: Developers can load synthetic clinic, staff, and patient seed data without using real patient information
-- [ ] **FND-04**: Authenticated users cannot reach clinic data until a valid clinic membership resolves current clinic context
+- [x] **FND-03**: Developers can load synthetic clinic, staff, and patient seed data without using real patient information
+- [x] **FND-04**: Authenticated users cannot reach clinic data until a valid clinic membership resolves current clinic context
 
 ### Clinic Settings
 
-- [ ] **CLN-01**: Clinic owner can view the current clinic profile and settings for their clinic
+- [x] **CLN-01**: Clinic owner can view the current clinic profile and settings for their clinic
 - [x] **CLN-02**: Clinic owner can update clinic identity, contact, and timezone settings
 - [x] **CLN-03**: Clinic owner can update clinic business hours used by downstream scheduling workflows
 - [x] **CLN-04**: Clinic owner can update appointment slot defaults used by downstream scheduling workflows
@@ -117,9 +117,9 @@
 |-------------|-------|--------|
 | FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Complete |
-| FND-03 | Phase 1 | Pending |
-| FND-04 | Phase 1 | Pending |
-| CLN-01 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Complete |
+| FND-04 | Phase 1 | Complete |
+| CLN-01 | Phase 1 | Complete |
 | CLN-02 | Phase 1 | Complete |
 | CLN-03 | Phase 1 | Complete |
 | CLN-04 | Phase 1 | Complete |
