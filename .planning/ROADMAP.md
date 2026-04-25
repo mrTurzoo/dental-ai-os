@@ -35,7 +35,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: Add PostgreSQL and Prisma foundation with tenant-aware base schema
+- [x] 01-01: Add PostgreSQL and Prisma foundation with tenant-aware base schema
 - [ ] 01-02: Model clinic and clinic settings domain services plus validation rules
 - [ ] 01-03: Create synthetic seed data and clinic-context plumbing for future membership-aware auth
 - [ ] 01-04: Build clinic settings UI, server actions, and verification checks

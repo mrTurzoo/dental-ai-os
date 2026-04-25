@@ -7,8 +7,8 @@
 
 ### Foundation
 
-- [ ] **FND-01**: Clinic owner can operate inside a clinic workspace stored as an explicit tenant with a unique slug, status, and timezone
-- [ ] **FND-02**: Authorized staff actions and clinic-owned records are always scoped through `clinicId`-backed models and queries
+- [x] **FND-01**: Clinic owner can operate inside a clinic workspace stored as an explicit tenant with a unique slug, status, and timezone
+- [x] **FND-02**: Authorized staff actions and clinic-owned records are always scoped through `clinicId`-backed models and queries
 - [ ] **FND-03**: Developers can load synthetic clinic, staff, and patient seed data without using real patient information
 - [ ] **FND-04**: Authenticated users cannot reach clinic data until a valid clinic membership resolves current clinic context
 
@@ -115,8 +115,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
-| FND-02 | Phase 1 | Pending |
+| FND-01 | Phase 1 | Complete |
+| FND-02 | Phase 1 | Complete |
 | FND-03 | Phase 1 | Pending |
 | FND-04 | Phase 1 | Pending |
 | CLN-01 | Phase 1 | Pending |

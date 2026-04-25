@@ -1,3 +1,19 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: executing
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-04-25T00:04:55.171Z"
+last_activity: 2026-04-25
+progress:
+  total_phases: 9
+  completed_phases: 0
+  total_plans: 4
+  completed_plans: 1
+  percent: 0
+---
+
 # Project State
 
 ## Project Reference
@@ -5,20 +21,21 @@
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 1 - Foundation and Clinic Settings
+**Current focus:** Phase 01 — foundation-and-clinic-settings
 
 ## Current Position
 
-Phase: 1 of 9 (Foundation and Clinic Settings)
-Plan: 0 of 4 in current phase
-Status: Context gathered, ready to plan
-Last activity: 2026-04-25 - Captured Phase 1 context for Foundation and Clinic Settings
+Phase: 01 (foundation-and-clinic-settings) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-04-25
 
 Progress: [----------] 0%
 
 ## Performance Metrics
 
 **Velocity:**
+
 - Total plans completed: 0
 - Average duration: 0 min
 - Total execution time: 0.0 hours
@@ -30,8 +47,11 @@ Progress: [----------] 0%
 | - | - | - | - |
 
 **Recent Trend:**
+
 - Last 5 plans: none
 - Trend: Stable
+
+| Phase 01 P01 | 4 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -43,6 +63,8 @@ Recent decisions affecting current work:
 - Phase 1 starts with Prisma foundation plus Clinic Settings before dashboard work
 - Clinic tenancy and `clinicId` are mandatory foundation rules, not later hardening
 - Audit capture must exist before the audit log UI phase
+- [Phase 01]: Adopt Prisma 7 prisma.config.ts datasource setup for this repo. — The installed Prisma 7 CLI rejects datasource.url in schema.prisma, so config-file based datasource setup is required for validation and future migrations.
+- [Phase 01]: Use a server-only Prisma singleton backed by the PostgreSQL driver adapter. — Prisma 7 requires a runtime driver adapter, and the shared singleton keeps App Router server imports connection-safe and centralized.
 
 ### Pending Todos
 
@@ -56,6 +78,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25 05:34
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-foundation-and-clinic-settings/01-CONTEXT.md
+Last session: 2026-04-25T00:04:37.700Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None
