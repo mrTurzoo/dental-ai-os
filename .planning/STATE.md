@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-04-25T00:19:40.814Z"
+status: verifying
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-04-25T00:30:15.468Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 
 Phase: 01 (foundation-and-clinic-settings) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-25
 
 Progress: [----------] 0%
@@ -54,6 +54,7 @@ Progress: [----------] 0%
 | Phase 01 P01 | 4 min | 3 tasks | 5 files |
 | Phase 01 P02 | 6 min | 2 tasks | 3 files |
 | Phase 01 P03 | 35 min | 3 tasks | 4 files |
+| Phase 01 P04 | 2 min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Require actor memberships to belong to the provided clinic before audit inserts. — Audit writes must enforce tenant boundaries, not trust actorMembershipId and clinicId independently.
 - [Phase 01]: Use DEMO_USER_EMAIL with a seeded owner fallback until real auth ships. — Phase 1 needs a narrow development identity source without introducing premature auth UI or session infrastructure.
 - [Phase 01]: Resolve clinic context through ACTIVE StaffMembership and layer owner authorization separately. — Tenant access must be membership-backed, and keeping owner checks separate makes later staff workflows easier to compose.
+- [Phase 01]: Keep the Clinic Settings route fully server-rendered in Phase 1. — A server-rendered page with thin server actions matches the repo's server-first DAL guidance and avoids premature client state complexity.
+- [Phase 01]: Drive settings notices from the server action result contract and safe query parameters. — This keeps feedback visible to the owner while avoiding raw Prisma responses or sensitive payload echoing in the UI.
 
 ### Pending Todos
 
@@ -84,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T00:19:40.803Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-04-25T00:30:15.441Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None
