@@ -70,9 +70,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: Build dashboard query layer and role-aware summary contracts
-- [ ] 03-02: Implement responsive operational dashboard UI
-- [ ] 03-03: Validate dashboard data accuracy, empty states, and permission behavior
+- [ ] 03-01-PLAN.md - Build dashboard query layer and role-aware summary contracts
+- [ ] 03-02-PLAN.md - Implement responsive operational dashboard UI
+- [ ] 03-03-PLAN.md - Validate dashboard data accuracy, empty states, and permission behavior
 
 ### Phase 4: Patient CRM
 **Goal**: Create the clinic-scoped patient lifecycle foundation used by later operational modules.
