@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLINIC_OWNER
+  DENTIST
+  RECEPTIONIST
+  DENTAL_ASSISTANT
+  BILLING_ADMIN
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  INACTIVE
+}
+
+model Clinic {
+  id            String            @id @default(cuid())
+  name          String
+  slug          String            @unique
+  status        String
+  timezone      String
+  contactEmail  String
+  contactPhone  String
+  addressLine1  String
+  addressLine2  String?
+  city          String
+  stateOrRegion String
+  postalCode    String
+  country       String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  settings      ClinicSettings?
+  memberships   StaffMembership[]
+  auditLogs     AuditLog[]
+
+  @@index([status])
+  @@index([timezone])
+}
+
+model ClinicSettings {
+  id                          String   @id @default(cuid())
+  clinicId                    String   @unique
+  displayName                 String
+  locale                      String
+  timezone                    String
+  businessHoursJson           Json
+  appointmentSlotDefaultsJson Json
+  billingPreferencesJson      Json
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+  clinic                      Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, updatedAt])
+  @@index([timezone])
+}
+
+model User {
+  id          String            @id @default(cuid())
+  email       String            @unique
+  fullName    String
+  status      String
+  lastLoginAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  memberships StaffMembership[]
+
+  @@index([status])
+}
+
+model StaffMembership {
+  id             String           @id @default(cuid())
+  clinicId       String
+  userId         String
+  role           Role
+  status         MembershipStatus
+  jobTitle       String?
+  isPrimaryOwner Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  clinic         Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  auditLogs      AuditLog[]
+
+  @@unique([clinicId, userId])
+  @@index([clinicId])
+  @@index([clinicId, status])
+  @@index([clinicId, role])
+  @@index([userId])
+}
+
+model AuditLog {
+  id                String          @id @default(cuid())
+  clinicId          String
+  actorMembershipId String
+  entityType        String
+  entityId          String
+  action            String
+  summary           String
+  metadataJson      Json?
+  occurredAt        DateTime        @default(now())
+  ipHash            String?
+  userAgent         String?
+  clinic            Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  actorMembership   StaffMembership @relation(fields: [actorMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId])
+  @@index([clinicId, occurredAt])
+  @@index([clinicId, actorMembershipId])
+  @@index([clinicId, entityType])
+  @@index([clinicId, action])
+}
