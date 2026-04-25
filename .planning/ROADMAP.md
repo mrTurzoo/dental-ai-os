@@ -54,7 +54,7 @@ Plans:
 
 Plans:
 - [x] 02-01: Add membership schema, role enums, and clinic-scoped identity relationships
-- [ ] 02-02: Implement capability mapping and shared authorization guards
+- [x] 02-02: Implement capability mapping and shared authorization guards
 - [ ] 02-03: Build staff membership management flows and role assignment UI
 - [ ] 02-04: Verify RBAC behavior across navigation, queries, and mutations
 

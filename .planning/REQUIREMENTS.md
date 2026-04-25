@@ -24,9 +24,9 @@
 
 - [x] **STAF-01**: Clinic owner can invite or create staff memberships within the current clinic
 - [x] **STAF-02**: Authorized admin can assign one MVP role to each clinic membership
-- [ ] **STAF-03**: Users with inactive or missing clinic membership cannot access clinic routes or actions
-- [ ] **STAF-04**: Authorized actions are enforced through shared clinic-scoped capabilities rather than scattered inline role checks
-- [ ] **STAF-05**: Billing and AI review permissions are more restrictive than general patient viewing when required by the workflow
+- [x] **STAF-03**: Users with inactive or missing clinic membership cannot access clinic routes or actions
+- [x] **STAF-04**: Authorized actions are enforced through shared clinic-scoped capabilities rather than scattered inline role checks
+- [x] **STAF-05**: Billing and AI review permissions are more restrictive than general patient viewing when required by the workflow
 
 ### Dashboard
 
@@ -126,9 +126,9 @@
 | CLN-05 | Phase 1 | Complete |
 | STAF-01 | Phase 2 | Complete |
 | STAF-02 | Phase 2 | Complete |
-| STAF-03 | Phase 2 | Pending |
-| STAF-04 | Phase 2 | Pending |
-| STAF-05 | Phase 2 | Pending |
+| STAF-03 | Phase 2 | Complete |
+| STAF-04 | Phase 2 | Complete |
+| STAF-05 | Phase 2 | Complete |
 | DASH-01 | Phase 3 | Pending |
 | DASH-02 | Phase 3 | Pending |
 | DASH-03 | Phase 3 | Pending |

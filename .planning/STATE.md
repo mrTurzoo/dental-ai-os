@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-04-25T04:32:59.222Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-04-25T04:35:22.794Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 11
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 02 (staff-roles-and-rbac) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-25
 
@@ -56,6 +56,7 @@ Progress: [█░░░░░░░░░] 11%
 | Phase 01 P03 | 35 min | 3 tasks | 4 files |
 | Phase 01 P04 | 2 min | 3 tasks | 2 files |
 | Phase 02 P01 | 4 | 3 tasks | 3 files |
+| Phase 02 P02 | 4 | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Preserved the existing Role enum values and StaffMembership model as the canonical Phase 2 membership foundation.
 - [Phase 02]: Kept lifecycle status out of staff creation input so status defaults remain controlled by server-side workflow code.
 - [Phase 02]: Used direct synthetic staff creation in seed data only, without adding invite delivery, token, or acceptance flows.
+- [Phase 02]: Use a static code-defined capability model for MVP RBAC instead of a database permissions table.
+- [Phase 02]: Keep authorization failures generic and route-independent to avoid leaking clinic or role details.
+- [Phase 02]: Layer capability checks on top of ACTIVE membership clinic resolution rather than replacing current clinic context.
 
 ### Pending Todos
 
@@ -90,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T04:32:59.215Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-04-25T04:35:22.788Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
