@@ -20,6 +20,8 @@ const auditLogInputSchema = z.strictObject({
 
 export type AuditMetadata = {
   changedFields?: string[];
+  previousRole?: string;
+  newRole?: string;
   previousStatus?: string;
   newStatus?: string;
   correlationId?: string;
@@ -74,6 +76,24 @@ function sanitizeAuditMetadata(metadata?: Record<string, unknown>) {
   const changedFields = sanitizeChangedFields(metadata.changedFields);
   if (changedFields) {
     sanitizedMetadata.changedFields = changedFields;
+  }
+
+  const previousRole = sanitizeAuditMetadataValue(
+    metadata.previousRole,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (previousRole) {
+    sanitizedMetadata.previousRole = previousRole;
+  }
+
+  const newRole = sanitizeAuditMetadataValue(
+    metadata.newRole,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (newRole) {
+    sanitizedMetadata.newRole = newRole;
   }
 
   const previousStatus = sanitizeAuditMetadataValue(
