@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import {
   getClinicSettingsPageData,
@@ -164,6 +165,21 @@ export default async function SettingsPage({
             <p className="mt-1 text-sm">{notice.description}</p>
           </section>
         ) : null}
+
+        <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm shadow-[0_12px_32px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center">
+          <div>
+            <p className="font-semibold text-slate-900">Staff Roles</p>
+            <p className="mt-1 text-slate-600">
+              Review owner-only staff membership roles and lifecycle controls.
+            </p>
+          </div>
+          <Link
+            className="inline-flex w-fit items-center rounded-full border border-slate-300 px-4 py-2 font-semibold text-slate-800 transition hover:border-emerald-500 hover:text-emerald-700"
+            href="/settings/staff"
+          >
+            Manage Staff Roles
+          </Link>
+        </section>
 
         <form action={submitSettings} className="space-y-6">
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.05)]">
