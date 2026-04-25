@@ -1,0 +1,85 @@
+---
+phase: 04
+slug: patient-crm
+status: draft
+nyquist_compliant: false
+wave_0_complete: false
+created: 2026-04-25
+---
+
+# Phase 04 - Validation Strategy
+
+> Per-phase validation contract for feedback sampling during execution.
+
+---
+
+## Test Infrastructure
+
+| Property | Value |
+|----------|-------|
+| **Framework** | No dedicated test framework installed yet; use lint, TypeScript, Prisma validation, static grep checks, and manual smoke checks |
+| **Config file** | none for Vitest/Playwright; `eslint.config.mjs`, `tsconfig.json`, and `prisma.config.ts` exist |
+| **Quick run command** | `npm run lint && npx tsc --noEmit && npx prisma validate` |
+| **Full suite command** | `npm run lint && npx tsc --noEmit && npx prisma validate` plus the manual Patient CRM RBAC, tenant isolation, archive, and UI smoke checklist below |
+| **Estimated runtime** | ~60 seconds for automated checks, manual smoke varies by database state |
+
+---
+
+## Sampling Rate
+
+- **After every task commit:** Run `npm run lint && npx tsc --noEmit && npx prisma validate`
+- **After every plan wave:** Run `npm run lint && npx tsc --noEmit && npx prisma validate` plus relevant static grep checks from the Per-Task Verification Map
+- **Before `$gsd-verify-work`:** Full suite and manual smoke checklist must be green or explicitly documented as blocked
+- **Max feedback latency:** 120 seconds for automated checks
+
+---
+
+## Per-Task Verification Map
+
+| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|-----------|-------------------|-------------|--------|
+| 04-01-01 | 01 | 1 | PAT-01, PAT-05 | static + Prisma validation | `npx prisma validate && rg "model Patient|enum PatientStatus|clinicId|archivedAt|@@unique\\(\\[clinicId, externalReference\\]\\)" prisma/schema.prisma` | missing until implementation | pending |
+| 04-01-02 | 01 | 1 | PAT-01, PAT-02, PAT-04, PAT-05 | static + typecheck | `npm run lint && npx tsc --noEmit && rg "patients\\.read|patients\\.write|clinicId: access\\.clinicId|PatientStatus\\.ACTIVE|PatientStatus\\.ARCHIVED|updateMany" src/lib/patients src/lib/validations` | missing until implementation | pending |
+| 04-01-03 | 01 | 1 | PAT-01 | static + seed verification | `rg "PatientStatus\\.ACTIVE|patient|externalReference" prisma/seed.ts` | existing seed file, patient data missing until implementation | pending |
+| 04-02-01 | 02 | 2 | PAT-02 | static + route verification | `rg "Search name, phone, email, or chart number|Show archived patients|View patient|listPatients" src/app/patients` | missing until implementation | pending |
+| 04-02-02 | 02 | 2 | PAT-03 | static + route verification | `rg "Appointments|Treatments|Billing|AI|This section will show linked records after the related module ships|patients\\.read" src/app/patients src/lib/patients` | missing until implementation | pending |
+| 04-03-01 | 03 | 2 | PAT-01, PAT-04 | static + typecheck | `npm run lint && npx tsc --noEmit && rg "Create patient|Save changes|createPatientAction|updatePatientAction|patientForm" src/app/patients src/lib/validations` | missing until implementation | pending |
+| 04-03-02 | 03 | 2 | PAT-05 | static + audit verification | `rg "archivePatientAction|Archive patient: Archive this patient record\\?|action: \"archived\"|previousStatus|newStatus" src/app/patients src/lib/patients` | missing until implementation | pending |
+| 04-04-01 | 04 | 3 | PAT-01, PAT-02, PAT-03, PAT-04, PAT-05 | full automated gate | `npm run lint && npx tsc --noEmit && npx prisma validate` | applicable after implementation | pending |
+| 04-04-02 | 04 | 3 | PAT-05 | destructive-delete guard | `rg "deletePatient|patient\\.delete|patient\\.deleteMany" src prisma` should return no patient deletion implementation | applicable after implementation | pending |
+
+*Status: pending, green, red, flaky*
+
+---
+
+## Wave 0 Requirements
+
+- [ ] `tests/patients/patient-validations.test.ts` - deferred until Vitest is authorized; would cover patient validation, external reference normalization, and archived edit blocking.
+- [ ] `tests/patients/patient-dal.test.ts` - deferred until a test database harness is authorized; would cover clinic scoping, search defaults, and archive behavior.
+- [ ] `tests/patients/patient-routes.spec.ts` - deferred until Playwright is authorized; would cover list/detail/create/edit/archive UI paths.
+- [ ] Framework installation remains deferred by project direction; Phase 4 plans must not add Vitest or Playwright unless the project docs are updated first.
+
+---
+
+## Manual-Only Verifications
+
+| Behavior | Requirement | Why Manual | Test Instructions |
+|----------|-------------|------------|-------------------|
+| Writer role creates a demo patient | PAT-01 | No browser test runner installed | Sign in as a seeded owner/dentist/receptionist, open `/patients/new`, submit clearly synthetic data, and confirm redirect notice says `Patient record created.` without echoing sensitive values |
+| Default patient list is clinic-scoped and hides archived records | PAT-02 | No automated tenant database harness installed | Seed or create at least one active and one archived demo patient; open `/patients` and confirm only active patients appear unless `Show archived patients` is selected |
+| Patient detail shows readiness panels only | PAT-03 | No browser test runner installed | Open `/patients/[id]` and confirm Appointments, Treatments, Billing, and AI sections use `This section will show linked records after the related module ships.` with no fake counts or disabled future links |
+| Read-only role cannot mutate patients | PAT-04, PAT-05 | No automated auth role harness installed | Sign in as a role with `patients.read` but not `patients.write`; confirm create/edit/archive controls are absent and direct POST/action attempts fail server-side |
+| Archive is non-destructive and redacted | PAT-05 | No automated audit assertions installed | Archive an active demo patient, confirm status becomes `ARCHIVED`, `archivedAt` is set, patient remains in archived view, and the audit event metadata contains status tokens and changed field names only |
+
+---
+
+## Validation Sign-Off
+
+- [ ] All tasks have automated static verification or documented manual-only verification
+- [ ] Sampling continuity: no plan wave completes without `npm run lint && npx tsc --noEmit && npx prisma validate`
+- [ ] Wave 0 gaps are explicit and deferred by current project testing direction
+- [ ] No watch-mode flags
+- [ ] Feedback latency < 120s for automated checks
+- [ ] `nyquist_compliant: true` set in frontmatter after automated and manual checks pass or accepted gaps are documented
+
+**Approval:** pending
