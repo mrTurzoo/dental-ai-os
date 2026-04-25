@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 4 context gathered
-last_updated: "2026-04-25T11:58:38.660Z"
+status: planning
+stopped_at: Phase 4 UI-SPEC approved
+last_updated: "2026-04-25T15:22:57.991Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 03 — operational-dashboard
+**Current focus:** Phase 04 - patient-crm
 
 ## Current Position
 
-Phase: 03 (operational-dashboard) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
+Phase: 04 (patient-crm) - READY TO PLAN
+Plan: 0 of 4
+Status: Phase context and UI-SPEC approved - ready for planning
 Last activity: 2026-04-25
 
 Progress: [██░░░░░░░░] 22%
@@ -92,6 +92,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Emit staff membership audit metadata with role/status tokens and changed field names only.
 - [Phase 02]: Keep Staff Roles navigation as a narrow Clinic Settings affordance instead of adding global navigation.
 - [Phase 02]: Require owner access directly inside every staff mutation server action while preserving DAL capability checks.
+- [Phase 04]: Patient CRM UI contract approved with compact directory, dedicated create/edit pages, permission-aware actions, and honest readiness panels for downstream modules.
 
 ### Pending Todos
 
@@ -104,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T11:58:38.654Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-patient-crm/04-CONTEXT.md
+Last session: 2026-04-25T15:22:57.960Z
+Stopped at: Phase 4 UI-SPEC approved
+Resume file: .planning/phases/04-patient-crm/04-UI-SPEC.md
