@@ -31,7 +31,21 @@ function readStatus(
   return null;
 }
 
-function getNotice(status: ReturnType<typeof readStatus>) {
+function readCount(value: string | string[] | undefined) {
+  const countValue = Array.isArray(value) ? value[0] : value;
+  const parsedCount = Number(countValue);
+
+  if (!Number.isInteger(parsedCount) || parsedCount <= 0) {
+    return null;
+  }
+
+  return parsedCount;
+}
+
+function getNotice(
+  status: ReturnType<typeof readStatus>,
+  invalidCount: number | null,
+) {
   if (status === "updated") {
     return {
       tone: "border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -45,8 +59,9 @@ function getNotice(status: ReturnType<typeof readStatus>) {
     return {
       tone: "border-amber-200 bg-amber-50 text-amber-800",
       title: "Review the submitted values",
-      description:
-        "One or more settings did not pass the server-side validation rules.",
+      description: invalidCount
+        ? `${invalidCount} field groups did not pass the server-side validation rules.`
+        : "One or more settings did not pass the server-side validation rules.",
     };
   }
 
@@ -71,7 +86,8 @@ export default async function SettingsPage({
   const data = await getClinicSettingsPageData();
 
   const status = readStatus(query.status);
-  const notice = getNotice(status);
+  const invalidCount = readCount(query.invalidCount);
+  const notice = getNotice(status, invalidCount);
 
   async function submitSettings(payload: FormData) {
     "use server";
@@ -83,7 +99,8 @@ export default async function SettingsPage({
     }
 
     if (result.status === "validation-error") {
-      redirect("/settings?status=invalid");
+      const invalidGroupCount = Object.keys(result.fieldErrors ?? {}).length;
+      redirect(`/settings?status=invalid&invalidCount=${invalidGroupCount}`);
     }
 
     redirect("/settings?status=error");
