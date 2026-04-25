@@ -108,12 +108,12 @@ export default async function SettingsPage({
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(32,94,69,0.08),_transparent_32%),linear-gradient(180deg,_#f7faf8_0%,_#eff5f1_100%)]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.08),_transparent_34%),linear-gradient(180deg,_#f8fbfa_0%,_#eef7f3_100%)]">
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        <header className="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-[0_20px_60px_rgba(15,23,42,0.06)] backdrop-blur">
+        <header className="rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-3">
-              <span className="inline-flex w-fit items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+              <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 ring-1 ring-emerald-200">
                 Owner-only workspace
               </span>
               <div className="space-y-2">
@@ -131,7 +131,7 @@ export default async function SettingsPage({
               </div>
             </div>
             <dl className="grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
                   Clinic Slug
                 </dt>
@@ -139,7 +139,7 @@ export default async function SettingsPage({
                   {data.access.clinicSlug}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
                   Locale
                 </dt>
@@ -147,7 +147,7 @@ export default async function SettingsPage({
                   {data.settings.locale}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
                   Timezone
                 </dt>
@@ -160,13 +160,17 @@ export default async function SettingsPage({
         </header>
 
         {notice ? (
-          <section className={`rounded-2xl border px-4 py-3 ${notice.tone}`}>
+          <section
+            aria-live={status === "updated" ? "polite" : "assertive"}
+            className={`rounded-xl border px-4 py-3 ${notice.tone}`}
+            role={status === "updated" ? "status" : "alert"}
+          >
             <p className="text-sm font-semibold">{notice.title}</p>
             <p className="mt-1 text-sm">{notice.description}</p>
           </section>
         ) : null}
 
-        <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm shadow-[0_12px_32px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm shadow-sm sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold text-slate-900">Staff Roles</p>
             <p className="mt-1 text-slate-600">
@@ -174,7 +178,7 @@ export default async function SettingsPage({
             </p>
           </div>
           <Link
-            className="inline-flex w-fit items-center rounded-full border border-slate-300 px-4 py-2 font-semibold text-slate-800 transition hover:border-emerald-500 hover:text-emerald-700"
+            className="inline-flex w-fit cursor-pointer items-center rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
             href="/settings/staff"
           >
             Manage Staff Roles
@@ -182,7 +186,7 @@ export default async function SettingsPage({
         </section>
 
         <form action={submitSettings} className="space-y-6">
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.05)]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold text-slate-900">
                 Clinic Profile
@@ -308,7 +312,7 @@ export default async function SettingsPage({
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.05)]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold text-slate-900">
                 Business Hours
@@ -372,7 +376,7 @@ export default async function SettingsPage({
           </section>
 
           <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.05)]">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-semibold text-slate-900">
                   Appointment Defaults
@@ -431,7 +435,7 @@ export default async function SettingsPage({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.05)]">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-semibold text-slate-900">Billing</h2>
                 <p className="text-sm text-slate-600">
@@ -478,7 +482,7 @@ export default async function SettingsPage({
             </section>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-[0_20px_60px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm sm:flex-row sm:items-center">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-slate-900">
                 Tenant-safe owner controls
@@ -490,7 +494,7 @@ export default async function SettingsPage({
               </p>
             </div>
             <button
-              className="inline-flex items-center rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              className="inline-flex cursor-pointer items-center rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
               type="submit"
             >
               Save Clinic Settings
