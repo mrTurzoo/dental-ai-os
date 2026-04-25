@@ -30,9 +30,9 @@
 
 ### Dashboard
 
-- [ ] **DASH-01**: Staff member sees a clinic-scoped dashboard after sign-in
-- [ ] **DASH-02**: Dashboard shows near-term appointments and work queues appropriate to the current role
-- [ ] **DASH-03**: Dashboard shows accurate clinic-scoped counts for patients, treatments, billing records, and pending review work
+- [x] **DASH-01**: Staff member sees a clinic-scoped dashboard after sign-in
+- [x] **DASH-02**: Dashboard shows near-term appointments and work queues appropriate to the current role
+- [x] **DASH-03**: Dashboard shows accurate clinic-scoped counts for patients, treatments, billing records, and pending review work
 
 ### Patient CRM
 
@@ -129,9 +129,9 @@
 | STAF-03 | Phase 2 | Complete |
 | STAF-04 | Phase 2 | Complete |
 | STAF-05 | Phase 2 | Complete |
-| DASH-01 | Phase 3 | Pending |
-| DASH-02 | Phase 3 | Pending |
-| DASH-03 | Phase 3 | Pending |
+| DASH-01 | Phase 3 | Complete |
+| DASH-02 | Phase 3 | Complete |
+| DASH-03 | Phase 3 | Complete |
 | PAT-01 | Phase 4 | Pending |
 | PAT-02 | Phase 4 | Pending |
 | PAT-03 | Phase 4 | Pending |
