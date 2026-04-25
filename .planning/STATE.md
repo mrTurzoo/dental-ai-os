@@ -1,17 +1,17 @@
-﻿---
+---
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-04-25T17:10:48.251Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-04-25T17:24:51.753Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
   completed_phases: 3
   total_plans: 15
-  completed_plans: 12
-  percent: 80
+  completed_plans: 13
+  percent: 87
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 04 (patient-crm) â€” EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-25
 
-Progress: [########--] 80%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [########--] 80%
 | Phase 03 P02 | 7min | 3 tasks | 1 files |
 | Phase 03 P03 | 6min | 3 tasks | 1 files |
 | Phase 04-patient-crm P01 | 10 min | 3 tasks | 4 files |
+| Phase 04-patient-crm P02 | 9 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -97,6 +98,9 @@ Recent decisions affecting current work:
 - [Phase 04-patient-crm]: Patient removal is represented only by PatientStatus.ARCHIVED plus archivedAt; no destructive patient delete path was added.
 - [Phase 04-patient-crm]: Patient reads and mutations are centralized in a server-only DAL that enforces patients.read or patients.write and returns explicit DTOs.
 - [Phase 04-patient-crm]: Seed patients use synthetic .local contact data and clinic-scoped external references.
+- [Phase 04-patient-crm]: Keep patient list/detail as Server Components backed by the Phase 4 patient DAL.
+- [Phase 04-patient-crm]: Expose Patient CRM dashboard routes only through capability-gated quick actions.
+- [Phase 04-patient-crm]: Leave archive action UI wiring to Plan 04-03 while preserving a visible implementation TODO and no broken import.
 
 ### Pending Todos
 
@@ -109,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T17:09:04.079Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-04-25T17:24:16.026Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
