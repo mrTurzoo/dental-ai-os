@@ -87,7 +87,7 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 04-01-PLAN.md - Extend Prisma schema and services for patient records and archive state
+- [x] 04-01-PLAN.md - Extend Prisma schema and services for patient records and archive state
 - [ ] 04-02-PLAN.md - Build patient list, search, and detail routes
 - [ ] 04-03-PLAN.md - Implement patient create and edit flows with validation
 - [ ] 04-04-PLAN.md - Verify archive behavior, tenant isolation, and downstream linkage readiness

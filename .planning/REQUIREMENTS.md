@@ -36,11 +36,11 @@
 
 ### Patient CRM
 
-- [ ] **PAT-01**: Authorized staff can create patient records using demo-only data
-- [ ] **PAT-02**: Authorized staff can search and list patients within the current clinic
-- [ ] **PAT-03**: Authorized staff can view patient detail with linked operational context
-- [ ] **PAT-04**: Authorized staff can update patient profile fields within their permitted scope
-- [ ] **PAT-05**: Authorized staff can archive patient records without destructive deletion
+- [x] **PAT-01**: Authorized staff can create patient records using demo-only data
+- [x] **PAT-02**: Authorized staff can search and list patients within the current clinic
+- [x] **PAT-03**: Authorized staff can view patient detail with linked operational context
+- [x] **PAT-04**: Authorized staff can update patient profile fields within their permitted scope
+- [x] **PAT-05**: Authorized staff can archive patient records without destructive deletion
 
 ### Appointments
 
@@ -132,11 +132,11 @@
 | DASH-01 | Phase 3 | Complete |
 | DASH-02 | Phase 3 | Complete |
 | DASH-03 | Phase 3 | Complete |
-| PAT-01 | Phase 4 | Pending |
-| PAT-02 | Phase 4 | Pending |
-| PAT-03 | Phase 4 | Pending |
-| PAT-04 | Phase 4 | Pending |
-| PAT-05 | Phase 4 | Pending |
+| PAT-01 | Phase 4 | Complete |
+| PAT-02 | Phase 4 | Complete |
+| PAT-03 | Phase 4 | Complete |
+| PAT-04 | Phase 4 | Complete |
+| PAT-05 | Phase 4 | Complete |
 | APT-01 | Phase 5 | Pending |
 | APT-02 | Phase 5 | Pending |
 | APT-03 | Phase 5 | Pending |

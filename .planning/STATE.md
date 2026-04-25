@@ -1,17 +1,17 @@
----
+﻿---
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 4 UI-SPEC approved
-last_updated: "2026-04-25T15:22:57.991Z"
+status: executing
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-04-25T17:10:48.251Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
-  percent: 22
+  total_plans: 15
+  completed_plans: 12
+  percent: 80
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 04 - patient-crm
+**Current focus:** Phase 04 â€” patient-crm
 
 ## Current Position
 
-Phase: 04 (patient-crm) - READY TO PLAN
-Plan: 0 of 4
-Status: Phase context and UI-SPEC approved - ready for planning
+Phase: 04 (patient-crm) â€” EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-25
 
-Progress: [██░░░░░░░░] 22%
+Progress: [########--] 80%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: [██░░░░░░░░] 22%
 | Phase 03 P01 | 8min | 3 tasks | 1 files |
 | Phase 03 P02 | 7min | 3 tasks | 1 files |
 | Phase 03 P03 | 6min | 3 tasks | 1 files |
+| Phase 04-patient-crm P01 | 10 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Keep Staff Roles navigation as a narrow Clinic Settings affordance instead of adding global navigation.
 - [Phase 02]: Require owner access directly inside every staff mutation server action while preserving DAL capability checks.
 - [Phase 04]: Patient CRM UI contract approved with compact directory, dedicated create/edit pages, permission-aware actions, and honest readiness panels for downstream modules.
+- [Phase 04-patient-crm]: Patient removal is represented only by PatientStatus.ARCHIVED plus archivedAt; no destructive patient delete path was added.
+- [Phase 04-patient-crm]: Patient reads and mutations are centralized in a server-only DAL that enforces patients.read or patients.write and returns explicit DTOs.
+- [Phase 04-patient-crm]: Seed patients use synthetic .local contact data and clinic-scoped external references.
 
 ### Pending Todos
 
@@ -105,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T15:22:57.960Z
-Stopped at: Phase 4 UI-SPEC approved
-Resume file: .planning/phases/04-patient-crm/04-UI-SPEC.md
+Last session: 2026-04-25T17:09:04.079Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None
