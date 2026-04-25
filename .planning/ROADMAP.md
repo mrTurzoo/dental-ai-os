@@ -55,7 +55,7 @@ Plans:
 Plans:
 - [x] 02-01: Add membership schema, role enums, and clinic-scoped identity relationships
 - [x] 02-02: Implement capability mapping and shared authorization guards
-- [ ] 02-03: Build staff membership management flows and role assignment UI
+- [x] 02-03: Build staff membership management flows and role assignment UI
 - [ ] 02-04: Verify RBAC behavior across navigation, queries, and mutations
 
 ### Phase 3: Operational Dashboard
@@ -184,7 +184,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Clinic Settings | 4/4 | Complete | 2026-04-25 |
-| 2. Staff Roles and RBAC | 0/4 | Not started | - |
+| 2. Staff Roles and RBAC | 3/4 | In Progress | - |
 | 3. Operational Dashboard | 0/3 | Not started | - |
 | 4. Patient CRM | 0/4 | Not started | - |
 | 5. Appointments | 0/4 | Not started | - |
