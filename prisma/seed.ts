@@ -13,6 +13,37 @@ const demoClinicSlug = "demo-smile-dental";
 const demoClinicEmail = "hello@demo-smile-dental.local";
 const demoOwnerEmail = "owner@demo-smile-dental.local";
 
+const demoStaffMembers = [
+  {
+    email: "dentist@demo-smile-dental.local",
+    fullName: "Dr. Blake Demo",
+    role: Role.DENTIST,
+    status: MembershipStatus.ACTIVE,
+    jobTitle: "Demo Associate Dentist",
+  },
+  {
+    email: "reception@demo-smile-dental.local",
+    fullName: "Casey Demo",
+    role: Role.RECEPTIONIST,
+    status: MembershipStatus.ACTIVE,
+    jobTitle: "Demo Front Desk Coordinator",
+  },
+  {
+    email: "assistant@demo-smile-dental.local",
+    fullName: "Riley Demo",
+    role: Role.DENTAL_ASSISTANT,
+    status: MembershipStatus.INACTIVE,
+    jobTitle: "Demo Dental Assistant",
+  },
+  {
+    email: "billing-admin@demo-smile-dental.local",
+    fullName: "Morgan Demo",
+    role: Role.BILLING_ADMIN,
+    status: MembershipStatus.ACTIVE,
+    jobTitle: "Demo Billing Administrator",
+  },
+];
+
 const demoBusinessHours = {
   monday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
   tuesday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
@@ -102,6 +133,44 @@ async function main() {
       isPrimaryOwner: true,
     },
   });
+
+  for (const staffMember of demoStaffMembers) {
+    const user = await prisma.user.upsert({
+      where: { email: staffMember.email },
+      create: {
+        email: staffMember.email,
+        fullName: staffMember.fullName,
+        status: staffMember.status,
+      },
+      update: {
+        fullName: staffMember.fullName,
+        status: staffMember.status,
+      },
+    });
+
+    await prisma.staffMembership.upsert({
+      where: {
+        clinicId_userId: {
+          clinicId: clinic.id,
+          userId: user.id,
+        },
+      },
+      create: {
+        clinicId: clinic.id,
+        userId: user.id,
+        role: staffMember.role,
+        status: staffMember.status,
+        jobTitle: staffMember.jobTitle,
+        isPrimaryOwner: false,
+      },
+      update: {
+        role: staffMember.role,
+        status: staffMember.status,
+        jobTitle: staffMember.jobTitle,
+        isPrimaryOwner: false,
+      },
+    });
+  }
 
   await prisma.clinicSettings.upsert({
     where: { clinicId: clinic.id },
