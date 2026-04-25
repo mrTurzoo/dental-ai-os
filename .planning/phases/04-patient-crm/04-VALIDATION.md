@@ -43,10 +43,13 @@ created: 2026-04-25
 | 04-01-03 | 01 | 1 | PAT-01 | static + seed verification | `rg "PatientStatus\\.ACTIVE|patient|externalReference" prisma/seed.ts` | existing seed file, patient data missing until implementation | pending |
 | 04-02-01 | 02 | 2 | PAT-02 | static + route verification | `rg "Search name, phone, email, or chart number|Show archived patients|View patient|listPatients" src/app/patients` | missing until implementation | pending |
 | 04-02-02 | 02 | 2 | PAT-03 | static + route verification | `rg "Appointments|Treatments|Billing|AI|This section will show linked records after the related module ships|patients\\.read" src/app/patients src/lib/patients` | missing until implementation | pending |
-| 04-03-01 | 03 | 2 | PAT-01, PAT-04 | static + typecheck | `npm run lint && npx tsc --noEmit && rg "Create patient|Save changes|createPatientAction|updatePatientAction|patientForm" src/app/patients src/lib/validations` | missing until implementation | pending |
-| 04-03-02 | 03 | 2 | PAT-05 | static + audit verification | `rg "archivePatientAction|Archive patient: Archive this patient record\\?|action: \"archived\"|previousStatus|newStatus" src/app/patients src/lib/patients` | missing until implementation | pending |
-| 04-04-01 | 04 | 3 | PAT-01, PAT-02, PAT-03, PAT-04, PAT-05 | full automated gate | `npm run lint && npx tsc --noEmit && npx prisma validate` | applicable after implementation | pending |
-| 04-04-02 | 04 | 3 | PAT-05 | destructive-delete guard | `rg "deletePatient|patient\\.delete|patient\\.deleteMany" src prisma` should return no patient deletion implementation | applicable after implementation | pending |
+| 04-02-03 | 02 | 2 | PAT-02, PAT-03 | dashboard route/readiness verification | `rg "PatientStatus|Active patients|href: \"/patients\"|href: \"/patients/new\"|patients\\.read|patients\\.write|prisma\\.patient\\.count" src/lib/dashboard/dashboard-overview.ts` plus `rg "Patient CRM.*not started|not started.*Patient CRM|patient.*not started|not started.*patient" src/lib/dashboard/dashboard-overview.ts` should return no stale patient queue copy | existing dashboard file, patient links missing until implementation | pending |
+| 04-03-01 | 03 | 3 | PAT-01, PAT-04, PAT-05 | static + audit verification | `npm run lint && npx tsc --noEmit && rg "PatientFormActionState|fieldErrors|createPatientAction|updatePatientAction|archivePatientAction|writeAuditLog|clinicId: result\\.clinicId|actorMembershipId: result\\.actorMembershipId|entityId: result\\.patientId|action: \"created\"|action: \"updated\"|action: \"archived\"" src/app/patients/actions.ts src/app/patients/_components/patient-form-state.ts` | missing until implementation | pending |
+| 04-03-02 | 03 | 3 | PAT-01, PAT-04 | static + validation UI verification | `npm run lint && npx tsc --noEmit && rg "useActionState|fieldErrors|Patient record could not be saved\\. Review the highlighted fields and try again\\.|aria-invalid|aria-describedby|Create patient|Save changes|name=\"notes\"" src/app/patients/_components/patient-form-state.ts src/app/patients/_components/patient-form.tsx src/app/patients/new/page.tsx src/app/patients/[id]/edit/page.tsx` | missing until implementation | pending |
+| 04-03-03 | 03 | 3 | PAT-05 | static + archive UI verification | `rg "archivePatientAction|Archive patient: Archive this patient record\\?|name=\"patientId\"|Archive patient" src/app/patients/[id]/page.tsx` | missing until implementation | pending |
+| 04-04-01 | 04 | 4 | PAT-01, PAT-02, PAT-03, PAT-04, PAT-05 | full automated gate | `npm run lint && npx tsc --noEmit && npx prisma validate` | applicable after implementation | pending |
+| 04-04-02 | 04 | 4 | PAT-05 | destructive-delete, audit, tenant, and RBAC guards | `rg "deletePatient|patient\\.delete|patient\\.deleteMany" src prisma` should return no patient deletion implementation; `rg "clinicId: result\\.clinicId|actorMembershipId: result\\.actorMembershipId|entityId: result\\.patientId" src/app/patients/actions.ts` should return patient audit identifiers | applicable after implementation | pending |
+| 04-04-03 | 04 | 4 | PAT-02, PAT-03, PAT-04, PAT-05 | downstream boundary + manual smoke sign-off | `rg "This section will show linked records after the related module ships\\." src/app/patients/[id]/page.tsx && rg "^Manual smoke checklist result: (completed|blocked)" .planning/phases/04-patient-crm/04-VALIDATION.md` | applicable after implementation | pending |
 
 *Status: pending, green, red, flaky*
 
@@ -65,11 +68,22 @@ created: 2026-04-25
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Writer role creates a demo patient | PAT-01 | No browser test runner installed | Sign in as a seeded owner/dentist/receptionist, open `/patients/new`, submit clearly synthetic data, and confirm redirect notice says `Patient record created.` without echoing sensitive values |
-| Default patient list is clinic-scoped and hides archived records | PAT-02 | No automated tenant database harness installed | Seed or create at least one active and one archived demo patient; open `/patients` and confirm only active patients appear unless `Show archived patients` is selected |
+| UI smoke: writer role creates a demo patient | PAT-01 | No browser test runner installed | Sign in as a seeded owner/dentist/receptionist, open `/patients/new`, submit clearly synthetic data, and confirm redirect notice says `Patient record created.` without echoing sensitive values |
+| Tenant isolation smoke: default patient list is clinic-scoped and hides archived records | PAT-02 | No automated tenant database harness installed | Seed or create at least one active and one archived demo patient; open `/patients` and confirm only active patients appear unless `Show archived patients` is selected; confirm no global or cross-clinic patient search is exposed |
 | Patient detail shows readiness panels only | PAT-03 | No browser test runner installed | Open `/patients/[id]` and confirm Appointments, Treatments, Billing, and AI sections use `This section will show linked records after the related module ships.` with no fake counts or disabled future links |
-| Read-only role cannot mutate patients | PAT-04, PAT-05 | No automated auth role harness installed | Sign in as a role with `patients.read` but not `patients.write`; confirm create/edit/archive controls are absent and direct POST/action attempts fail server-side |
-| Archive is non-destructive and redacted | PAT-05 | No automated audit assertions installed | Archive an active demo patient, confirm status becomes `ARCHIVED`, `archivedAt` is set, patient remains in archived view, and the audit event metadata contains status tokens and changed field names only |
+| RBAC smoke: read-only role cannot mutate patients | PAT-04, PAT-05 | No automated auth role harness installed | Sign in as a role with `patients.read` but not `patients.write`; confirm create/edit/archive controls are absent and direct POST/action attempts fail server-side |
+| Archive behavior smoke: archive is non-destructive and redacted | PAT-05 | No automated audit assertions installed | Archive an active demo patient, confirm status becomes `ARCHIVED`, `archivedAt` is set, patient remains in archived view, no delete/restore controls appear, and the audit event includes `clinicId`, `actorMembershipId`, `entityId`, status tokens, and changed field names only |
+
+## Manual Smoke Result
+
+Update this result before Phase 4 final sign-off:
+
+Manual smoke checklist result: pending
+
+Allowed final values:
+
+- `Manual smoke checklist result: completed` - RBAC smoke, tenant isolation smoke, archive behavior smoke, and UI smoke all passed.
+- `Manual smoke checklist result: blocked - <specific blocker>` - include the blocker, impacted requirement, and whether automated/static checks still passed.
 
 ---
 
