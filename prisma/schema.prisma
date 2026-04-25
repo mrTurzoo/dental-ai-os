@@ -21,6 +21,18 @@ enum MembershipStatus {
   INACTIVE
 }
 
+enum PatientStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum PatientSex {
+  FEMALE
+  MALE
+  OTHER
+  UNKNOWN
+}
+
 model Clinic {
   id            String            @id @default(cuid())
   name          String
@@ -39,6 +51,7 @@ model Clinic {
   updatedAt     DateTime          @updatedAt
   settings      ClinicSettings?
   memberships   StaffMembership[]
+  patients      Patient[]
   auditLogs     AuditLog[]
 
   @@index([status])
@@ -94,6 +107,34 @@ model StaffMembership {
   @@index([clinicId, status])
   @@index([clinicId, role])
   @@index([userId])
+}
+
+model Patient {
+  id                String        @id @default(cuid())
+  clinicId          String
+  externalReference String?
+  firstName         String
+  lastName          String
+  dateOfBirth       DateTime
+  sex               PatientSex
+  phone             String?
+  email             String?
+  addressLine1      String
+  addressLine2      String?
+  city              String
+  stateOrRegion     String
+  postalCode        String
+  status            PatientStatus @default(ACTIVE)
+  notes             String?
+  archivedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  clinic            Clinic        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, externalReference])
+  @@index([clinicId])
+  @@index([clinicId, status, lastName, firstName])
+  @@index([clinicId, updatedAt])
 }
 
 model AuditLog {
