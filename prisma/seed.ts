@@ -1,5 +1,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, MembershipStatus, Role } from "@prisma/client";
+import {
+  PrismaClient,
+  MembershipStatus,
+  PatientSex,
+  PatientStatus,
+  Role,
+} from "@prisma/client";
 
 const defaultDatabaseUrl =
   "postgresql://postgres:postgres@localhost:5432/dental_ai_os?schema=public";
@@ -41,6 +47,77 @@ const demoStaffMembers = [
     role: Role.BILLING_ADMIN,
     status: MembershipStatus.ACTIVE,
     jobTitle: "Demo Billing Administrator",
+  },
+];
+
+const demoPatients = [
+  {
+    externalReference: "DEMO-PT-001",
+    firstName: "Lina",
+    lastName: "Demochart",
+    dateOfBirth: new Date("1988-04-12T00:00:00.000Z"),
+    sex: PatientSex.FEMALE,
+    phone: "+1-555-0101",
+    email: "lina.demochart@demo-smile-dental.local",
+    addressLine1: "101 Demo Patient Way",
+    addressLine2: "Unit A",
+    city: "Fiction Falls",
+    stateOrRegion: "MA",
+    postalCode: "02135",
+    status: PatientStatus.ACTIVE,
+    archivedAt: null,
+    notes: "Synthetic profile for active patient directory workflow checks.",
+  },
+  {
+    externalReference: "DEMO-PT-002",
+    firstName: "Owen",
+    lastName: "Mockwell",
+    dateOfBirth: new Date("1979-09-23T00:00:00.000Z"),
+    sex: PatientSex.MALE,
+    phone: "+1-555-0102",
+    email: "owen.mockwell@demo-smile-dental.local",
+    addressLine1: "202 Sample Street",
+    addressLine2: null,
+    city: "Example Grove",
+    stateOrRegion: "MA",
+    postalCode: "02136",
+    status: PatientStatus.ACTIVE,
+    archivedAt: null,
+    notes: "Synthetic profile with no second address line for form checks.",
+  },
+  {
+    externalReference: "DEMO-PT-003",
+    firstName: "Priya",
+    lastName: "Sampleton",
+    dateOfBirth: new Date("1995-12-05T00:00:00.000Z"),
+    sex: PatientSex.OTHER,
+    phone: "+1-555-0103",
+    email: "priya.sampleton@demo-smile-dental.local",
+    addressLine1: "303 Prototype Plaza",
+    addressLine2: "Suite 3",
+    city: "Mock Harbor",
+    stateOrRegion: "MA",
+    postalCode: "02137",
+    status: PatientStatus.ACTIVE,
+    archivedAt: null,
+    notes: "Synthetic profile for search by contact and reference.",
+  },
+  {
+    externalReference: "DEMO-PT-ARCHIVED",
+    firstName: "Quinn",
+    lastName: "Archivedemo",
+    dateOfBirth: new Date("1967-02-18T00:00:00.000Z"),
+    sex: PatientSex.UNKNOWN,
+    phone: "+1-555-0104",
+    email: "quinn.archivedemo@demo-smile-dental.local",
+    addressLine1: "404 Archive Avenue",
+    addressLine2: null,
+    city: "Demo Junction",
+    stateOrRegion: "MA",
+    postalCode: "02138",
+    status: PatientStatus.ARCHIVED,
+    archivedAt: new Date("2026-01-15T15:00:00.000Z"),
+    notes: "Synthetic archived profile retained for archive filter checks.",
   },
 ];
 
@@ -192,6 +269,53 @@ async function main() {
       billingPreferencesJson: demoBillingPreferences,
     },
   });
+
+  for (const patient of demoPatients) {
+    await prisma.patient.upsert({
+      where: {
+        clinicId_externalReference: {
+          clinicId: clinic.id,
+          externalReference: patient.externalReference,
+        },
+      },
+      create: {
+        clinicId: clinic.id,
+        externalReference: patient.externalReference,
+        firstName: patient.firstName,
+        lastName: patient.lastName,
+        dateOfBirth: patient.dateOfBirth,
+        sex: patient.sex,
+        phone: patient.phone,
+        email: patient.email,
+        addressLine1: patient.addressLine1,
+        addressLine2: patient.addressLine2,
+        city: patient.city,
+        stateOrRegion: patient.stateOrRegion,
+        postalCode: patient.postalCode,
+        status: patient.status,
+        archivedAt: patient.archivedAt,
+        notes: patient.notes,
+      },
+      update: {
+        clinicId: clinic.id,
+        externalReference: patient.externalReference,
+        firstName: patient.firstName,
+        lastName: patient.lastName,
+        dateOfBirth: patient.dateOfBirth,
+        sex: patient.sex,
+        phone: patient.phone,
+        email: patient.email,
+        addressLine1: patient.addressLine1,
+        addressLine2: patient.addressLine2,
+        city: patient.city,
+        stateOrRegion: patient.stateOrRegion,
+        postalCode: patient.postalCode,
+        status: patient.status,
+        archivedAt: patient.archivedAt,
+        notes: patient.notes,
+      },
+    });
+  }
 }
 
 main()
