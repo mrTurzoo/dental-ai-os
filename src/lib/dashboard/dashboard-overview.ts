@@ -1,6 +1,6 @@
 import "server-only";
 
-import { MembershipStatus } from "@prisma/client";
+import { MembershipStatus, PatientStatus } from "@prisma/client";
 
 import { getCurrentClinicContext } from "@/lib/auth/current-clinic";
 import {
@@ -60,7 +60,7 @@ export type DashboardReadinessItem = {
 
 export type DashboardQuickAction = {
   label: string;
-  href: "/settings" | "/settings/staff";
+  href: "/settings" | "/settings/staff" | "/patients" | "/patients/new";
   capability: Capability;
 };
 
@@ -95,8 +95,8 @@ function getVisibleReadinessItems(
     {
       moduleKey: "patients",
       label: "Patient CRM",
-      status: "not_started",
-      detail: "Patient CRM starts in Phase 4.",
+      status: "available",
+      detail: "Search, view, and manage clinic-scoped demo patient records.",
       capability: "patients.read",
       href: null,
     },
@@ -198,9 +198,9 @@ function getRoleQueue(
         id: "dentist-patient-readiness",
         label: "Clinical record readiness",
         priority: "clinical",
-        status: "not_started",
+        status: "available",
         detail:
-          "Patient CRM, appointment context, and treatment workflows arrive in later phases.",
+          "Use /patients for clinic-scoped demo patient profiles while appointments and treatments remain readiness-only.",
         capability: "patients.read",
         moduleKey: "patients",
       },
@@ -230,9 +230,9 @@ function getRoleQueue(
         id: "reception-patient-intake",
         label: "Patient intake readiness",
         priority: "front_desk",
-        status: "not_started",
+        status: "available",
         detail:
-          "Patient profiles and intake workflows start after dashboard validation.",
+          "Use /patients to search records or /patients/new to add demo patient profiles for the current clinic.",
         capability: "patients.write",
         moduleKey: "patients",
       },
@@ -284,9 +284,9 @@ function getRoleQueue(
         id: "billing-patient-context",
         label: "Patient context readiness",
         priority: "billing",
-        status: "not_started",
+        status: "available",
         detail:
-          "Patient records arrive first so billing records can stay clinic-scoped.",
+          "Patient CRM is available at /patients so billing records can later stay clinic-scoped.",
         capability: "patients.read",
         moduleKey: "patients",
       },
@@ -317,6 +317,22 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
     });
   }
 
+  if (hasCapability(role, "patients.read")) {
+    actions.push({
+      label: "Patient CRM",
+      href: "/patients",
+      capability: "patients.read",
+    });
+  }
+
+  if (hasCapability(role, "patients.write")) {
+    actions.push({
+      label: "Add patient",
+      href: "/patients/new",
+      capability: "patients.write",
+    });
+  }
+
   return actions;
 }
 
@@ -326,7 +342,13 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
   const capabilities = getCapabilitiesForRole(role);
   const canReadAudit = hasCapability(role, "audit.read");
 
-  const [clinic, activeStaffCount, totalStaffCount, auditCaptureCount] =
+  const [
+    clinic,
+    activeStaffCount,
+    totalStaffCount,
+    activePatientCount,
+    auditCaptureCount,
+  ] =
     await Promise.all([
       prisma.clinic.findUnique({
         where: { id: access.clinicId },
@@ -353,6 +375,12 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       }),
       prisma.staffMembership.count({
         where: { clinicId: access.clinicId },
+      }),
+      prisma.patient.count({
+        where: {
+          clinicId: access.clinicId,
+          status: PatientStatus.ACTIVE,
+        },
       }),
       canReadAudit
         ? prisma.auditLog.count({
@@ -385,6 +413,12 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       value: settings.exists ? "Configured" : "Needs setup",
       detail:
         "Clinic profile, business hours, slot defaults, and billing preferences.",
+    },
+    {
+      kind: "real_count",
+      label: "Active patients",
+      value: activePatientCount,
+      detail: "ACTIVE patient records scoped to this clinic.",
     },
   ];
 
