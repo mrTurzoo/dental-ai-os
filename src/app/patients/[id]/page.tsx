@@ -1,0 +1,250 @@
+import { PatientStatus } from "@prisma/client";
+import Link from "next/link";
+
+import {
+  getPatientDetail,
+  type PatientDetail,
+} from "@/lib/patients/patients";
+
+type PatientDetailPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const successNotices = {
+  created: "Patient record created.",
+  updated: "Patient record updated.",
+  archived: "Patient record archived.",
+} as const;
+
+function readSingleParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function readSuccessNotice(value: string | string[] | undefined): string | null {
+  const status = readSingleParam(value);
+
+  if (
+    status === "created" ||
+    status === "updated" ||
+    status === "archived"
+  ) {
+    return successNotices[status];
+  }
+
+  return null;
+}
+
+function formatPatientName(patient: PatientDetail): string {
+  return `${patient.firstName} ${patient.lastName}`;
+}
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
+
+function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+function formatToken(value: string): string {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function getStatusClassName(status: PatientStatus): string {
+  if (status === PatientStatus.ARCHIVED) {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+
+  return "border-emerald-200 bg-emerald-50 text-emerald-800";
+}
+
+function StatusBadge({ status }: { status: PatientStatus }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getStatusClassName(
+        status,
+      )}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+function DetailField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div>
+      <dt className="text-xs font-semibold uppercase text-slate-500">
+        {label}
+      </dt>
+      <dd className="mt-1 whitespace-pre-line break-words text-sm font-medium text-slate-900">
+        {value || "Unassigned"}
+      </dd>
+    </div>
+  );
+}
+
+function buildAddress(patient: PatientDetail): string {
+  return [
+    patient.addressLine1,
+    patient.addressLine2,
+    `${patient.city}, ${patient.stateOrRegion} ${patient.postalCode}`.trim(),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export default async function PatientDetailPage({
+  params,
+  searchParams,
+}: PatientDetailPageProps) {
+  const { id } = await params;
+  const queryParams = searchParams ? await searchParams : {};
+  const notice = readSuccessNotice(queryParams.status);
+  const patient = await getPatientDetail(id);
+  const isActive = patient.status === PatientStatus.ACTIVE;
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-slate-950">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-3">
+              <Link
+                className="inline-flex w-fit text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href="/patients"
+              >
+                Back to patients
+              </Link>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
+                    {formatPatientName(patient)}
+                  </h1>
+                  <StatusBadge status={patient.status} />
+                </div>
+                <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                  Profile summary for a demo patient record scoped to the
+                  current clinic.
+                </p>
+              </div>
+            </div>
+
+            {patient.canWrite && isActive ? (
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                  href={`/patients/${id}/edit`}
+                >
+                  Edit patient
+                </Link>
+                {/* TODO(04-03): wire archivePatientAction form here */}
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        {notice ? (
+          <section
+            aria-live="polite"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+            role="status"
+          >
+            {notice}
+          </section>
+        ) : null}
+
+        {!patient.canWrite ? (
+          <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
+            You can view this patient record. Editing and archive actions require patient write access.
+          </section>
+        ) : null}
+
+        {patient.status === PatientStatus.ARCHIVED ? (
+          <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            This patient is archived. Keep the record for traceability; do not create new operational links from it in Phase 4.
+          </section>
+        ) : null}
+
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Profile Summary
+            </h2>
+          </div>
+
+          <dl className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailField
+              label="Date of birth"
+              value={formatDate(patient.dateOfBirth)}
+            />
+            <DetailField label="Sex" value={formatToken(patient.sex)} />
+            <DetailField label="Phone" value={patient.phone} />
+            <DetailField label="Email" value={patient.email} />
+            <DetailField label="Address" value={buildAddress(patient)} />
+            <DetailField
+              label="External reference"
+              value={patient.externalReference}
+            />
+            <DetailField
+              label="Operational note"
+              value={patient.notes || "No operational note on file"}
+            />
+            <DetailField
+              label="Last updated"
+              value={formatDateTime(patient.updatedAt)}
+            />
+          </dl>
+        </section>
+
+        <section className="grid gap-4 md:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Appointments
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              This section will show linked records after the related module ships.
+            </p>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">Treatments</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              This section will show linked records after the related module ships.
+            </p>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">Billing</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              This section will show linked records after the related module ships.
+            </p>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950">AI</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              This section will show linked records after the related module ships.
+            </p>
+          </article>
+        </section>
+      </div>
+    </main>
+  );
+}
