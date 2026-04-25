@@ -14,30 +14,25 @@ const demoClinicEmail = "hello@demo-smile-dental.local";
 const demoOwnerEmail = "owner@demo-smile-dental.local";
 
 const demoBusinessHours = {
-  monday: { start: "08:30", end: "17:30", closed: false },
-  tuesday: { start: "08:30", end: "17:30", closed: false },
-  wednesday: { start: "08:30", end: "17:30", closed: false },
-  thursday: { start: "08:30", end: "17:30", closed: false },
-  friday: { start: "08:30", end: "16:30", closed: false },
-  saturday: { start: "09:00", end: "13:00", closed: false },
-  sunday: { start: null, end: null, closed: true },
+  monday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
+  tuesday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
+  wednesday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
+  thursday: { isOpen: true, openTime: "08:30", closeTime: "17:30" },
+  friday: { isOpen: true, openTime: "08:30", closeTime: "16:30" },
+  saturday: { isOpen: true, openTime: "09:00", closeTime: "13:00" },
+  sunday: { isOpen: false, openTime: null, closeTime: null },
 };
 
 const demoAppointmentSlotDefaults = {
-  defaultDurationMinutes: 60,
-  hygieneDurationMinutes: 45,
-  bufferMinutes: 10,
-  leadTimeMinutes: 30,
-  calendarStartHour: "08:00",
-  calendarEndHour: "18:00",
+  durationMinutes: 60,
+  bufferBeforeMinutes: 10,
+  bufferAfterMinutes: 10,
 };
 
 const demoBillingPreferences = {
-  currency: "USD",
   invoicePrefix: "DEMO",
-  paymentTermsDays: 14,
-  defaultTaxRateBasisPoints: 0,
-  invoiceFooter: "Demo billing profile for synthetic development workflows only.",
+  paymentTermDays: 14,
+  notesTemplate: "Synthetic invoice note for Demo Smile Dental only.",
 };
 
 async function main() {
