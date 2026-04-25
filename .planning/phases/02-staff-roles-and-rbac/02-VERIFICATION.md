@@ -1,8 +1,9 @@
 ---
 phase: 02-staff-roles-and-rbac
 verified: 2026-04-25T04:55:01Z
-status: human_needed
+status: passed
 score: 4/4 must-haves verified
+human_verified: 2026-04-25T09:36:39Z
 human_verification:
   - test: "Owner Staff Roles browser flow"
     expected: "Seeded owner can load /settings/staff, see current clinic staff, create a staff membership, update a role, and deactivate/reactivate without seeing delete or invite controls."
@@ -19,7 +20,7 @@ human_verification:
 
 **Phase Goal:** Introduce clinic memberships, role assignment, and shared capability-based authorization across routes and actions.
 **Verified:** 2026-04-25T04:55:01Z
-**Status:** human_needed
+**Status:** passed
 **Re-verification:** No - initial verification
 
 ## Goal Achievement
@@ -33,7 +34,7 @@ human_verification:
 | 3 | Shared capability checks exist so downstream modules do not duplicate ad hoc role logic. | VERIFIED | Capability map and `hasCapability` are centralized in `src/lib/auth/capabilities.ts:28` and `:73`; reusable guards are in `src/lib/auth/require-capability.ts:16`, `:25`, and `:34`; staff DAL uses `requireCapability()` instead of inline role checks. |
 | 4 | Billing and AI review permissions are demonstrably narrower than general patient access. | VERIFIED | Static spot-check found `patients.read=5`, `billing.read=1`, `ai.review=2`; role map grants `billing.read` only to billing admin plus owner via all-capabilities and `ai.review` only to dentist plus owner. |
 
-**Score:** 4/4 truths verified by static and behavioral spot-checks. Browser UAT remains pending.
+**Score:** 4/4 truths verified by static and behavioral spot-checks. Browser UAT was approved by the user on 2026-04-25.
 
 ### Required Artifacts
 
@@ -100,29 +101,29 @@ No orphaned Phase 2 requirements were found in `.planning/REQUIREMENTS.md`; STAF
 | --- | --- | --- | --- | --- |
 | _None blocking_ | - | - | - | No TODO/FIXME/placeholders, destructive staff delete methods, custom permissions model, invite-token model, or hollow hardcoded data path found in Phase 2 files. `return null` occurrences are normal optional parsing/UI helper returns, not stubs. |
 
-### Human Verification Required
+### Human Verification Completed
 
 ### 1. Owner Staff Roles Browser Flow
 
 **Test:** Seed demo data, run the app, load `/settings/staff` as the default owner, create a staff membership, update a role, deactivate it, then reactivate it.
 **Expected:** The page shows current clinic staff, persists each change, records audit events, and never offers delete or invite controls.
-**Why human:** No Playwright/Vitest browser coverage exists; Server Actions need a running app and database.
+**Result:** Passed by user approval on 2026-04-25. Tracked in `02-HUMAN-UAT.md`.
 
 ### 2. Non-Owner And Inactive Denial Smoke Test
 
 **Test:** Temporarily set `DEMO_USER_EMAIL` to seeded active non-owner and inactive users, then attempt `/settings/staff` and staff mutation submissions.
 **Expected:** Both page and mutation paths fail closed with generic safe denial.
-**Why human:** Requires runtime identity switching and route/action exercise against the app.
+**Result:** Passed by user approval on 2026-04-25. Tracked in `02-HUMAN-UAT.md`.
 
 ### 3. Staff Roles UI Quality
 
 **Test:** Inspect `/settings/staff` on desktop and mobile widths.
 **Expected:** UI remains narrow, owner-only, clinic-scoped, responsive, and limited to the approved fields and controls.
-**Why human:** Visual appearance and interaction quality cannot be proven by static source checks.
+**Result:** Passed by user approval on 2026-04-25. Tracked in `02-HUMAN-UAT.md`.
 
 ### Gaps Summary
 
-No implementation gaps were found. The phase achieves the code-level goal: canonical staff memberships, role assignment, shared capability authorization, owner-only staff management, clinic-scoped DAL mutations, restricted billing/AI review capability boundaries, and non-destructive lifecycle controls are all present and wired. Final status is `human_needed` only because browser UAT is still required.
+No implementation gaps were found. The phase achieves the code-level goal: canonical staff memberships, role assignment, shared capability authorization, owner-only staff management, clinic-scoped DAL mutations, restricted billing/AI review capability boundaries, and non-destructive lifecycle controls are all present and wired. Human/browser UAT is approved.
 
 ---
 
