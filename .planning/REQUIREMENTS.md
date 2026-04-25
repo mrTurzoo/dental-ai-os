@@ -15,10 +15,10 @@
 ### Clinic Settings
 
 - [ ] **CLN-01**: Clinic owner can view the current clinic profile and settings for their clinic
-- [ ] **CLN-02**: Clinic owner can update clinic identity, contact, and timezone settings
-- [ ] **CLN-03**: Clinic owner can update clinic business hours used by downstream scheduling workflows
-- [ ] **CLN-04**: Clinic owner can update appointment slot defaults used by downstream scheduling workflows
-- [ ] **CLN-05**: Clinic owner can update billing and invoice defaults used by downstream billing workflows
+- [x] **CLN-02**: Clinic owner can update clinic identity, contact, and timezone settings
+- [x] **CLN-03**: Clinic owner can update clinic business hours used by downstream scheduling workflows
+- [x] **CLN-04**: Clinic owner can update appointment slot defaults used by downstream scheduling workflows
+- [x] **CLN-05**: Clinic owner can update billing and invoice defaults used by downstream billing workflows
 
 ### Staff Roles
 
@@ -120,10 +120,10 @@
 | FND-03 | Phase 1 | Pending |
 | FND-04 | Phase 1 | Pending |
 | CLN-01 | Phase 1 | Pending |
-| CLN-02 | Phase 1 | Pending |
-| CLN-03 | Phase 1 | Pending |
-| CLN-04 | Phase 1 | Pending |
-| CLN-05 | Phase 1 | Pending |
+| CLN-02 | Phase 1 | Complete |
+| CLN-03 | Phase 1 | Complete |
+| CLN-04 | Phase 1 | Complete |
+| CLN-05 | Phase 1 | Complete |
 | STAF-01 | Phase 2 | Pending |
 | STAF-02 | Phase 2 | Pending |
 | STAF-03 | Phase 2 | Pending |

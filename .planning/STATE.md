@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-04-25T00:04:55.171Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-04-25T00:19:07.184Z"
 last_activity: 2026-04-25
 progress:
   total_phases: 9
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 3
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 01 (foundation-and-clinic-settings) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-25
 
@@ -52,6 +52,7 @@ Progress: [----------] 0%
 - Trend: Stable
 
 | Phase 01 P01 | 4 min | 3 tasks | 5 files |
+| Phase 01 P02 | 6 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,8 @@ Recent decisions affecting current work:
 - Audit capture must exist before the audit log UI phase
 - [Phase 01]: Adopt Prisma 7 prisma.config.ts datasource setup for this repo. — The installed Prisma 7 CLI rejects datasource.url in schema.prisma, so config-file based datasource setup is required for validation and future migrations.
 - [Phase 01]: Use a server-only Prisma singleton backed by the PostgreSQL driver adapter. — Prisma 7 requires a runtime driver adapter, and the shared singleton keeps App Router server imports connection-safe and centralized.
+- [Phase 01]: Reject out-of-scope clinic settings fields with strict Zod objects. — Clinic Settings writes need explicit server-side contracts so only the approved Phase 1 groups can reach persistence.
+- [Phase 01]: Require actor memberships to belong to the provided clinic before audit inserts. — Audit writes must enforce tenant boundaries, not trust actorMembershipId and clinicId independently.
 
 ### Pending Todos
 
@@ -78,6 +81,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-25T00:04:37.700Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-04-25T00:19:07.160Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
