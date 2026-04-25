@@ -10,7 +10,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions if priorities change later
 
-- [ ] **Phase 1: Foundation and Clinic Settings** - Establish tenant-safe Prisma foundation and the first clinic-facing module
+- [x] **Phase 1: Foundation and Clinic Settings** - Establish tenant-safe Prisma foundation and the first clinic-facing module
 - [ ] **Phase 2: Staff Roles and RBAC** - Add clinic membership, role assignment, and shared authorization enforcement
 - [ ] **Phase 3: Operational Dashboard** - Deliver role-aware clinic overview screens backed by real data
 - [ ] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
@@ -183,7 +183,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Clinic Settings | 0/4 | Not started | - |
+| 1. Foundation and Clinic Settings | 4/4 | Complete | 2026-04-25 |
 | 2. Staff Roles and RBAC | 0/4 | Not started | - |
 | 3. Operational Dashboard | 0/3 | Not started | - |
 | 4. Patient CRM | 0/4 | Not started | - |

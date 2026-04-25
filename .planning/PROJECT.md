@@ -12,12 +12,11 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 
 ### Validated
 
-(None yet - ship to validate)
+- [x] Phase 1 validated the Prisma and PostgreSQL foundation with explicit clinic tenancy from day one
+- [x] Phase 1 validated Clinic Settings as the first clinic-facing module, including profile, hours, scheduling defaults, and billing defaults
 
 ### Active
 
-- [ ] Establish a Prisma and PostgreSQL foundation that encodes clinic tenancy explicitly from day one
-- [ ] Deliver clinic settings as the first functional module, including profile, hours, scheduling defaults, and billing defaults
 - [ ] Add clinic-scoped staff membership and role-based access control before broader operational modules
 - [ ] Ship a role-aware dashboard only after clinic settings and staff permissions are stable
 - [ ] Build patient CRM, appointments, treatments, and billing in the documented module order
@@ -39,7 +38,7 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 - The repository already exists as a clean Next.js App Router scaffold with Next.js `16.2.4`, React `19.2.4`, Tailwind CSS `4`, and TypeScript strict mode enabled.
 - `AGENTS.md` is already present and establishes documentation-first gates, build order, and healthcare-adjacent privacy rules.
 - The foundational docs in `docs/` are complete and aligned: `PRD.md`, `MVP_SCOPE.md`, `DATA_MODEL.md`, `SECURITY.md`, and `AI_POLICY.md`.
-- No application modules have been implemented yet; `src/` still contains starter files and `prisma/schema.prisma` is currently empty.
+- Phase 1 is complete: the repo now has a tenant-safe Prisma 7 foundation, demo clinic bootstrap, owner-backed clinic context, and a server-rendered Clinic Settings module.
 - The working tree started clean and git was already initialized with an initial commit.
 - The product must treat each clinic as the tenant boundary and every clinic-owned record must carry `clinicId`.
 - The first execution focus after project initialization is Prisma foundation plus Clinic Settings, not dashboard-first UI work.
@@ -59,9 +58,9 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Treat each clinic as the primary tenant boundary | Tenant separation is a non-negotiable product and security rule | - Pending |
-| Keep implementation documentation-driven | The repo explicitly blocks feature work that outruns product docs | - Pending |
-| Start Phase 1 with Prisma foundation plus Clinic Settings | Downstream modules depend on tenant-aware schema and clinic defaults | - Pending |
+| Treat each clinic as the primary tenant boundary | Tenant separation is a non-negotiable product and security rule | Validated in Phase 1 |
+| Keep implementation documentation-driven | The repo explicitly blocks feature work that outruns product docs | Validated in Phase 1 |
+| Start Phase 1 with Prisma foundation plus Clinic Settings | Downstream modules depend on tenant-aware schema and clinic defaults | Validated in Phase 1 |
 | Delay dashboard work until after settings and RBAC foundations | Dashboard accuracy depends on trustworthy settings, roles, and domain data | - Pending |
 | Capture audit events as infrastructure before the audit log UI phase | Sensitive operational actions must be traceable from the start | - Pending |
 | Model permissions as clinic-scoped capabilities in code | Centralizing permissions avoids scattered role checks and supports least privilege | - Pending |
@@ -85,4 +84,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-25 after initialization*
+*Last updated: 2026-04-25 after Phase 1 completion*
