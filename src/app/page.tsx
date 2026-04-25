@@ -11,7 +11,7 @@ const statusClassNames = {
   available: "border-emerald-200 bg-emerald-50 text-emerald-800",
 } as const satisfies Record<DashboardReadinessStatus, string>;
 
-const summaryAccentClassNames = [
+const metricAccentClassNames = [
   "border-l-emerald-500",
   "border-l-cyan-500",
   "border-l-slate-500",
@@ -91,9 +91,7 @@ export default async function Home() {
           {overview.summaries.map((item, index) => (
             <article
               className={`rounded-xl border border-slate-200 border-l-4 bg-white p-4 shadow-sm ${
-                summaryAccentClassNames[
-                  index % summaryAccentClassNames.length
-                ]
+                metricAccentClassNames[index % metricAccentClassNames.length]
               }`}
               key={item.label}
             >
