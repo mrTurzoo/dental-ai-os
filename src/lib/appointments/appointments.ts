@@ -1,0 +1,545 @@
+import "server-only";
+
+import {
+  AppointmentStatus,
+  MembershipStatus,
+  PatientStatus,
+  type Prisma,
+} from "@prisma/client";
+
+import { hasCapability, type StaffRole } from "@/lib/auth/capabilities";
+import { requireCapability } from "@/lib/auth/require-capability";
+import { prisma } from "@/lib/db/prisma";
+import {
+  activeAppointmentStatuses,
+  canRescheduleAppointment,
+} from "@/lib/appointments/lifecycle";
+import {
+  getDefaultAppointmentDurationMinutes,
+  normalizeChairOrRoom,
+} from "@/lib/appointments/scheduling";
+import { businessHoursSchema, type BusinessHoursInput } from "@/lib/validations/clinic-settings";
+
+type AppointmentAccess = Awaited<ReturnType<typeof requireCapability>>;
+
+type AppointmentFieldError = {
+  field: "assignedStaffMembershipId" | "chairOrRoom";
+  message: string;
+};
+
+type AppointmentOverlapInput = {
+  access: AppointmentAccess;
+  assignedStaffMembershipId?: string | null;
+  chairOrRoom?: string | null;
+  scheduledStartAt: Date;
+  scheduledEndAt: Date;
+  excludeAppointmentId?: string;
+};
+
+type AppointmentEditableRecord = {
+  status: AppointmentStatus;
+};
+
+const appointmentAccessError =
+  "Unable to access the requested appointment for the current clinic.";
+const patientAccessError =
+  "Select an active patient in this clinic. Archived patients cannot receive new appointments.";
+const staffAccessError = "Select active staff in this clinic.";
+const schedulingSettingsError =
+  "Unable to load clinic scheduling settings for the current clinic.";
+const terminalAppointmentError =
+  "This appointment is closed. Phase 5 does not allow edits to completed, cancelled, or no-show appointments.";
+
+const staffOverlapMessage =
+  "That staff member already has an active appointment at this time.";
+const roomOverlapMessage = "That room already has an active appointment at this time.";
+
+const appointmentListSelect = {
+  id: true,
+  status: true,
+  scheduledStartAt: true,
+  scheduledEndAt: true,
+  reason: true,
+  chairOrRoom: true,
+  notes: true,
+  updatedAt: true,
+  patient: {
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+    },
+  },
+  assignedStaffMembership: {
+    select: {
+      id: true,
+      user: {
+        select: {
+          fullName: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.AppointmentSelect;
+
+const appointmentDetailSelect = {
+  ...appointmentListSelect,
+  cancelledAt: true,
+  createdAt: true,
+  createdByMembership: {
+    select: {
+      id: true,
+      user: {
+        select: {
+          fullName: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.AppointmentSelect;
+
+const appointmentFormSelect = {
+  id: true,
+  patientId: true,
+  assignedStaffMembershipId: true,
+  scheduledStartAt: true,
+  scheduledEndAt: true,
+  status: true,
+  reason: true,
+  chairOrRoom: true,
+  notes: true,
+} satisfies Prisma.AppointmentSelect;
+
+type AppointmentListRecord = Prisma.AppointmentGetPayload<{
+  select: typeof appointmentListSelect;
+}>;
+
+type AppointmentDetailRecord = Prisma.AppointmentGetPayload<{
+  select: typeof appointmentDetailSelect;
+}>;
+
+type AppointmentFormRecord = Prisma.AppointmentGetPayload<{
+  select: typeof appointmentFormSelect;
+}>;
+
+export type AppointmentListItem = {
+  appointmentId: string;
+  status: AppointmentStatus;
+  scheduledStartAt: string;
+  scheduledEndAt: string;
+  patient: {
+    patientId: string;
+    firstName: string;
+    lastName: string;
+  };
+  assignedStaff: {
+    staffMembershipId: string;
+    fullName: string;
+  } | null;
+  chairOrRoom: string;
+  reason: string;
+  notes: string;
+  updatedAt: string;
+};
+
+export type AppointmentDetail = AppointmentListItem & {
+  cancelledAt: string | null;
+  createdAt: string;
+  createdByStaff: {
+    staffMembershipId: string;
+    fullName: string;
+  };
+  canWrite: boolean;
+};
+
+export type AppointmentFormOptions = {
+  patients: Array<{
+    patientId: string;
+    firstName: string;
+    lastName: string;
+  }>;
+  staff: Array<{
+    staffMembershipId: string;
+    fullName: string;
+    role: StaffRole;
+  }>;
+  timezone: string;
+  defaultDurationMinutes: number;
+  businessHours: BusinessHoursInput;
+};
+
+export type AppointmentFormData = {
+  appointmentId: string;
+  patientId: string;
+  assignedStaffMembershipId: string;
+  scheduleDate: string;
+  startTime: string;
+  endTime: string;
+  status: AppointmentStatus;
+  reason: string;
+  chairOrRoom: string;
+  notes: string;
+};
+
+export type AppointmentMutationResult = {
+  clinicId: string;
+  actorMembershipId: string;
+  appointmentId: string;
+  patientId: string;
+  changed: boolean;
+  changedFields: string[];
+};
+
+export type AppointmentStatusMutationResult = AppointmentMutationResult & {
+  previousStatus: AppointmentStatus;
+  newStatus: AppointmentStatus;
+};
+
+export type AppointmentScheduleData = {
+  scheduleDate: string;
+  timezone: string;
+  appointments: AppointmentListItem[];
+  canWrite: boolean;
+};
+
+function toIsoDateTime(value: Date) {
+  return value.toISOString();
+}
+
+function toNullableIsoDateTime(value: Date | null) {
+  return value ? toIsoDateTime(value) : null;
+}
+
+function formatClinicDateTimeParts(value: Date, timezone: string) {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    calendar: "iso8601",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const values = Object.fromEntries(
+    formatter
+      .formatToParts(value)
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: `${values.hour}:${values.minute}`,
+  };
+}
+
+function toAppointmentListItem(
+  appointment: AppointmentListRecord,
+): AppointmentListItem {
+  return {
+    appointmentId: appointment.id,
+    status: appointment.status,
+    scheduledStartAt: toIsoDateTime(appointment.scheduledStartAt),
+    scheduledEndAt: toIsoDateTime(appointment.scheduledEndAt),
+    patient: {
+      patientId: appointment.patient.id,
+      firstName: appointment.patient.firstName,
+      lastName: appointment.patient.lastName,
+    },
+    assignedStaff: appointment.assignedStaffMembership
+      ? {
+          staffMembershipId: appointment.assignedStaffMembership.id,
+          fullName: appointment.assignedStaffMembership.user.fullName,
+        }
+      : null,
+    chairOrRoom: appointment.chairOrRoom ?? "",
+    reason: appointment.reason,
+    notes: appointment.notes ?? "",
+    updatedAt: toIsoDateTime(appointment.updatedAt),
+  };
+}
+
+function toAppointmentDetail(
+  appointment: AppointmentDetailRecord,
+  canWrite: boolean,
+): AppointmentDetail {
+  return {
+    ...toAppointmentListItem(appointment),
+    cancelledAt: toNullableIsoDateTime(appointment.cancelledAt),
+    createdAt: toIsoDateTime(appointment.createdAt),
+    createdByStaff: {
+      staffMembershipId: appointment.createdByMembership.id,
+      fullName: appointment.createdByMembership.user.fullName,
+    },
+    canWrite,
+  };
+}
+
+function toAppointmentFormData(
+  appointment: AppointmentFormRecord,
+  timezone: string,
+): AppointmentFormData {
+  const start = formatClinicDateTimeParts(appointment.scheduledStartAt, timezone);
+  const end = formatClinicDateTimeParts(appointment.scheduledEndAt, timezone);
+
+  return {
+    appointmentId: appointment.id,
+    patientId: appointment.patientId,
+    assignedStaffMembershipId: appointment.assignedStaffMembershipId ?? "",
+    scheduleDate: start.date,
+    startTime: start.time,
+    endTime: end.time,
+    status: appointment.status,
+    reason: appointment.reason,
+    chairOrRoom: appointment.chairOrRoom ?? "",
+    notes: appointment.notes ?? "",
+  };
+}
+
+export async function validateActivePatientForClinic(
+  access: AppointmentAccess,
+  patientId: string,
+) {
+  const patient = await prisma.patient.findFirst({
+    where: {
+      id: patientId,
+      clinicId: access.clinicId,
+      status: PatientStatus.ACTIVE,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!patient) {
+    throw new Error(patientAccessError);
+  }
+
+  return patient;
+}
+
+export async function validateStaffMembershipForClinic(
+  access: AppointmentAccess,
+  staffMembershipId: string | null | undefined,
+) {
+  if (!staffMembershipId) {
+    return null;
+  }
+
+  const staffMembership = await prisma.staffMembership.findFirst({
+    where: {
+      id: staffMembershipId,
+      clinicId: access.clinicId,
+      status: MembershipStatus.ACTIVE,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!staffMembership) {
+    throw new Error(staffAccessError);
+  }
+
+  return staffMembership;
+}
+
+export async function getClinicSchedulingSettings(access: AppointmentAccess) {
+  const settings = await prisma.clinicSettings.findUnique({
+    where: {
+      clinicId: access.clinicId,
+    },
+    select: {
+      timezone: true,
+      businessHoursJson: true,
+      appointmentSlotDefaultsJson: true,
+    },
+  });
+
+  if (!settings) {
+    throw new Error(schedulingSettingsError);
+  }
+
+  const businessHours = businessHoursSchema.parse(settings.businessHoursJson);
+  const defaultDurationMinutes = getDefaultAppointmentDurationMinutes(
+    settings.appointmentSlotDefaultsJson,
+  );
+
+  return {
+    timezone: settings.timezone || access.timezone,
+    businessHours,
+    defaultDurationMinutes,
+  };
+}
+
+export async function validateNoAppointmentOverlap({
+  access,
+  assignedStaffMembershipId,
+  chairOrRoom,
+  scheduledStartAt,
+  scheduledEndAt,
+  excludeAppointmentId,
+}: AppointmentOverlapInput): Promise<AppointmentFieldError | null> {
+  const baseWhere = {
+    clinicId: access.clinicId,
+    id: excludeAppointmentId ? { not: excludeAppointmentId } : undefined,
+    status: { in: activeAppointmentStatuses },
+    scheduledStartAt: { lt: scheduledEndAt },
+    scheduledEndAt: { gt: scheduledStartAt },
+  } satisfies Prisma.AppointmentWhereInput;
+
+  if (assignedStaffMembershipId) {
+    const overlappingStaffAppointment = await prisma.appointment.findFirst({
+      where: {
+        ...baseWhere,
+        assignedStaffMembershipId,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (overlappingStaffAppointment) {
+      return {
+        field: "assignedStaffMembershipId",
+        message: staffOverlapMessage,
+      };
+    }
+  }
+
+  const normalizedChairOrRoom = normalizeChairOrRoom(chairOrRoom);
+
+  if (normalizedChairOrRoom) {
+    const overlappingRoomAppointment = await prisma.appointment.findFirst({
+      where: {
+        ...baseWhere,
+        chairOrRoom: normalizedChairOrRoom,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (overlappingRoomAppointment) {
+      return {
+        field: "chairOrRoom",
+        message: roomOverlapMessage,
+      };
+    }
+  }
+
+  return null;
+}
+
+export function assertAppointmentEditable(appointment: AppointmentEditableRecord) {
+  if (!canRescheduleAppointment(appointment.status)) {
+    throw new Error(terminalAppointmentError);
+  }
+}
+
+export async function getAppointmentFormOptions(): Promise<AppointmentFormOptions> {
+  const access = await requireCapability("appointments.write");
+  const settings = await getClinicSchedulingSettings(access);
+
+  const [patients, staff] = await Promise.all([
+    prisma.patient.findMany({
+      where: {
+        clinicId: access.clinicId,
+        status: PatientStatus.ACTIVE,
+      },
+      orderBy: [
+        { lastName: "asc" },
+        { firstName: "asc" },
+      ],
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+      },
+    }),
+    prisma.staffMembership.findMany({
+      where: {
+        clinicId: access.clinicId,
+        status: MembershipStatus.ACTIVE,
+      },
+      orderBy: [
+        { role: "asc" },
+        { createdAt: "asc" },
+      ],
+      select: {
+        id: true,
+        role: true,
+        user: {
+          select: {
+            fullName: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  return {
+    patients: patients.map((patient) => ({
+      patientId: patient.id,
+      firstName: patient.firstName,
+      lastName: patient.lastName,
+    })),
+    staff: staff
+      .map((membership) => ({
+        staffMembershipId: membership.id,
+        fullName: membership.user.fullName,
+        role: membership.role as StaffRole,
+      }))
+      .sort((first, second) => first.fullName.localeCompare(second.fullName)),
+    timezone: settings.timezone,
+    defaultDurationMinutes: settings.defaultDurationMinutes,
+    businessHours: settings.businessHours,
+  };
+}
+
+export async function getAppointmentDetail(
+  appointmentId: string,
+): Promise<AppointmentDetail> {
+  const access = await requireCapability("appointments.read");
+
+  const appointment = await prisma.appointment.findFirst({
+    where: {
+      id: appointmentId,
+      clinicId: access.clinicId,
+    },
+    select: appointmentDetailSelect,
+  });
+
+  if (!appointment) {
+    throw new Error(appointmentAccessError);
+  }
+
+  return toAppointmentDetail(
+    appointment,
+    hasCapability(access.role as StaffRole, "appointments.write"),
+  );
+}
+
+export async function getAppointmentFormData(
+  appointmentId: string,
+): Promise<AppointmentFormData> {
+  const access = await requireCapability("appointments.write");
+
+  const appointment = await prisma.appointment.findFirst({
+    where: {
+      id: appointmentId,
+      clinicId: access.clinicId,
+    },
+    select: appointmentFormSelect,
+  });
+
+  if (!appointment) {
+    throw new Error(appointmentAccessError);
+  }
+
+  assertAppointmentEditable(appointment);
+
+  return toAppointmentFormData(appointment, access.timezone);
+}
