@@ -89,7 +89,7 @@ Plans:
 Plans:
 - [x] 04-01-PLAN.md - Extend Prisma schema and services for patient records and archive state
 - [x] 04-02-PLAN.md - Build patient list, search, and detail routes
-- [ ] 04-03-PLAN.md - Implement patient create and edit flows with validation
+- [x] 04-03-PLAN.md - Implement patient create and edit flows with validation
 - [ ] 04-04-PLAN.md - Verify archive behavior, tenant isolation, and downstream linkage readiness
 
 ### Phase 5: Appointments
@@ -186,7 +186,7 @@ Plans:
 | 1. Foundation and Clinic Settings | 4/4 | Complete | 2026-04-25 |
 | 2. Staff Roles and RBAC | 4/4 | Complete | 2026-04-25 |
 | 3. Operational Dashboard | 0/3 | Not started | - |
-| 4. Patient CRM | 2/4 | In Progress | - |
+| 4. Patient CRM | 3/4 | In Progress | - |
 | 5. Appointments | 0/4 | Not started | - |
 | 6. Treatments | 0/4 | Not started | - |
 | 7. Billing Operations | 0/4 | Not started | - |
