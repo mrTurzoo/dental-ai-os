@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-04-26T21:29:31.542Z"
+stopped_at: Completed 06-treatments-02-PLAN.md
+last_updated: "2026-04-26T22:20:42.291Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 23
-  completed_plans: 20
-  percent: 56
+  completed_plans: 21
+  percent: 91
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 ## Current Position
 
 Phase: 06 (treatments) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-26
 
-Progress: [######----] 56%
+Progress: [█████████░] 91%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [######----] 56%
 | Phase 05-appointments P02 | 11min | 3 tasks | 9 files |
 | Phase 05-appointments P03 | 6min | 3 tasks | 4 files |
 | Phase 05-appointments P04 | 18min | 3 tasks | 6 files |
+| Phase 06-treatments P02 | 5min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,9 @@ Recent decisions affecting current work:
 - [Phase 05-appointments]: Closed clinic days may persist null openTime and closeTime values; optional settings schemas normalize null to undefined while open days still require concrete times.
 - [Phase 05-appointments]: Appointment detail exposes edit, reschedule, status, cancel, and no-show controls only for write-capable non-terminal appointments.
 - [Phase 05-appointments]: Appointment edit updates rerun staff and room overlap checks against the current scheduled interval.
+- [Phase 06-treatments]: Plan 06-02 exposes only read routes and dashboard navigation to /treatments; create and edit affordances remain deferred to Plan 06-03.
+- [Phase 06-treatments]: Patient and appointment treatment context is rendered only from treatment DAL DTOs and is hidden when the DAL read fails.
+- [Phase 06-treatments]: Treatment note language remains human-authored and operational, with no diagnostic, recommendation, or AI-generation framing.
 
 ### Pending Todos
 
@@ -105,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T21:29:31.492Z
-Stopped at: Completed 06-01-PLAN.md
+Last session: 2026-04-26T22:20:42.282Z
+Stopped at: Completed 06-treatments-02-PLAN.md
 Resume file: None

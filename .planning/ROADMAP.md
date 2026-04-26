@@ -124,7 +124,7 @@ Plans:
 
 Plans:
 - [x] 06-01-PLAN.md - Add treatment schema, relations, seed data, lifecycle helpers, validation schemas, and server-only DAL foundations
-- [ ] 06-02-PLAN.md - Build treatment list/detail UI and patient, appointment, and dashboard read integrations
+- [x] 06-02-PLAN.md - Build treatment list/detail UI and patient, appointment, and dashboard read integrations
 - [ ] 06-03-PLAN.md - Implement treatment create, edit, assignment, note, and status Server Action flows
 - [ ] 06-04-PLAN.md - Verify treatment RBAC, workflow transitions, terminal handling, audit redaction, note language, and smoke instructions
 
@@ -188,7 +188,7 @@ Plans:
 | 3. Operational Dashboard | 3/3 | Complete | 2026-04-25 |
 | 4. Patient CRM | 4/4 | Complete | 2026-04-26 |
 | 5. Appointments | 4/4 | Complete | 2026-04-27 |
-| 6. Treatments | 0/4 | Not started | - |
+| 6. Treatments | 2/4 | In Progress | - |
 | 7. Billing Operations | 0/4 | Not started | - |
 | 8. AI Draft Assistant | 0/4 | Not started | - |
 | 9. Audit Log Experience | 0/3 | Not started | - |
