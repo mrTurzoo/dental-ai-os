@@ -125,6 +125,7 @@ Registry rule: Do not add shadcn registry blocks, third-party UI registries, or 
 ### `/treatments`
 
 - Build a compact operational list, not a card grid and not a clinical charting canvas.
+- Primary visual focus: the status-aware treatment table after the header action row.
 - Header: eyebrow "Treatments", title "Treatment records", supporting copy "Track treatment status, assignment, and operational notes for clinic patients."
 - Primary action: show `Create treatment` only when `treatments.write` is available.
 - Filters: status select, search input, optional assigned staff select if available from DTO, and a single `Apply filters` button.
