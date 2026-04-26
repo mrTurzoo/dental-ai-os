@@ -12,8 +12,8 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 
 - [x] **Phase 1: Foundation and Clinic Settings** - Establish tenant-safe Prisma foundation and the first clinic-facing module
 - [x] **Phase 2: Staff Roles and RBAC** - Add clinic membership, role assignment, and shared authorization enforcement
-- [ ] **Phase 3: Operational Dashboard** - Deliver role-aware clinic overview screens backed by real data
-- [ ] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
+- [x] **Phase 3: Operational Dashboard** - Deliver role-aware clinic overview screens backed by real data
+- [x] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
 - [ ] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
 - [ ] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
 - [ ] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
@@ -105,10 +105,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 05-01: Add appointment schema, statuses, and same-clinic validation rules
-- [ ] 05-02: Build appointment create and update workflows
-- [ ] 05-03: Implement clinic schedule views and near-term queues
-- [ ] 05-04: Verify appointment lifecycle, permissions, and settings integration
+- [ ] 05-01-PLAN.md - Add appointment schema, statuses, and same-clinic validation rules
+- [ ] 05-02-PLAN.md - Build appointment create and update workflows
+- [ ] 05-03-PLAN.md - Implement clinic schedule views and near-term queues
+- [ ] 05-04-PLAN.md - Verify appointment lifecycle, permissions, and settings integration
 
 ### Phase 6: Treatments
 **Goal**: Provide treatment records and status tracking for authorized clinical staff.
@@ -185,8 +185,8 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation and Clinic Settings | 4/4 | Complete | 2026-04-25 |
 | 2. Staff Roles and RBAC | 4/4 | Complete | 2026-04-25 |
-| 3. Operational Dashboard | 0/3 | Not started | - |
-| 4. Patient CRM | 3/4 | In Progress | - |
+| 3. Operational Dashboard | 3/3 | Complete | 2026-04-25 |
+| 4. Patient CRM | 4/4 | Complete | 2026-04-26 |
 | 5. Appointments | 0/4 | Not started | - |
 | 6. Treatments | 0/4 | Not started | - |
 | 7. Billing Operations | 0/4 | Not started | - |
