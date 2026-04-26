@@ -4,7 +4,7 @@ verified: 2026-04-26T19:04:14Z
 status: passed
 score: 15/15 must-haves verified
 re_verification:
-  previous_status: gaps_found
+  previous_result: gaps-found
   previous_score: "13/15"
   gaps_closed:
     - "Authorized writers can reach the appointment edit workflow from active appointment detail pages."

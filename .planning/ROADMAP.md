@@ -14,7 +14,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - [x] **Phase 2: Staff Roles and RBAC** - Add clinic membership, role assignment, and shared authorization enforcement
 - [x] **Phase 3: Operational Dashboard** - Deliver role-aware clinic overview screens backed by real data
 - [x] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
-- [ ] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
+- [x] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
 - [ ] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
 - [ ] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
 - [ ] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
@@ -187,7 +187,7 @@ Plans:
 | 2. Staff Roles and RBAC | 4/4 | Complete | 2026-04-25 |
 | 3. Operational Dashboard | 3/3 | Complete | 2026-04-25 |
 | 4. Patient CRM | 4/4 | Complete | 2026-04-26 |
-| 5. Appointments | 0/4 | Not started | - |
+| 5. Appointments | 4/4 | Complete | 2026-04-27 |
 | 6. Treatments | 0/4 | Not started | - |
 | 7. Billing Operations | 0/4 | Not started | - |
 | 8. AI Draft Assistant | 0/4 | Not started | - |

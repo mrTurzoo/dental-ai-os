@@ -2,43 +2,43 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-04-26T13:10:18.726Z"
-last_activity: 2026-04-26
+status: planning
+stopped_at: Phase 05 complete; Phase 06 ready for discussion and planning
+last_updated: "2026-04-27T00:00:00+06:00"
+last_activity: 2026-04-27
 progress:
   total_phases: 9
-  completed_phases: 4
-  total_plans: 19
-  completed_plans: 18
-  percent: 93
+  completed_phases: 5
+  total_plans: 34
+  completed_plans: 19
+  percent: 56
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-25)
+See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 05 — appointments
+**Current focus:** Phase 06 — treatments
 
 ## Current Position
 
-Phase: 05 (appointments) — EXECUTING
-Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-04-26
+Phase: 06 (treatments)
+Plan: Not started
+Status: Ready for discussion and planning
+Last activity: 2026-04-27
 
-Progress: [#########-] 93%
+Progress: [######----] 56%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 15
+- Total plans completed: 19
 - Average duration: 8 min
-- Total execution time: 0.8 hours
+- Total execution time: 2.7 hours
 
 **By Phase:**
 
@@ -51,6 +51,7 @@ Progress: [#########-] 93%
 | Phase 05-appointments P01 | 8 | 3 tasks | 6 files |
 | Phase 05-appointments P02 | 11min | 3 tasks | 9 files |
 | Phase 05-appointments P03 | 6min | 3 tasks | 4 files |
+| Phase 05-appointments P04 | 18min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,9 @@ Recent decisions affecting current work:
 - [Phase 05-appointments]: Use existing clinic timezone helpers for appointment schedule DTOs instead of adding a date library.
 - [Phase 05-appointments]: Hide patient appointment panels when appointments.read is unavailable to preserve billing-admin appointment isolation.
 - [Phase 05-appointments]: Dashboard appointment navigation is derived from appointments.read and appointments.write capabilities.
+- [Phase 05-appointments]: Closed clinic days may persist null openTime and closeTime values; optional settings schemas normalize null to undefined while open days still require concrete times.
+- [Phase 05-appointments]: Appointment detail exposes edit, reschedule, status, cancel, and no-show controls only for write-capable non-terminal appointments.
+- [Phase 05-appointments]: Appointment edit updates rerun staff and room overlap checks against the current scheduled interval.
 
 ### Pending Todos
 
@@ -101,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T13:10:18.717Z
-Stopped at: Completed 05-03-PLAN.md
+Last session: 2026-04-27T00:00:00+06:00
+Stopped at: Phase 05 complete; Phase 06 ready for discussion and planning
 Resume file: None

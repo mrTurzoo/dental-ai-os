@@ -15,11 +15,13 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 - [x] Phase 1 validated the Prisma and PostgreSQL foundation with explicit clinic tenancy from day one
 - [x] Phase 1 validated Clinic Settings as the first clinic-facing module, including profile, hours, scheduling defaults, and billing defaults
 - [x] Phase 2 validated clinic-scoped staff membership, MVP role assignment, and shared capability-based RBAC
+- [x] Phase 3 validated a role-aware operational dashboard backed by real clinic-scoped data
+- [x] Phase 4 validated clinic-scoped patient CRM lifecycle workflows with archive-only removal
+- [x] Phase 5 validated appointment scheduling, lifecycle controls, clinic settings integration, and appointment audit redaction
 
 ### Active
 
-- [ ] Ship a role-aware dashboard only after clinic settings and staff permissions are stable
-- [ ] Build patient CRM, appointments, treatments, and billing in the documented module order
+- [ ] Build treatments and billing in the documented module order after validated appointment workflows
 - [ ] Treat audit logging as required infrastructure from the first sensitive workflow, even though the audit UI ships later
 - [ ] Constrain AI assistance to draft-only, human-reviewed workflows with sanitized inputs and stored provenance
 - [ ] Use demo and mock data only across development, seeding, tests, screenshots, and prompts
@@ -39,6 +41,8 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 - `AGENTS.md` is already present and establishes documentation-first gates, build order, and healthcare-adjacent privacy rules.
 - The foundational docs in `docs/` are complete and aligned: `PRD.md`, `MVP_SCOPE.md`, `DATA_MODEL.md`, `SECURITY.md`, and `AI_POLICY.md`.
 - Phase 1 is complete: the repo now has a tenant-safe Prisma 7 foundation, demo clinic bootstrap, owner-backed clinic context, and a server-rendered Clinic Settings module.
+- Phases 2 through 5 are complete: staff RBAC, operational dashboard, patient CRM, and appointments are validated with clinic-scoped access and redacted audit behavior.
+- Current planning focus is Phase 6 Treatments, which should build on patient and appointment records without broadening appointment mutation permissions.
 - The working tree started clean and git was already initialized with an initial commit.
 - The product must treat each clinic as the tenant boundary and every clinic-owned record must carry `clinicId`.
 - The first execution focus after project initialization is Prisma foundation plus Clinic Settings, not dashboard-first UI work.
@@ -64,6 +68,8 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 | Delay dashboard work until after settings and RBAC foundations | Dashboard accuracy depends on trustworthy settings, roles, and domain data | - Pending |
 | Capture audit events as infrastructure before the audit log UI phase | Sensitive operational actions must be traceable from the start | - Pending |
 | Model permissions as clinic-scoped capabilities in code | Centralizing permissions avoids scattered role checks and supports least privilege | Validated in Phase 2 |
+| Keep patient deletion non-destructive | Healthcare-adjacent records should preserve traceability and downstream linkage | Validated in Phase 4 |
+| Keep appointment rescheduling as a schedule mutation, not a separate status | Avoids lifecycle ambiguity and preserves clear audit/status semantics | Validated in Phase 5 |
 | Keep AI assistance operational and draft-only | The product must never imply autonomous diagnosis or treatment authority | - Pending |
 
 ## Evolution
@@ -84,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-25 after Phase 2 completion*
+*Last updated: 2026-04-27 after Phase 5 completion*
