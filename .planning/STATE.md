@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-treatments-02-PLAN.md
-last_updated: "2026-04-26T22:20:42.291Z"
+stopped_at: Completed 06-treatments-03-PLAN.md
+last_updated: "2026-04-26T22:36:51.416Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 23
-  completed_plans: 21
-  percent: 91
+  completed_plans: 22
+  percent: 96
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 ## Current Position
 
 Phase: 06 (treatments) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-26
 
-Progress: [█████████░] 91%
+Progress: [##########] 96%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [█████████░] 91%
 | Phase 05-appointments P03 | 6min | 3 tasks | 4 files |
 | Phase 05-appointments P04 | 18min | 3 tasks | 6 files |
 | Phase 06-treatments P02 | 5min | 3 tasks | 6 files |
+| Phase 06-treatments P03 | 7min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -97,6 +98,9 @@ Recent decisions affecting current work:
 - [Phase 06-treatments]: Plan 06-02 exposes only read routes and dashboard navigation to /treatments; create and edit affordances remain deferred to Plan 06-03.
 - [Phase 06-treatments]: Patient and appointment treatment context is rendered only from treatment DAL DTOs and is hidden when the DAL read fails.
 - [Phase 06-treatments]: Treatment note language remains human-authored and operational, with no diagnostic, recommendation, or AI-generation framing.
+- [Phase 06-treatments]: Treatment mutations stay in the server-only DAL and all write paths call treatments.write through requireCapability.
+- [Phase 06-treatments]: Treatment audit metadata is limited to changedFields and status tokens; treatment content, patient names, appointment reasons, and snapshots are excluded.
+- [Phase 06-treatments]: Completed and cancelled treatments remain terminal in Phase 6 with no edit, reopen, delete, correction, billing creation, or AI note controls.
 
 ### Pending Todos
 
@@ -109,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T22:20:42.282Z
-Stopped at: Completed 06-treatments-02-PLAN.md
+Last session: 2026-04-26T22:36:51.409Z
+Stopped at: Completed 06-treatments-03-PLAN.md
 Resume file: None
