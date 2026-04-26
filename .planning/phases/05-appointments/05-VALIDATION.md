@@ -38,13 +38,13 @@ created: 2026-04-26
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 05-01-01 | 01 | 1 | APT-01, APT-04 | schema/static | `npx prisma validate && rg "model Appointment|enum AppointmentStatus|createdByMembershipId|patientId" prisma/schema.prisma` | No, Plan 05-01 creates it | pending |
-| 05-01-02 | 01 | 1 | APT-04 | static + manual DB smoke | `rg "clinicId: access\\.clinicId|PatientStatus\\.ACTIVE|assignedStaffMembershipId|findFirst" src/lib/appointments` | No, Plan 05-01 creates it | pending |
-| 05-02-01 | 02 | 2 | APT-01, APT-02 | static + manual UI smoke | `rg "createAppointment|rescheduleAppointment|cancelAppointment|updateAppointmentStatus|appointment.status_changed" src/lib src/app/appointments` | No, Plan 05-02 creates it | pending |
-| 05-02-02 | 02 | 2 | APT-02 | static | `rg "canTransitionAppointmentStatus|canRescheduleAppointment|COMPLETED|CANCELLED|NO_SHOW" src/lib/appointments` | No, Plan 05-02 creates it | pending |
-| 05-03-01 | 03 | 3 | APT-03 | static + manual UI smoke | `rg "appointments.read|scheduledStartAt|nearTerm|today" src/lib src/app/appointments` | No, Plan 05-03 creates it | pending |
-| 05-03-02 | 03 | 3 | APT-03 | static | `rg "getPatientAppointmentHistory|upcoming|recent" src/lib src/app/patients` | No, Plan 05-03 creates it | pending |
-| 05-04-01 | 04 | 4 | APT-01, APT-02, APT-03, APT-04 | final gate | `npm run lint && npx prisma validate` | Existing scripts | pending |
+| 05-01-01 | 01 | 1 | APT-01, APT-04 | schema/static | `npx prisma validate && rg "model Appointment|enum AppointmentStatus|createdByMembershipId|patientId" prisma/schema.prisma` | Yes | passed |
+| 05-01-02 | 01 | 1 | APT-04 | static + manual DB smoke | `rg "clinicId: access\\.clinicId|PatientStatus\\.ACTIVE|assignedStaffMembershipId|findFirst" src/lib/appointments` | Yes | passed (static evidence; manual smoke pending checkpoint) |
+| 05-02-01 | 02 | 2 | APT-01, APT-02 | static + manual UI smoke | `rg "createAppointment|rescheduleAppointment|cancelAppointment|updateAppointmentStatus|appointment.status_changed" src/lib src/app/appointments` | Yes | passed (static evidence; manual smoke pending checkpoint) |
+| 05-02-02 | 02 | 2 | APT-02 | static | `rg "canTransitionAppointmentStatus|canRescheduleAppointment|COMPLETED|CANCELLED|NO_SHOW" src/lib/appointments` | Yes | passed |
+| 05-03-01 | 03 | 3 | APT-03 | static + manual UI smoke | `rg "appointments.read|scheduledStartAt|nearTerm|today" src/lib src/app/appointments` | Yes | passed (static evidence; manual smoke pending checkpoint) |
+| 05-03-02 | 03 | 3 | APT-03 | static | `rg "getPatientAppointmentHistory|upcoming|recent" src/lib src/app/patients` | Yes | passed |
+| 05-04-01 | 04 | 4 | APT-01, APT-02, APT-03, APT-04 | final gate | `npm run lint && npx prisma validate && node scripts/verify-appointments-static.mjs` | Yes | passed |
 
 ---
 
@@ -52,8 +52,41 @@ created: 2026-04-26
 
 - [ ] Resolve current generated `.next/dev/types` syntax errors so `npx tsc --noEmit --pretty false` can become a reliable gate.
 - [ ] Ensure PostgreSQL is reachable before migration, seed, or DB-backed smoke validation.
-- [ ] Add appointment static guards or targeted tests once `src/lib/appointments` exists.
-- [ ] Create manual smoke checklist covering owner/receptionist write access, dentist/assistant read-only access, billing admin appointment denial, archived-patient rejection, outside-hours rejection, overlap rejection, terminal-status guards, and redacted audit metadata.
+- [x] Add appointment static guards or targeted tests once `src/lib/appointments` exists.
+- [x] Create manual smoke checklist covering owner/receptionist write access, dentist/assistant read-only access, billing admin appointment denial, archived-patient rejection, outside-hours rejection, overlap rejection, terminal-status guards, and redacted audit metadata.
+
+---
+
+## Phase 5 Automated Evidence
+
+Executed on 2026-04-26 during Plan 05-04:
+
+| Command | Status | Evidence |
+|---------|--------|----------|
+| `npm run lint` | passed | ESLint completed with exit code 0. |
+| `npx prisma validate` | passed | Prisma reported `The schema at prisma\schema.prisma is valid`. |
+| `node scripts/verify-appointments-static.mjs` | passed | Printed `Phase 5 appointment static verification passed.` |
+| `npx tsc --noEmit --pretty false` | blocked | Failed only on the documented generated Next.js blocker: `.next/dev/types/routes.d.ts(61,5): error TS1161: Unterminated regular expression literal.`, `.next/dev/types/routes.d.ts(68,1): error TS1128: Declaration or statement expected.`, `.next/dev/types/validator.ts(83,1): error TS1128: Declaration or statement expected.` |
+
+Hard automated gate for Phase 5 before human smoke is `npm run lint`, `npx prisma validate`, and `node scripts/verify-appointments-static.mjs`; all three passed.
+
+---
+
+## Phase 5 Safety Evidence
+
+Static evidence gathered from `rg` and `scripts/verify-appointments-static.mjs`:
+
+| Contract | Evidence |
+|----------|----------|
+| Tenant-scoped appointment writes | `src/lib/appointments/appointments.ts` includes repeated `clinicId: access.clinicId` filters for create, update, reschedule, cancel, status, list, detail, and patient history queries. |
+| Active patient enforcement | `src/lib/appointments/appointments.ts:548` and `src/lib/appointments/appointments.ts:958` require `PatientStatus.ACTIVE`; `src/app/patients/[id]/page.tsx:206` uses `PatientStatus.ACTIVE` for patient state. |
+| Active staff enforcement | `src/lib/appointments/appointments.ts:574` and `src/lib/appointments/appointments.ts:973` require `MembershipStatus.ACTIVE`; dashboard counts also use `MembershipStatus.ACTIVE`. |
+| Appointment read RBAC | `src/lib/appointments/appointments.ts:1013`, `src/lib/appointments/appointments.ts:1059`, and `src/lib/appointments/appointments.ts:1169` call `requireCapability("appointments.read")`; dashboard and capability map include `appointments.read`. |
+| Appointment write RBAC | `src/lib/appointments/appointments.ts:684`, `742`, `789`, `861`, `904`, and `1037` call `requireCapability("appointments.write")`; dashboard quick actions use `appointments.write` for `/appointments/new`. |
+| Audit actions | `src/app/appointments/actions.ts` contains `appointment.created`, `appointment.updated`, `appointment.rescheduled`, `appointment.cancelled`, and `appointment.status_changed`. |
+| Audit metadata redaction | `src/app/appointments/actions.ts` writes only `changedFields`, `previousStatus`, and `newStatus`; the static verifier forbids `metadata: input` and `patientName`. |
+| No rescheduled lifecycle state | `rg -n "RESCHEDULED" prisma src` returned no matches; `scripts/verify-appointments-static.mjs` contains `RESCHEDULED` only as a forbidden check. |
+| Deferred scope absent | `scripts/verify-appointments-static.mjs` forbids `week grid`, `month grid`, `waitlist`, `online booking`, `SMS`, `email automation`, `AI summary`, `billing creation`, and `treatment creation` in implementation files. |
 
 ---
 
