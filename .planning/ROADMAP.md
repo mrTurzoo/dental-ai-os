@@ -123,10 +123,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 06-01: Add treatment schema, relations, and workflow states
-- [ ] 06-02: Build treatment list and detail experiences for clinical staff
-- [ ] 06-03: Implement treatment create, assign, and status-update flows
-- [ ] 06-04: Verify role restrictions, workflow transitions, and note handling
+- [ ] 06-01-PLAN.md - Add treatment schema, relations, seed data, lifecycle helpers, validation schemas, and server-only DAL foundations
+- [ ] 06-02-PLAN.md - Build treatment list/detail UI and patient, appointment, and dashboard read integrations
+- [ ] 06-03-PLAN.md - Implement treatment create, edit, assignment, note, and status Server Action flows
+- [ ] 06-04-PLAN.md - Verify treatment RBAC, workflow transitions, terminal handling, audit redaction, note language, and smoke instructions
 
 ### Phase 7: Billing Operations
 **Goal**: Add basic billing records and payment-state tracking with tighter financial access control.
