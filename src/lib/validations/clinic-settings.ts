@@ -6,7 +6,11 @@ const TIME_24_HOUR_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const PHONE_PATTERN = /^[0-9+()\-\s]{7,20}$/;
 const INVOICE_PREFIX_PATTERN = /^[A-Za-z0-9-]{1,10}$/;
 
-function emptyStringToUndefined(value: unknown) {
+function emptyValueToUndefined(value: unknown) {
+  if (value === null) {
+    return undefined;
+  }
+
   if (typeof value !== "string") {
     return value;
   }
@@ -31,10 +35,10 @@ const requiredText = (maxLength: number) =>
   z.string().trim().min(1).max(maxLength);
 
 const optionalText = (maxLength: number) =>
-  z.preprocess(emptyStringToUndefined, z.string().trim().max(maxLength).optional());
+  z.preprocess(emptyValueToUndefined, z.string().trim().max(maxLength).optional());
 
 const optionalTimeSchema = z.preprocess(
-  emptyStringToUndefined,
+  emptyValueToUndefined,
   z.string().regex(TIME_24_HOUR_PATTERN).optional(),
 );
 
