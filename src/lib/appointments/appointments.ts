@@ -181,6 +181,7 @@ export type AppointmentListItem = {
 export type AppointmentDetail = AppointmentListItem & {
   cancelledAt: string | null;
   createdAt: string;
+  timezone: string;
   createdByStaff: {
     staffMembershipId: string;
     fullName: string;
@@ -304,11 +305,13 @@ function toAppointmentListItem(
 function toAppointmentDetail(
   appointment: AppointmentDetailRecord,
   canWrite: boolean,
+  timezone: string,
 ): AppointmentDetail {
   return {
     ...toAppointmentListItem(appointment),
     cancelledAt: toNullableIsoDateTime(appointment.cancelledAt),
     createdAt: toIsoDateTime(appointment.createdAt),
+    timezone,
     createdByStaff: {
       staffMembershipId: appointment.createdByMembership.id,
       fullName: appointment.createdByMembership.user.fullName,
@@ -911,6 +914,7 @@ export async function getAppointmentDetail(
   return toAppointmentDetail(
     appointment,
     hasCapability(access.role as StaffRole, "appointments.write"),
+    access.timezone,
   );
 }
 
