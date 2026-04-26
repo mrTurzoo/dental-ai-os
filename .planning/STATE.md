@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-04-26T05:49:25.642Z"
+status: verifying
+stopped_at: Completed 04-patient-crm-04-PLAN.md
+last_updated: "2026-04-26T06:03:17.132Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
   percent: 93
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 
 Phase: 04 (patient-crm) â€” EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-26
 
 Progress: [█████████░] 93%
@@ -65,6 +65,7 @@ Progress: [█████████░] 93%
 | Phase 04-patient-crm P01 | 10 min | 3 tasks | 4 files |
 | Phase 04-patient-crm P02 | 9 min | 3 tasks | 3 files |
 | Phase 04-patient-crm P03 | 7 min | 3 tasks | 6 files |
+| Phase 04-patient-crm P04 | 9 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,9 @@ Recent decisions affecting current work:
 - [Phase 04-patient-crm]: Keep patient write authorization and clinic isolation inside the server-only patient DAL while Server Actions remain thin orchestration boundaries.
 - [Phase 04-patient-crm]: Store patient audit metadata as changed field names and archive status tokens only, with no patient names, contact values, addresses, dates of birth, or notes.
 - [Phase 04-patient-crm]: Use one shared useActionState client form boundary for create/edit validation while keeping create and edit routes as Server Components.
+- [Phase 04-patient-crm]: Manual Patient CRM smoke remains blocked until an interactive authenticated browser session or equivalent role/tenant harness is available.
+- [Phase 04-patient-crm]: Vitest and Playwright remain deferred; Phase 4 validation uses lint, typecheck, Prisma validation, static grep checks, and documented manual smoke coverage.
+- [Phase 04-patient-crm]: Patient CRM form pending state uses aria-busy styling instead of a disabled token so downstream-boundary guards can prove there are no future-module teaser controls.
 
 ### Pending Todos
 
@@ -114,9 +118,10 @@ None yet.
 
 - Phase 2 should extend the existing membership-backed clinic context instead of replacing it
 - Audit event contracts should stay minimal and clinic-scoped as broader modules come online
+- Phase 04 Patient CRM manual smoke is blocked until an interactive authenticated browser session or equivalent role/tenant harness verifies RBAC, tenant isolation, archive behavior, and UI smoke.
 
 ## Session Continuity
 
-Last session: 2026-04-26T05:48:57.789Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-04-26T06:03:02.511Z
+Stopped at: Completed 04-patient-crm-04-PLAN.md
 Resume file: None
