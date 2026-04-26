@@ -42,6 +42,13 @@ enum AppointmentStatus {
   NO_SHOW
 }
 
+enum TreatmentStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
 model Clinic {
   id            String            @id @default(cuid())
   name          String
@@ -62,6 +69,7 @@ model Clinic {
   memberships   StaffMembership[]
   patients      Patient[]
   appointments  Appointment[]
+  treatments    Treatment[]
   auditLogs     AuditLog[]
 
   @@index([status])
@@ -112,6 +120,8 @@ model StaffMembership {
   user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignedAppointments Appointment[]    @relation("AssignedAppointmentStaff")
   createdAppointments  Appointment[]    @relation("CreatedAppointmentStaff")
+  assignedDentistTreatments Treatment[]  @relation("AssignedTreatmentDentist")
+  assignedAssistantTreatments Treatment[] @relation("AssignedTreatmentAssistant")
   auditLogs            AuditLog[]
 
   @@unique([clinicId, userId])
@@ -143,6 +153,7 @@ model Patient {
   updatedAt         DateTime      @updatedAt
   clinic            Clinic        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
   appointments      Appointment[]
+  treatments        Treatment[]
 
   @@unique([clinicId, externalReference])
   @@index([clinicId])
@@ -169,6 +180,7 @@ model Appointment {
   patient                   Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
   assignedStaffMembership   StaffMembership?  @relation("AssignedAppointmentStaff", fields: [assignedStaffMembershipId], references: [id], onDelete: SetNull)
   createdByMembership       StaffMembership   @relation("CreatedAppointmentStaff", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  treatments                Treatment[]
 
   @@index([clinicId])
   @@index([clinicId, scheduledStartAt])
@@ -178,6 +190,35 @@ model Appointment {
   @@index([clinicId, assignedStaffMembershipId, scheduledStartAt])
   @@index([clinicId, chairOrRoom, scheduledStartAt])
   @@index([clinicId, createdByMembershipId])
+}
+
+model Treatment {
+  id                            String          @id @default(cuid())
+  clinicId                      String
+  patientId                     String
+  appointmentId                 String?
+  assignedDentistMembershipId   String?
+  assignedAssistantMembershipId String?
+  code                          String?
+  title                         String
+  status                        TreatmentStatus @default(PLANNED)
+  summary                       String?
+  draftNotes                    String?
+  completedAt                   DateTime?
+  createdAt                     DateTime        @default(now())
+  updatedAt                     DateTime        @updatedAt
+  clinic                        Clinic          @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient                       Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  appointment                   Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  assignedDentistMembership     StaffMembership? @relation("AssignedTreatmentDentist", fields: [assignedDentistMembershipId], references: [id], onDelete: SetNull)
+  assignedAssistantMembership   StaffMembership? @relation("AssignedTreatmentAssistant", fields: [assignedAssistantMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId])
+  @@index([clinicId, status, updatedAt])
+  @@index([clinicId, patientId, updatedAt])
+  @@index([clinicId, appointmentId])
+  @@index([clinicId, assignedDentistMembershipId, status])
+  @@index([clinicId, assignedAssistantMembershipId, status])
 }
 
 model AuditLog {

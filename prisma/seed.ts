@@ -6,6 +6,7 @@ import {
   PatientSex,
   PatientStatus,
   Role,
+  TreatmentStatus,
 } from "@prisma/client";
 
 const defaultDatabaseUrl =
@@ -39,7 +40,7 @@ const demoStaffMembers = [
     email: "assistant@demo-smile-dental.local",
     fullName: "Riley Demo",
     role: Role.DENTAL_ASSISTANT,
-    status: MembershipStatus.INACTIVE,
+    status: MembershipStatus.ACTIVE,
     jobTitle: "Demo Dental Assistant",
   },
   {
@@ -333,6 +334,9 @@ async function main() {
   const dentistMembershipId = staffMembershipIdsByEmail.get(
     "dentist@demo-smile-dental.local",
   );
+  const assistantMembershipId = staffMembershipIdsByEmail.get(
+    "assistant@demo-smile-dental.local",
+  );
   const firstActivePatientId = activePatientIdsByReference.get("DEMO-PT-001");
   const secondActivePatientId = activePatientIdsByReference.get("DEMO-PT-002");
   const thirdActivePatientId = activePatientIdsByReference.get("DEMO-PT-003");
@@ -340,12 +344,17 @@ async function main() {
   if (
     !receptionistMembershipId ||
     !dentistMembershipId ||
+    !assistantMembershipId ||
     !firstActivePatientId ||
     !secondActivePatientId ||
     !thirdActivePatientId
   ) {
     throw new Error("Synthetic appointment seed prerequisites were not created.");
   }
+
+  await prisma.treatment.deleteMany({
+    where: { clinicId: clinic.id },
+  });
 
   await prisma.appointment.deleteMany({
     where: { clinicId: clinic.id },
@@ -400,6 +409,90 @@ async function main() {
         reason: "Demo completed visit",
         chairOrRoom: "Demo Room 1",
         notes: "Synthetic recently completed appointment for history checks.",
+      },
+    ],
+  });
+
+  const seededAppointments = await prisma.appointment.findMany({
+    where: { clinicId: clinic.id },
+    select: {
+      id: true,
+      patientId: true,
+      scheduledStartAt: true,
+    },
+  });
+  const appointmentIdsByPatientAndStart = new Map(
+    seededAppointments.map((appointment) => [
+      `${appointment.patientId}:${appointment.scheduledStartAt.toISOString()}`,
+      appointment.id,
+    ]),
+  );
+
+  await prisma.treatment.createMany({
+    data: [
+      {
+        clinicId: clinic.id,
+        patientId: firstActivePatientId,
+        appointmentId:
+          appointmentIdsByPatientAndStart.get(
+            `${firstActivePatientId}:2026-04-27T14:00:00.000Z`,
+          ) ?? null,
+        assignedDentistMembershipId: dentistMembershipId,
+        assignedAssistantMembershipId: assistantMembershipId,
+        code: "TX-1001",
+        title: "Demo hygiene follow-through",
+        status: TreatmentStatus.PLANNED,
+        summary: "Synthetic planned treatment record for workflow checks.",
+        draftNotes: "Human-authored demo operational note for upcoming staff review.",
+        completedAt: null,
+      },
+      {
+        clinicId: clinic.id,
+        patientId: secondActivePatientId,
+        appointmentId:
+          appointmentIdsByPatientAndStart.get(
+            `${secondActivePatientId}:2026-04-28T15:30:00.000Z`,
+          ) ?? null,
+        assignedDentistMembershipId: dentistMembershipId,
+        assignedAssistantMembershipId: assistantMembershipId,
+        code: "TX-1002",
+        title: "Demo active restorative workflow",
+        status: TreatmentStatus.IN_PROGRESS,
+        summary: "Synthetic in-progress treatment record for work queue checks.",
+        draftNotes: "Human-authored demo operational note for chairside coordination.",
+        completedAt: null,
+      },
+      {
+        clinicId: clinic.id,
+        patientId: firstActivePatientId,
+        appointmentId:
+          appointmentIdsByPatientAndStart.get(
+            `${firstActivePatientId}:2026-04-25T14:00:00.000Z`,
+          ) ?? null,
+        assignedDentistMembershipId: dentistMembershipId,
+        assignedAssistantMembershipId: assistantMembershipId,
+        code: "TX-1003",
+        title: "Demo completed care workflow",
+        status: TreatmentStatus.COMPLETED,
+        summary: "Synthetic completed treatment record for history checks.",
+        draftNotes: "Human-authored demo operational note retained for traceability.",
+        completedAt: new Date("2026-04-25T15:05:00.000Z"),
+      },
+      {
+        clinicId: clinic.id,
+        patientId: thirdActivePatientId,
+        appointmentId:
+          appointmentIdsByPatientAndStart.get(
+            `${thirdActivePatientId}:2026-04-29T13:00:00.000Z`,
+          ) ?? null,
+        assignedDentistMembershipId: dentistMembershipId,
+        assignedAssistantMembershipId: assistantMembershipId,
+        code: "TX-1004",
+        title: "Demo cancelled care workflow",
+        status: TreatmentStatus.CANCELLED,
+        summary: "Synthetic cancelled treatment record for terminal-state checks.",
+        draftNotes: "Human-authored demo operational note with no completion timestamp.",
+        completedAt: null,
       },
     ],
   });
