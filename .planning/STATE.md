@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-04-26T13:01:17.933Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-04-26T13:10:18.726Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 19
-  completed_plans: 17
+  completed_plans: 18
   percent: 93
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 05 (appointments) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-26
 
@@ -50,6 +50,7 @@ Progress: [#########-] 93%
 | 04 | 4 | 35 min | 9 min |
 | Phase 05-appointments P01 | 8 | 3 tasks | 6 files |
 | Phase 05-appointments P02 | 11min | 3 tasks | 9 files |
+| Phase 05-appointments P03 | 6min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - [Phase 05-appointments]: Appointment edit updates are detail-only; schedule and status are handled by separate reschedule and status actions.
 - [Phase 05-appointments]: Appointment audit metadata remains redacted to changedFields, previousStatus, and newStatus tokens only.
 - [Phase 05-appointments]: Appointment detail DTOs include clinic timezone so UI date and time ranges render in clinic-local time.
+- [Phase 05-appointments]: Use existing clinic timezone helpers for appointment schedule DTOs instead of adding a date library.
+- [Phase 05-appointments]: Hide patient appointment panels when appointments.read is unavailable to preserve billing-admin appointment isolation.
+- [Phase 05-appointments]: Dashboard appointment navigation is derived from appointments.read and appointments.write capabilities.
 
 ### Pending Todos
 
@@ -97,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T13:01:17.920Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-04-26T13:10:18.717Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
