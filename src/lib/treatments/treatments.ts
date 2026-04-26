@@ -11,13 +11,54 @@ import {
 import { hasCapability, type StaffRole } from "@/lib/auth/capabilities";
 import { requireCapability } from "@/lib/auth/require-capability";
 import { prisma } from "@/lib/db/prisma";
-import { isTerminalTreatmentStatus } from "@/lib/treatments/lifecycle";
-import { treatmentListQueryInputSchema } from "@/lib/validations/treatment";
+import {
+  canTransitionTreatmentStatus,
+  isTerminalTreatmentStatus,
+} from "@/lib/treatments/lifecycle";
+import {
+  createTreatmentInputSchema,
+  treatmentListQueryInputSchema,
+  updateTreatmentInputSchema,
+  updateTreatmentStatusInputSchema,
+} from "@/lib/validations/treatment";
 
 type TreatmentAccess = Awaited<ReturnType<typeof requireCapability>>;
 
 type TreatmentEditableRecord = {
   status: TreatmentStatus;
+};
+
+export type TreatmentMutationChangedField =
+  | "patientId"
+  | "appointmentId"
+  | "assignedDentistMembershipId"
+  | "assignedAssistantMembershipId"
+  | "code"
+  | "title"
+  | "summary"
+  | "draftNotes"
+  | "status";
+
+export type TreatmentMutationResult = {
+  clinicId: string;
+  actorMembershipId: string;
+  treatmentId: string;
+  patientId: string;
+  appointmentId: string | null;
+  changed: boolean;
+  changedFields: TreatmentMutationChangedField[];
+};
+
+export type TreatmentStatusMutationResult = {
+  clinicId: string;
+  actorMembershipId: string;
+  treatmentId: string;
+  patientId: string;
+  appointmentId: string | null;
+  changed: boolean;
+  changedFields: Array<"status" | "completedAt">;
+  previousStatus: TreatmentStatus;
+  newStatus: TreatmentStatus;
 };
 
 const treatmentAccessError =
@@ -29,6 +70,8 @@ const appointmentAccessError =
 const staffAccessError = "Select active clinical staff in this clinic.";
 const terminalTreatmentError =
   "This treatment is closed. Phase 6 does not allow edits to completed or cancelled treatments.";
+const invalidStatusTransitionError =
+  "This treatment status change is not allowed in Phase 6.";
 
 const activeTreatmentStatuses: readonly TreatmentStatus[] = [
   "PLANNED",
@@ -106,6 +149,26 @@ const treatmentFormSelect = {
   status: true,
   summary: true,
   draftNotes: true,
+} satisfies Prisma.TreatmentSelect;
+
+const treatmentMutationSelect = {
+  id: true,
+  patientId: true,
+  appointmentId: true,
+  assignedDentistMembershipId: true,
+  assignedAssistantMembershipId: true,
+  code: true,
+  title: true,
+  status: true,
+  summary: true,
+  draftNotes: true,
+} satisfies Prisma.TreatmentSelect;
+
+const treatmentStatusMutationSelect = {
+  id: true,
+  patientId: true,
+  appointmentId: true,
+  status: true,
 } satisfies Prisma.TreatmentSelect;
 
 type TreatmentListRecord = Prisma.TreatmentGetPayload<{
@@ -226,6 +289,10 @@ function toNullableIsoDateTime(value: Date | null) {
 
 function toOptionalString(value: string | null | undefined) {
   return value ?? "";
+}
+
+function toNullableString(value: string | null | undefined) {
+  return value ?? null;
 }
 
 function getAssignedStaffLabel(treatment: TreatmentListRecord) {
@@ -772,4 +839,206 @@ export async function getTreatmentFormData(
   assertTreatmentEditable(treatment);
 
   return toTreatmentFormData(treatment);
+}
+
+export async function createTreatment(
+  input: unknown,
+): Promise<TreatmentMutationResult> {
+  const access = await requireCapability("treatments.write");
+  const parsed = createTreatmentInputSchema.parse(input);
+
+  const patient = await validateActivePatientForTreatment(
+    access,
+    parsed.patientId,
+  );
+  const appointment = await validateTreatmentAppointmentLink({
+    access,
+    appointmentId: parsed.appointmentId,
+    patientId: patient.id,
+  });
+  const dentist = await validateTreatmentClinicalStaffAssignment({
+    access,
+    staffMembershipId: parsed.assignedDentistMembershipId,
+    requiredRole: "DENTIST",
+  });
+  const assistant = await validateTreatmentClinicalStaffAssignment({
+    access,
+    staffMembershipId: parsed.assignedAssistantMembershipId,
+    requiredRole: "DENTAL_ASSISTANT",
+  });
+
+  const treatment = await prisma.treatment.create({
+    data: {
+      clinicId: access.clinicId,
+      patientId: patient.id,
+      appointmentId: appointment?.id ?? null,
+      assignedDentistMembershipId: dentist?.id ?? null,
+      assignedAssistantMembershipId: assistant?.id ?? null,
+      code: parsed.code ?? null,
+      title: parsed.title,
+      summary: parsed.summary ?? null,
+      draftNotes: parsed.draftNotes ?? null,
+      status: TreatmentStatus.PLANNED,
+    },
+    select: {
+      id: true,
+      patientId: true,
+      appointmentId: true,
+    },
+  });
+
+  return {
+    clinicId: access.clinicId,
+    actorMembershipId: access.actorMembershipId,
+    treatmentId: treatment.id,
+    patientId: treatment.patientId,
+    appointmentId: treatment.appointmentId,
+    changed: true,
+    changedFields: [
+      "patientId",
+      "appointmentId",
+      "assignedDentistMembershipId",
+      "assignedAssistantMembershipId",
+      "code",
+      "title",
+      "summary",
+      "draftNotes",
+      "status",
+    ],
+  };
+}
+
+export async function updateTreatment(
+  input: unknown,
+): Promise<TreatmentMutationResult> {
+  const access = await requireCapability("treatments.write");
+  const parsed = updateTreatmentInputSchema.parse(input);
+
+  const currentTreatment = await prisma.treatment.findFirst({
+    where: {
+      id: parsed.treatmentId,
+      clinicId: access.clinicId,
+    },
+    select: treatmentMutationSelect,
+  });
+
+  if (!currentTreatment) {
+    throw new Error(treatmentAccessError);
+  }
+
+  assertTreatmentEditable(currentTreatment);
+
+  const appointment = await validateTreatmentAppointmentLink({
+    access,
+    appointmentId: parsed.appointmentId,
+    patientId: currentTreatment.patientId,
+  });
+  const dentist = await validateTreatmentClinicalStaffAssignment({
+    access,
+    staffMembershipId: parsed.assignedDentistMembershipId,
+    requiredRole: "DENTIST",
+  });
+  const assistant = await validateTreatmentClinicalStaffAssignment({
+    access,
+    staffMembershipId: parsed.assignedAssistantMembershipId,
+    requiredRole: "DENTAL_ASSISTANT",
+  });
+
+  const nextValues = {
+    appointmentId: appointment?.id ?? null,
+    assignedDentistMembershipId: dentist?.id ?? null,
+    assignedAssistantMembershipId: assistant?.id ?? null,
+    code: parsed.code ?? null,
+    title: parsed.title,
+    summary: parsed.summary ?? null,
+    draftNotes: parsed.draftNotes ?? null,
+  };
+  const changedFields: TreatmentMutationResult["changedFields"] = [];
+
+  for (const field of [
+    "appointmentId",
+    "assignedDentistMembershipId",
+    "assignedAssistantMembershipId",
+    "code",
+    "title",
+    "summary",
+    "draftNotes",
+  ] as const) {
+    if (toNullableString(currentTreatment[field]) !== nextValues[field]) {
+      changedFields.push(field);
+    }
+  }
+
+  if (changedFields.length > 0) {
+    await prisma.treatment.update({
+      where: { id: currentTreatment.id },
+      data: nextValues,
+      select: { id: true },
+    });
+  }
+
+  return {
+    clinicId: access.clinicId,
+    actorMembershipId: access.actorMembershipId,
+    treatmentId: currentTreatment.id,
+    patientId: currentTreatment.patientId,
+    appointmentId: nextValues.appointmentId,
+    changed: changedFields.length > 0,
+    changedFields,
+  };
+}
+
+export async function updateTreatmentStatus(
+  input: unknown,
+): Promise<TreatmentStatusMutationResult> {
+  const access = await requireCapability("treatments.write");
+  const parsed = updateTreatmentStatusInputSchema.parse(input);
+
+  const currentTreatment = await prisma.treatment.findFirst({
+    where: {
+      id: parsed.treatmentId,
+      clinicId: access.clinicId,
+    },
+    select: treatmentStatusMutationSelect,
+  });
+
+  if (!currentTreatment) {
+    throw new Error(treatmentAccessError);
+  }
+
+  if (!canTransitionTreatmentStatus(currentTreatment.status, parsed.status)) {
+    throw new Error(invalidStatusTransitionError);
+  }
+
+  const changedFields: TreatmentStatusMutationResult["changedFields"] =
+    parsed.status === TreatmentStatus.COMPLETED ||
+    parsed.status === TreatmentStatus.CANCELLED
+      ? ["status", "completedAt"]
+      : ["status"];
+
+  await prisma.treatment.update({
+    where: { id: currentTreatment.id },
+    data: {
+      status: parsed.status,
+      completedAt:
+        parsed.status === TreatmentStatus.COMPLETED
+          ? new Date()
+          : parsed.status === TreatmentStatus.CANCELLED
+            ? null
+            : undefined,
+    },
+    select: { id: true },
+  });
+
+  return {
+    clinicId: access.clinicId,
+    actorMembershipId: access.actorMembershipId,
+    treatmentId: currentTreatment.id,
+    patientId: currentTreatment.patientId,
+    appointmentId: currentTreatment.appointmentId,
+    changed: true,
+    changedFields,
+    previousStatus: currentTreatment.status,
+    newStatus: parsed.status,
+  };
 }
