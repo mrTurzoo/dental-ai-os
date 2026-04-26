@@ -1,6 +1,7 @@
 import { PatientStatus } from "@prisma/client";
 import Link from "next/link";
 
+import { archivePatientAction } from "../actions";
 import {
   getPatientDetail,
   type PatientDetail,
@@ -120,7 +121,7 @@ export default async function PatientDetailPage({
   const { id } = await params;
   const queryParams = searchParams ? await searchParams : {};
   const notice = readSuccessNotice(queryParams.status);
-  const patient = await getPatientDetail(id);
+  const patient = { ...(await getPatientDetail(id)), id };
   const isActive = patient.status === PatientStatus.ACTIVE;
 
   return (
@@ -157,7 +158,21 @@ export default async function PatientDetailPage({
                 >
                   Edit patient
                 </Link>
-                {/* TODO(04-03): wire archivePatientAction form here */}
+                <form
+                  action={archivePatientAction}
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-3"
+                >
+                  <input name="patientId" type="hidden" value={patient.id} />
+                  <p className="max-w-sm text-sm font-medium leading-6 text-amber-900">
+                    Archive patient: Archive this patient record? The record stays available in the archived view and cannot be scheduled until restored by a future workflow.
+                  </p>
+                  <button
+                    className="mt-3 inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-amber-700 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+                    type="submit"
+                  >
+                    Archive patient
+                  </button>
+                </form>
               </div>
             ) : null}
           </div>
