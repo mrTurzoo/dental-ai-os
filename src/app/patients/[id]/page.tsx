@@ -1,7 +1,11 @@
-import { PatientStatus } from "@prisma/client";
+import { AppointmentStatus, PatientStatus } from "@prisma/client";
 import Link from "next/link";
 
 import { archivePatientAction } from "../actions";
+import {
+  getPatientAppointmentHistory,
+  type PatientAppointmentHistoryItem,
+} from "@/lib/appointments/appointments";
 import {
   getPatientDetail,
   type PatientDetail,
@@ -73,6 +77,23 @@ function getStatusClassName(status: PatientStatus): string {
   return "border-emerald-200 bg-emerald-50 text-emerald-800";
 }
 
+function getAppointmentStatusClassName(status: AppointmentStatus): string {
+  switch (status) {
+    case AppointmentStatus.CONFIRMED:
+    case AppointmentStatus.COMPLETED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case AppointmentStatus.CHECKED_IN:
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case AppointmentStatus.CANCELLED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case AppointmentStatus.NO_SHOW:
+      return "border-rose-200 bg-rose-50 text-rose-800";
+    case AppointmentStatus.SCHEDULED:
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: PatientStatus }) {
   return (
     <span
@@ -82,6 +103,63 @@ function StatusBadge({ status }: { status: PatientStatus }) {
     >
       {status}
     </span>
+  );
+}
+
+function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getAppointmentStatusClassName(
+        status,
+      )}`}
+    >
+      {formatToken(status).replace("No Show", "No-show").replace("Checked In", "Checked in")}
+    </span>
+  );
+}
+
+function AppointmentHistoryPanel({
+  title,
+  emptyCopy,
+  appointments,
+}: {
+  title: string;
+  emptyCopy: string;
+  appointments: PatientAppointmentHistoryItem[];
+}) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      {appointments.length === 0 ? (
+        <p className="mt-3 text-sm leading-6 text-slate-600">{emptyCopy}</p>
+      ) : (
+        <div className="mt-4 divide-y divide-slate-200">
+          {appointments.map((appointment) => (
+            <div className="py-3 first:pt-0 last:pb-0" key={appointment.appointmentId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950">
+                    {appointment.dateLabel}, {appointment.timeRange}
+                  </p>
+                  {appointment.reason ? (
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      {appointment.reason}
+                    </p>
+                  ) : null}
+                </div>
+                <AppointmentStatusBadge status={appointment.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={appointment.href}
+              >
+                View appointment
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -122,6 +200,9 @@ export default async function PatientDetailPage({
   const queryParams = searchParams ? await searchParams : {};
   const notice = readSuccessNotice(queryParams.status);
   const patient = { ...(await getPatientDetail(id)), id };
+  const appointmentHistory = await getPatientAppointmentHistory(id).catch(
+    () => null,
+  );
   const isActive = patient.status === PatientStatus.ACTIVE;
 
   return (
@@ -232,14 +313,20 @@ export default async function PatientDetailPage({
         </section>
 
         <section className="grid gap-4 md:grid-cols-2">
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">
-              Appointments
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              This section will show linked records after the related module ships.
-            </p>
-          </article>
+          {appointmentHistory ? (
+            <>
+              <AppointmentHistoryPanel
+                appointments={appointmentHistory.upcoming}
+                emptyCopy="No upcoming appointments for this patient."
+                title="Upcoming appointments"
+              />
+              <AppointmentHistoryPanel
+                appointments={appointmentHistory.recent}
+                emptyCopy="No recent appointments for this patient."
+                title="Recent appointments"
+              />
+            </>
+          ) : null}
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-950">Treatments</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">

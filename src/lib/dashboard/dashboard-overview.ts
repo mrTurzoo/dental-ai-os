@@ -60,7 +60,13 @@ export type DashboardReadinessItem = {
 
 export type DashboardQuickAction = {
   label: string;
-  href: "/settings" | "/settings/staff" | "/patients" | "/patients/new";
+  href:
+    | "/settings"
+    | "/settings/staff"
+    | "/patients"
+    | "/patients/new"
+    | "/appointments"
+    | "/appointments/new";
   capability: Capability;
 };
 
@@ -87,10 +93,7 @@ const readinessCapabilities = {
   audit: ["audit.read"],
 } as const satisfies Record<DashboardModuleKey, readonly Capability[]>;
 
-function getVisibleReadinessItems(
-  role: StaffRole,
-  settings: ClinicSettingsState,
-): DashboardReadinessItem[] {
+function getVisibleReadinessItems(role: StaffRole): DashboardReadinessItem[] {
   const readinessItems: DashboardReadinessItem[] = [
     {
       moduleKey: "patients",
@@ -103,9 +106,8 @@ function getVisibleReadinessItems(
     {
       moduleKey: "appointments",
       label: "Appointments",
-      status: settings.exists ? "foundation_ready" : "not_started",
-      detail:
-        "Scheduling uses clinic hours and slot defaults once Phase 5 ships.",
+      status: "available",
+      detail: "View today's schedule and the next 7 days for this clinic.",
       capability: "appointments.read",
       href: null,
     },
@@ -200,7 +202,7 @@ function getRoleQueue(
         priority: "clinical",
         status: "available",
         detail:
-          "Use /patients for clinic-scoped demo patient profiles while appointments and treatments remain readiness-only.",
+          "Use /patients for clinic-scoped demo patient profiles and linked appointment context.",
         capability: "patients.read",
         moduleKey: "patients",
       },
@@ -240,9 +242,8 @@ function getRoleQueue(
         id: "reception-scheduling",
         label: "Scheduling readiness",
         priority: "front_desk",
-        status: settingsStatus,
-        detail:
-          "Clinic hours and slot defaults are the scheduling foundation for Phase 5.",
+        status: "available",
+        detail: "View today's schedule and create clinic appointments.",
         capability: "appointments.write",
         moduleKey: "appointments",
       },
@@ -252,9 +253,8 @@ function getRoleQueue(
         id: "assistant-appointment-context",
         label: "Appointment context readiness",
         priority: "treatment",
-        status: settingsStatus,
-        detail:
-          "Scheduling context becomes available when appointment workflows ship.",
+        status: "available",
+        detail: "View today's schedule and near-term appointment context.",
         capability: "appointments.read",
         moduleKey: "appointments",
       },
@@ -330,6 +330,22 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
       label: "Add patient",
       href: "/patients/new",
       capability: "patients.write",
+    });
+  }
+
+  if (hasCapability(role, "appointments.read")) {
+    actions.push({
+      label: "Appointments",
+      href: "/appointments",
+      capability: "appointments.read",
+    });
+  }
+
+  if (hasCapability(role, "appointments.write")) {
+    actions.push({
+      label: "Create appointment",
+      href: "/appointments/new",
+      capability: "appointments.write",
     });
   }
 
@@ -440,7 +456,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     actor: { role, capabilities },
     summaries,
     roleQueue: getRoleQueue(role, settings),
-    moduleReadiness: getVisibleReadinessItems(role, settings),
+    moduleReadiness: getVisibleReadinessItems(role),
     quickActions: getQuickActions(role),
     securityNotice: "Dashboard data is scoped to the active clinic membership.",
   };
