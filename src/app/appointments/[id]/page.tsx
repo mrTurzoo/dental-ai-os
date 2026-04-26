@@ -267,7 +267,7 @@ export default async function AppointmentDetailPage({
   const queryParams = searchParams ? await searchParams : {};
   const notice = readSuccessNotice(queryParams.status);
   const appointment = await getAppointmentDetail(id);
-  const patientName = formatPatientName(appointment);
+  const patientLabel = formatPatientName(appointment);
   const dateLabel = formatClinicDate(
     appointment.scheduledStartAt,
     appointment.timezone,
@@ -302,7 +302,7 @@ export default async function AppointmentDetailPage({
                     className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
                     href={`/patients/${appointment.patient.patientId}`}
                   >
-                    {patientName}
+                    {patientLabel}
                   </Link>
                 </p>
               </div>
@@ -337,7 +337,7 @@ export default async function AppointmentDetailPage({
                   className="text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
                   href={`/patients/${appointment.patient.patientId}`}
                 >
-                  {patientName}
+                  {patientLabel}
                 </Link>
               }
             />

@@ -387,7 +387,7 @@ export default async function AppointmentsPage({
                             <span className="flex items-center justify-between gap-3">
                               <span className="min-w-0">
                                 <span className="block truncate text-sm font-semibold text-slate-950">
-                                  {appointment.patientName}
+                                  {appointment.patientLabel}
                                 </span>
                                 <span className="mt-0.5 block text-xs font-medium text-slate-600">
                                   {appointment.timeRange}

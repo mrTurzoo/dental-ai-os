@@ -256,7 +256,7 @@ export type AppointmentScheduleData = {
       label: string;
       status: AppointmentStatus;
       timeRange: string;
-      patientName: string;
+      patientLabel: string;
     }>;
     moreHref: string | null;
   }>;
@@ -1141,7 +1141,7 @@ export async function listAppointmentSchedule(
           appointment.scheduledEndAt,
           access.timezone,
         ),
-        patientName: formatPatientName(appointment),
+        patientLabel: formatPatientName(appointment),
       })),
       moreHref:
         appointmentCount > 3 ? `/appointments?date=${date}` : null,
