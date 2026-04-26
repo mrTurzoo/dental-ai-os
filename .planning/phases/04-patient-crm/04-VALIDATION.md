@@ -55,6 +55,18 @@ created: 2026-04-25
 
 ---
 
+## Automated Safety Guard Results
+
+2026-04-26: Task 04-04 destructive-delete, audit-redaction, tenant, and RBAC guards passed.
+
+- Destructive delete guard: no `deletePatient`, `patient.delete`, or `patient.deleteMany` implementation exists under `src` or `prisma`.
+- Tenant guard: patient route and DAL code has no ID-only `findUnique({ where: { id } })` lookup; patient reads and mutations use active membership `clinicId` scoping.
+- RBAC guard: `src/lib/patients/patients.ts` enforces both `patients.read` and `patients.write` through `requireCapability`.
+- Audit guard: patient create, update, and archive writes include `clinicId`, `actorMembershipId`, and `entityId`, with metadata limited to `changedFields`, `previousStatus`, and `newStatus`.
+- Lifecycle guard: no delete, restore, or `RESTORED` patient UI/status path exists in Phase 4.
+
+---
+
 ## Wave 0 Requirements
 
 - [ ] `tests/patients/patient-validations.test.ts` - deferred until Vitest is authorized; would cover patient validation, external reference normalization, and archived edit blocking.
