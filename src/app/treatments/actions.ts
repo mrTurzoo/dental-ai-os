@@ -80,6 +80,24 @@ function treatmentPayload(payload: FormData) {
   };
 }
 
+function updateTreatmentPayload(payload: FormData) {
+  return {
+    appointmentId: getTextValue(payload, "appointmentId"),
+    assignedDentistMembershipId: getTextValue(
+      payload,
+      "assignedDentistMembershipId",
+    ),
+    assignedAssistantMembershipId: getTextValue(
+      payload,
+      "assignedAssistantMembershipId",
+    ),
+    code: getTextValue(payload, "code"),
+    title: getTextValue(payload, "title"),
+    summary: getTextValue(payload, "summary"),
+    draftNotes: getTextValue(payload, "draftNotes"),
+  };
+}
+
 function toTreatmentFormErrorState(
   issues: { path: PropertyKey[]; message: string }[],
 ): TreatmentFormActionState {
@@ -221,7 +239,7 @@ export async function updateTreatmentAction(
 ) {
   const parsed = updateTreatmentInputSchema.safeParse({
     treatmentId: getTextValue(payload, "treatmentId"),
-    ...treatmentPayload(payload),
+    ...updateTreatmentPayload(payload),
   });
 
   if (!parsed.success) {

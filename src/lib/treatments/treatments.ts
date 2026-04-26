@@ -889,7 +889,7 @@ export async function createTreatment(
 
   return {
     clinicId: access.clinicId,
-    actorMembershipId: access.actorMembershipId,
+    actorMembershipId: access.membershipId,
     treatmentId: treatment.id,
     patientId: treatment.patientId,
     appointmentId: treatment.appointmentId,
@@ -979,7 +979,7 @@ export async function updateTreatment(
 
   return {
     clinicId: access.clinicId,
-    actorMembershipId: access.actorMembershipId,
+    actorMembershipId: access.membershipId,
     treatmentId: currentTreatment.id,
     patientId: currentTreatment.patientId,
     appointmentId: nextValues.appointmentId,
@@ -1032,7 +1032,7 @@ export async function updateTreatmentStatus(
 
   return {
     clinicId: access.clinicId,
-    actorMembershipId: access.actorMembershipId,
+    actorMembershipId: access.membershipId,
     treatmentId: currentTreatment.id,
     patientId: currentTreatment.patientId,
     appointmentId: currentTreatment.appointmentId,
