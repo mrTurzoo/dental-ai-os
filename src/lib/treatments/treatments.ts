@@ -420,6 +420,7 @@ export async function listTreatments(input: unknown): Promise<{
   status: TreatmentStatus | "";
   assignedStaffMembershipId: string;
   query: string;
+  staffFilters: Array<{ staffMembershipId: string; fullName: string }>;
   canWrite: boolean;
 }> {
   const access = await requireCapability("treatments.read");
@@ -458,27 +459,51 @@ export async function listTreatments(input: unknown): Promise<{
         }
       : {};
 
-  const treatments = await prisma.treatment.findMany({
-    where: {
-      clinicId: access.clinicId,
-      status: parsed.status,
-      ...assignmentFilter,
-      ...queryFilter,
-    },
-    orderBy: [
-      { updatedAt: "desc" },
-      { patient: { lastName: "asc" } },
-      { patient: { firstName: "asc" } },
-    ],
-    take: 50,
-    select: treatmentListSelect,
-  });
+  const [treatments, staffFilters] = await Promise.all([
+    prisma.treatment.findMany({
+      where: {
+        clinicId: access.clinicId,
+        status: parsed.status,
+        ...assignmentFilter,
+        ...queryFilter,
+      },
+      orderBy: [
+        { updatedAt: "desc" },
+        { patient: { lastName: "asc" } },
+        { patient: { firstName: "asc" } },
+      ],
+      take: 50,
+      select: treatmentListSelect,
+    }),
+    prisma.staffMembership.findMany({
+      where: {
+        clinicId: access.clinicId,
+        role: { in: [Role.DENTIST, Role.DENTAL_ASSISTANT] },
+        status: MembershipStatus.ACTIVE,
+      },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        user: {
+          select: {
+            fullName: true,
+          },
+        },
+      },
+    }),
+  ]);
 
   return {
     treatments: treatments.map(toTreatmentListItem),
     status: parsed.status ?? "",
     assignedStaffMembershipId: parsed.assignedStaffMembershipId ?? "",
     query: parsed.query ?? "",
+    staffFilters: staffFilters
+      .map((staff) => ({
+        staffMembershipId: staff.id,
+        fullName: staff.user.fullName,
+      }))
+      .sort((first, second) => first.fullName.localeCompare(second.fullName)),
     canWrite: hasCapability(access.role as StaffRole, "treatments.write"),
   };
 }
