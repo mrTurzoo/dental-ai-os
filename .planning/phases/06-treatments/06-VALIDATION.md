@@ -40,8 +40,8 @@ created: 2026-04-27
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
 | 06-01-* | 01 | 1 | TRT-01, TRT-02, TRT-03, TRT-04 | static + manual smoke | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
 | 06-02-* | 02 | 2 | TRT-01, TRT-02, TRT-04 | static + manual smoke | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
-| 06-03-* | 03 | 2 | TRT-01, TRT-02, TRT-03, TRT-04 | static + manual smoke | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
-| 06-04-* | 04 | 3 | TRT-01, TRT-02, TRT-03, TRT-04 | static + manual audit review | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
+| 06-03-* | 03 | 3 | TRT-01, TRT-02, TRT-03, TRT-04 | static + manual smoke | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
+| 06-04-* | 04 | 4 | TRT-01, TRT-02, TRT-03, TRT-04 | static + manual audit review | `npx prisma validate && npm run lint && npx tsc --noEmit --pretty false` | no automated test file | pending |
 
 ---
 
