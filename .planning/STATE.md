@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-04-26T12:47:13.188Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-04-26T13:01:17.933Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
   completed_phases: 4
   total_plans: 19
-  completed_plans: 16
+  completed_plans: 17
   percent: 93
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-25)
 ## Current Position
 
 Phase: 05 (appointments) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-26
 
@@ -49,6 +49,7 @@ Progress: [#########-] 93%
 | 03 | 3 | 21 min | 7 min |
 | 04 | 4 | 35 min | 9 min |
 | Phase 05-appointments P01 | 8 | 3 tasks | 6 files |
+| Phase 05-appointments P02 | 11min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase 05-appointments]: Appointment rescheduling remains a schedule mutation, not a separate status.
 - [Phase 05-appointments]: Appointment DAL helpers validate patients, staff, settings, and appointments through access.clinicId.
 - [Phase 05-appointments]: Overlap validation is app-level foundation logic for assigned staff and chair or room; database exclusion constraints remain future hardening.
+- [Phase 05-appointments]: Appointment edit updates are detail-only; schedule and status are handled by separate reschedule and status actions.
+- [Phase 05-appointments]: Appointment audit metadata remains redacted to changedFields, previousStatus, and newStatus tokens only.
+- [Phase 05-appointments]: Appointment detail DTOs include clinic timezone so UI date and time ranges render in clinic-local time.
 
 ### Pending Todos
 
@@ -93,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T12:47:13.177Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-04-26T13:01:17.920Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

@@ -106,7 +106,7 @@ Plans:
 
 Plans:
 - [x] 05-01-PLAN.md - Add appointment schema, statuses, and same-clinic validation rules
-- [ ] 05-02-PLAN.md - Build appointment create and update workflows
+- [x] 05-02-PLAN.md - Build appointment create and update workflows
 - [ ] 05-03-PLAN.md - Implement clinic schedule views and near-term queues
 - [ ] 05-04-PLAN.md - Verify appointment lifecycle, permissions, and settings integration
 

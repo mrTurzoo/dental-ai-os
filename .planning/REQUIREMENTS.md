@@ -45,7 +45,7 @@
 ### Appointments
 
 - [x] **APT-01**: Authorized staff can create appointments linked to a valid clinic and patient
-- [ ] **APT-02**: Authorized staff can reschedule, cancel, and update appointment status
+- [x] **APT-02**: Authorized staff can reschedule, cancel, and update appointment status
 - [ ] **APT-03**: Staff can view daily and near-term schedules scoped to the current clinic
 - [x] **APT-04**: Appointment workflows validate same-clinic ownership across related records
 
@@ -138,7 +138,7 @@
 | PAT-04 | Phase 4 | Complete |
 | PAT-05 | Phase 4 | Complete |
 | APT-01 | Phase 5 | Complete |
-| APT-02 | Phase 5 | Pending |
+| APT-02 | Phase 5 | Complete |
 | APT-03 | Phase 5 | Pending |
 | APT-04 | Phase 5 | Complete |
 | TRT-01 | Phase 6 | Pending |
