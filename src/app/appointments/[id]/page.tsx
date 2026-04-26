@@ -218,6 +218,12 @@ function AppointmentActions({ appointment }: { appointment: AppointmentDetail })
       </div>
       <div className="space-y-4 p-5">
         <div className="flex flex-wrap gap-3">
+          <Link
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            href={`/appointments/${appointment.appointmentId}/edit`}
+          >
+            Edit appointment
+          </Link>
           {appointment.status === AppointmentStatus.SCHEDULED ? (
             <StatusAction
               appointmentId={appointment.appointmentId}

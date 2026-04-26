@@ -774,6 +774,24 @@ export async function updateAppointment(
   const changedFields = getChangedAppointmentFields(currentAppointment, parsed);
 
   if (changedFields.length > 0) {
+    if (
+      changedFields.includes("assignedStaffMembershipId") ||
+      changedFields.includes("chairOrRoom")
+    ) {
+      const overlap = await validateNoAppointmentOverlap({
+        access,
+        assignedStaffMembershipId: parsed.assignedStaffMembershipId,
+        chairOrRoom: parsed.chairOrRoom,
+        scheduledStartAt: currentAppointment.scheduledStartAt,
+        scheduledEndAt: currentAppointment.scheduledEndAt,
+        excludeAppointmentId: currentAppointment.id,
+      });
+
+      if (overlap) {
+        throw new Error(overlap.message);
+      }
+    }
+
     await prisma.appointment.updateMany({
       where: {
         id: parsed.appointmentId,
