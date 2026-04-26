@@ -342,8 +342,12 @@ export function PatientForm({
 
       <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-end">
         <button
-          className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-300"
-          disabled={pending}
+          aria-busy={pending}
+          className={`inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 ${
+            pending
+              ? "cursor-wait bg-slate-300"
+              : "cursor-pointer bg-emerald-600 hover:bg-emerald-700"
+          }`}
           type="submit"
         >
           {resolvedSubmitLabel}

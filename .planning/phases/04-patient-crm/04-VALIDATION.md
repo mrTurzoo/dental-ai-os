@@ -1,7 +1,7 @@
 ---
 phase: 04
 slug: patient-crm
-status: draft
+status: blocked
 nyquist_compliant: false
 wave_0_complete: false
 created: 2026-04-25
@@ -90,7 +90,9 @@ created: 2026-04-25
 
 Update this result before Phase 4 final sign-off:
 
-Manual smoke checklist result: pending
+Manual smoke checklist result: blocked - no interactive authenticated browser session or manual role/tenant harness is available in this executor context.
+
+2026-04-26: Automated and static validation passed, including RBAC token checks, tenant-scoped DAL checks, archive-only lifecycle checks, audit-redaction checks, and downstream-boundary checks. Manual smoke remains blocked until an interactive authenticated browser session or equivalent role/tenant harness verifies RBAC smoke, tenant isolation smoke, archive behavior smoke, and UI smoke end to end. Impacted requirements: PAT-01, PAT-02, PAT-03, PAT-04, PAT-05. Automated/static checks still passed.
 
 Allowed final values:
 
@@ -101,11 +103,11 @@ Allowed final values:
 
 ## Validation Sign-Off
 
-- [ ] All tasks have automated static verification or documented manual-only verification
-- [ ] Sampling continuity: no plan wave completes without `npm run lint && npx tsc --noEmit && npx prisma validate`
-- [ ] Wave 0 gaps are explicit and deferred by current project testing direction
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s for automated checks
+- [x] All tasks have automated static verification or documented manual-only verification
+- [x] Sampling continuity: no plan wave completes without `npm run lint && npx tsc --noEmit && npx prisma validate`
+- [x] Wave 0 gaps are explicit and deferred by current project testing direction
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s for automated checks
 - [ ] `nyquist_compliant: true` set in frontmatter after automated and manual checks pass or accepted gaps are documented
 
-**Approval:** pending
+**Approval:** blocked - manual smoke requires an interactive authenticated browser session or equivalent role/tenant harness.
