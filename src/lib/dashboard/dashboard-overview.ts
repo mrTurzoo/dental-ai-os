@@ -67,7 +67,8 @@ export type DashboardQuickAction = {
     | "/patients/new"
     | "/appointments"
     | "/appointments/new"
-    | "/treatments";
+    | "/treatments"
+    | "/treatments/new";
   capability: Capability;
 };
 
@@ -357,6 +358,14 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
       label: "Treatments",
       href: "/treatments",
       capability: "treatments.read",
+    });
+  }
+
+  if (hasCapability(role, "treatments.write")) {
+    actions.push({
+      label: "Create treatment",
+      href: "/treatments/new",
+      capability: "treatments.write",
     });
   }
 

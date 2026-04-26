@@ -23,6 +23,9 @@ const inputClassName =
 const secondaryButtonClassName =
   "inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200";
 
+const primaryButtonClassName =
+  "inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200";
+
 function readSingleParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
@@ -93,17 +96,19 @@ function AccessDeniedPage() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-          <div className="space-y-3">
-            <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700 ring-1 ring-emerald-200">
-              Treatments
-            </span>
-            <div className="space-y-2">
-              <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
-                Treatment records
-              </h1>
-              <p className="max-w-3xl text-sm leading-6 text-slate-600">
-                Track treatment status, assignment, and operational notes for clinic patients.
-              </p>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-3">
+              <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700 ring-1 ring-emerald-200">
+                Treatments
+              </span>
+              <div className="space-y-2">
+                <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
+                  Treatment records
+                </h1>
+                <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                  Track treatment status, assignment, and operational notes for clinic patients.
+                </p>
+              </div>
             </div>
           </div>
         </header>
@@ -195,18 +200,25 @@ export default async function TreatmentsPage({
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-          <div className="space-y-3">
-            <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700 ring-1 ring-emerald-200">
-              Treatments
-            </span>
-            <div className="space-y-2">
-              <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
-                Treatment records
-              </h1>
-              <p className="max-w-3xl text-sm leading-6 text-slate-600">
-                Track treatment status, assignment, and operational notes for clinic patients.
-              </p>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-3">
+              <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700 ring-1 ring-emerald-200">
+                Treatments
+              </span>
+              <div className="space-y-2">
+                <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
+                  Treatment records
+                </h1>
+                <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                  Track treatment status, assignment, and operational notes for clinic patients.
+                </p>
+              </div>
             </div>
+            {data.canWrite ? (
+              <Link className={primaryButtonClassName} href="/treatments/new">
+                Create treatment
+              </Link>
+            ) : null}
           </div>
         </header>
 
@@ -307,6 +319,14 @@ export default async function TreatmentsPage({
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
                 Create a treatment for an active patient, or adjust the filters to review existing treatment records.
               </p>
+              {data.canWrite ? (
+                <Link
+                  className={`${primaryButtonClassName} mt-5`}
+                  href="/treatments/new"
+                >
+                  Create treatment
+                </Link>
+              ) : null}
             </div>
           ) : (
             <>

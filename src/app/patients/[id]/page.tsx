@@ -367,6 +367,17 @@ export default async function PatientDetailPage({
           </section>
         ) : null}
 
+        {isActive && treatmentHistory?.canWrite ? (
+          <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <Link
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+              href={`/treatments/new?patientId=${patient.id}`}
+            >
+              Create treatment
+            </Link>
+          </section>
+        ) : null}
+
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-lg font-semibold text-slate-950">

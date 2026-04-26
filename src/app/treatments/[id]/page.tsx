@@ -1,6 +1,7 @@
 import { TreatmentStatus } from "@prisma/client";
 import Link from "next/link";
 
+import { updateTreatmentStatusAction } from "@/app/treatments/actions";
 import {
   getTreatmentDetail,
   type TreatmentDetail,
@@ -126,6 +127,50 @@ function NotesField({
   );
 }
 
+function StatusAction({
+  treatmentId,
+  status,
+  label,
+}: {
+  treatmentId: string;
+  status: "IN_PROGRESS" | "COMPLETED";
+  label: string;
+}) {
+  return (
+    <form action={updateTreatmentStatusAction}>
+      <input name="treatmentId" type="hidden" value={treatmentId} />
+      <input name="status" type="hidden" value={status} />
+      <button
+        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+        type="submit"
+      >
+        {label}
+      </button>
+    </form>
+  );
+}
+
+function CancelTreatmentPanel({ treatmentId }: { treatmentId: string }) {
+  return (
+    <form
+      action={updateTreatmentStatusAction}
+      className="rounded-xl border border-amber-200 bg-amber-50 p-3"
+    >
+      <input name="treatmentId" type="hidden" value={treatmentId} />
+      <input name="status" type="hidden" value="CANCELLED" />
+      <p className="text-sm font-medium leading-6 text-amber-900">
+        Cancel treatment: Cancel this treatment record? The record stays available for traceability and cannot be edited or reopened in Phase 6.
+      </p>
+      <button
+        className="mt-3 inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-amber-700 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+        type="submit"
+      >
+        Cancel treatment
+      </button>
+    </form>
+  );
+}
+
 function TreatmentActionPanel({
   treatment,
 }: {
@@ -150,7 +195,38 @@ function TreatmentActionPanel({
     );
   }
 
-  return null;
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-5 py-4">
+        <h2 className="text-lg font-semibold text-slate-950">
+          Treatment actions
+        </h2>
+      </div>
+      <div className="space-y-4 p-5">
+        <div className="flex flex-wrap gap-3">
+          {treatment.status === TreatmentStatus.PLANNED ? (
+            <StatusAction
+              label="Start treatment"
+              status="IN_PROGRESS"
+              treatmentId={treatment.treatmentId}
+            />
+          ) : null}
+          {treatment.status === TreatmentStatus.PLANNED ||
+          treatment.status === TreatmentStatus.IN_PROGRESS ? (
+            <StatusAction
+              label="Complete treatment"
+              status="COMPLETED"
+              treatmentId={treatment.treatmentId}
+            />
+          ) : null}
+        </div>
+        {treatment.status === TreatmentStatus.PLANNED ||
+        treatment.status === TreatmentStatus.IN_PROGRESS ? (
+          <CancelTreatmentPanel treatmentId={treatment.treatmentId} />
+        ) : null}
+      </div>
+    </section>
+  );
 }
 
 export default async function TreatmentDetailPage({
@@ -162,47 +238,61 @@ export default async function TreatmentDetailPage({
   const notice = readSuccessNotice(queryParams.status);
   const treatment = await getTreatmentDetail(id);
   const patientLabel = formatPatientName(treatment);
+  const canEdit =
+    treatment.canWrite &&
+    treatment.status !== TreatmentStatus.COMPLETED &&
+    treatment.status !== TreatmentStatus.CANCELLED;
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-          <div className="space-y-3">
-            <Link
-              className="inline-flex w-fit text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-              href="/treatments"
-            >
-              Back to treatments
-            </Link>
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
-                  {treatment.title}
-                </h1>
-                <StatusBadge status={treatment.status} />
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-3">
+              <Link
+                className="inline-flex w-fit text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href="/treatments"
+              >
+                Back to treatments
+              </Link>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
+                    {treatment.title}
+                  </h1>
+                  <StatusBadge status={treatment.status} />
+                </div>
+                <p className="text-sm leading-6 text-slate-600">
+                  For{" "}
+                  <Link
+                    className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                    href={`/patients/${treatment.patient.patientId}`}
+                  >
+                    {patientLabel}
+                  </Link>
+                  {treatment.appointment ? (
+                    <>
+                      {" "}
+                      linked to{" "}
+                      <Link
+                        className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                        href={`/appointments/${treatment.appointment.appointmentId}`}
+                      >
+                        {formatAppointment(treatment)}
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
               </div>
-              <p className="text-sm leading-6 text-slate-600">
-                For{" "}
-                <Link
-                  className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-                  href={`/patients/${treatment.patient.patientId}`}
-                >
-                  {patientLabel}
-                </Link>
-                {treatment.appointment ? (
-                  <>
-                    {" "}
-                    linked to{" "}
-                    <Link
-                      className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-                      href={`/appointments/${treatment.appointment.appointmentId}`}
-                    >
-                      {formatAppointment(treatment)}
-                    </Link>
-                  </>
-                ) : null}
-              </p>
             </div>
+            {canEdit ? (
+              <Link
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={`/treatments/${treatment.treatmentId}/edit`}
+              >
+                Edit treatment
+              </Link>
+            ) : null}
           </div>
         </header>
 
