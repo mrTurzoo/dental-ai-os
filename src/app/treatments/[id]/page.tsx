@@ -1,0 +1,305 @@
+import { TreatmentStatus } from "@prisma/client";
+import Link from "next/link";
+
+import {
+  getTreatmentDetail,
+  type TreatmentDetail,
+} from "@/lib/treatments/treatments";
+
+type TreatmentDetailPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const successNotices = {
+  created: "Treatment created.",
+  updated: "Treatment updated.",
+  "status-updated": "Treatment status updated.",
+  completed: "Treatment completed.",
+  cancelled: "Treatment cancelled.",
+} as const;
+
+const statusLabels = {
+  PLANNED: "Planned",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+} as const satisfies Record<TreatmentStatus, string>;
+
+function readSingleParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function readSuccessNotice(value: string | string[] | undefined): string | null {
+  const status = readSingleParam(value);
+
+  if (status in successNotices) {
+    return successNotices[status as keyof typeof successNotices];
+  }
+
+  return null;
+}
+
+function formatPatientName(treatment: TreatmentDetail): string {
+  return `${treatment.patient.firstName} ${treatment.patient.lastName}`;
+}
+
+function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+function formatAppointment(treatment: TreatmentDetail): string {
+  if (!treatment.appointment) {
+    return "Not linked";
+  }
+
+  return formatDateTime(treatment.appointment.scheduledStartAt);
+}
+
+function getStatusClassName(status: TreatmentStatus): string {
+  switch (status) {
+    case TreatmentStatus.IN_PROGRESS:
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case TreatmentStatus.COMPLETED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case TreatmentStatus.CANCELLED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case TreatmentStatus.PLANNED:
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
+function StatusBadge({ status }: { status: TreatmentStatus }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getStatusClassName(
+        status,
+      )}`}
+    >
+      {statusLabels[status]}
+    </span>
+  );
+}
+
+function DetailField({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs font-semibold uppercase text-slate-500">
+        {label}
+      </dt>
+      <dd className="mt-1 whitespace-pre-line break-words text-sm font-medium text-slate-900">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function NotesField({
+  label,
+  value,
+  fallback,
+}: {
+  label: string;
+  value: string;
+  fallback: string;
+}) {
+  return (
+    <div>
+      <h3 className="text-xs font-semibold uppercase text-slate-500">
+        {label}
+      </h3>
+      <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-700">
+        {value || fallback}
+      </p>
+    </div>
+  );
+}
+
+function TreatmentActionPanel({
+  treatment,
+}: {
+  treatment: TreatmentDetail;
+}) {
+  if (!treatment.canWrite) {
+    return (
+      <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
+        You can view this treatment record. Status changes, assignment, and notes require treatment write access.
+      </section>
+    );
+  }
+
+  if (
+    treatment.status === TreatmentStatus.COMPLETED ||
+    treatment.status === TreatmentStatus.CANCELLED
+  ) {
+    return (
+      <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
+        This treatment is closed in Phase 6 and cannot be edited or reopened.
+      </section>
+    );
+  }
+
+  return null;
+}
+
+export default async function TreatmentDetailPage({
+  params,
+  searchParams,
+}: TreatmentDetailPageProps) {
+  const { id } = await params;
+  const queryParams = searchParams ? await searchParams : {};
+  const notice = readSuccessNotice(queryParams.status);
+  const treatment = await getTreatmentDetail(id);
+  const patientLabel = formatPatientName(treatment);
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-slate-950">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
+          <div className="space-y-3">
+            <Link
+              className="inline-flex w-fit text-sm font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+              href="/treatments"
+            >
+              Back to treatments
+            </Link>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-[28px] font-semibold leading-tight text-slate-950">
+                  {treatment.title}
+                </h1>
+                <StatusBadge status={treatment.status} />
+              </div>
+              <p className="text-sm leading-6 text-slate-600">
+                For{" "}
+                <Link
+                  className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                  href={`/patients/${treatment.patient.patientId}`}
+                >
+                  {patientLabel}
+                </Link>
+                {treatment.appointment ? (
+                  <>
+                    {" "}
+                    linked to{" "}
+                    <Link
+                      className="font-semibold text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                      href={`/appointments/${treatment.appointment.appointmentId}`}
+                    >
+                      {formatAppointment(treatment)}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {notice ? (
+          <section
+            aria-live="polite"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+            role="status"
+          >
+            {notice}
+          </section>
+        ) : null}
+
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Treatment summary
+            </h2>
+          </div>
+          <dl className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailField label="Status" value={statusLabels[treatment.status]} />
+            <DetailField
+              label="Patient"
+              value={
+                <Link
+                  className="text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                  href={`/patients/${treatment.patient.patientId}`}
+                >
+                  {patientLabel}
+                </Link>
+              }
+            />
+            <DetailField
+              label="Linked appointment"
+              value={
+                treatment.appointment ? (
+                  <Link
+                    className="text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                    href={`/appointments/${treatment.appointment.appointmentId}`}
+                  >
+                    {formatAppointment(treatment)}
+                  </Link>
+                ) : (
+                  "Not linked"
+                )
+              }
+            />
+            <DetailField label="Title" value={treatment.title} />
+            <DetailField label="Code" value={treatment.code || "Unassigned"} />
+            <DetailField
+              label="Assigned dentist"
+              value={treatment.assignedDentist?.fullName ?? "Unassigned"}
+            />
+            <DetailField
+              label="Assigned assistant"
+              value={treatment.assignedAssistant?.fullName ?? "Unassigned"}
+            />
+            <DetailField
+              label="Completed"
+              value={
+                treatment.completedAt
+                  ? formatDateTime(treatment.completedAt)
+                  : "Not completed"
+              }
+            />
+            <DetailField
+              label="Last updated"
+              value={formatDateTime(treatment.updatedAt)}
+            />
+          </dl>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Operational notes
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Human-authored staff note for operational context only.
+            </p>
+          </div>
+          <div className="grid gap-5 p-5">
+            <NotesField
+              fallback="No summary on file"
+              label="Summary"
+              value={treatment.summary}
+            />
+            <NotesField
+              fallback="No draft operational note on file"
+              label="Draft operational note"
+              value={treatment.draftNotes}
+            />
+          </div>
+        </section>
+
+        <TreatmentActionPanel treatment={treatment} />
+      </div>
+    </main>
+  );
+}
