@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 5 context gathered
-last_updated: "2026-04-26T07:59:02.587Z"
+status: executing
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-04-26T12:47:13.188Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 19
+  completed_plans: 16
   percent: 93
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-25)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 04 - patient-crm
+**Current focus:** Phase 05 — appointments
 
 ## Current Position
 
-Phase: 04 (patient-crm) - VERIFIED
-Plan: 4 of 4
-Status: Phase 4 human UAT passed; ready for user-run Phase 5 discussion, planning, and execution
+Phase: 05 (appointments) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-26
 
 Progress: [#########-] 93%
@@ -48,6 +48,7 @@ Progress: [#########-] 93%
 | 02 | 4 | 16 min | 4 min |
 | 03 | 3 | 21 min | 7 min |
 | 04 | 4 | 35 min | 9 min |
+| Phase 05-appointments P01 | 8 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,9 @@ Recent decisions affecting current work:
 - [Phase 04-patient-crm]: Patient reads and mutations are centralized in a server-only DAL that enforces `patients.read` or `patients.write` and returns explicit DTOs.
 - [Phase 04-patient-crm]: Store patient audit metadata as changed field names and archive status tokens only, with no patient names, contact values, addresses, dates of birth, or notes.
 - [Phase 04-patient-crm]: Human browser smoke passed for Patient CRM list, create, detail, archive, archived filter, and billing-admin read-only RBAC behavior.
+- [Phase 05-appointments]: Appointment rescheduling remains a schedule mutation, not a separate status.
+- [Phase 05-appointments]: Appointment DAL helpers validate patients, staff, settings, and appointments through access.clinicId.
+- [Phase 05-appointments]: Overlap validation is app-level foundation logic for assigned staff and chair or room; database exclusion constraints remain future hardening.
 
 ### Pending Todos
 
@@ -89,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T07:59:02.564Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-appointments/05-CONTEXT.md
+Last session: 2026-04-26T12:47:13.177Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
