@@ -2,26 +2,29 @@ import "server-only";
 
 import type { AppointmentStatus } from "@prisma/client";
 
-export const terminalAppointmentStatuses = [
+export const terminalAppointmentStatuses: readonly AppointmentStatus[] = [
   "COMPLETED",
   "CANCELLED",
   "NO_SHOW",
-] as const satisfies readonly AppointmentStatus[];
+] as const;
 
-export const activeAppointmentStatuses = [
+export const activeAppointmentStatuses: readonly AppointmentStatus[] = [
   "SCHEDULED",
   "CONFIRMED",
   "CHECKED_IN",
-] as const satisfies readonly AppointmentStatus[];
+] as const;
 
-export const allowedAppointmentStatusTransitions = {
+export const allowedAppointmentStatusTransitions: Record<
+  AppointmentStatus,
+  readonly AppointmentStatus[]
+> = {
   SCHEDULED: ["CONFIRMED", "CHECKED_IN", "CANCELLED", "NO_SHOW"],
   CONFIRMED: ["CHECKED_IN", "CANCELLED", "NO_SHOW"],
   CHECKED_IN: ["COMPLETED"],
   COMPLETED: [],
   CANCELLED: [],
   NO_SHOW: [],
-} as const satisfies Record<AppointmentStatus, readonly AppointmentStatus[]>;
+};
 
 export function isTerminalAppointmentStatus(status: AppointmentStatus) {
   return terminalAppointmentStatuses.includes(status);

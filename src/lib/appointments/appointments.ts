@@ -144,6 +144,7 @@ const appointmentMutationSelect = {
   reason: true,
   chairOrRoom: true,
   notes: true,
+  cancelledAt: true,
 } satisfies Prisma.AppointmentSelect;
 
 type AppointmentListRecord = Prisma.AppointmentGetPayload<{
@@ -633,7 +634,7 @@ export async function validateNoAppointmentOverlap({
   const baseWhere = {
     clinicId: access.clinicId,
     id: excludeAppointmentId ? { not: excludeAppointmentId } : undefined,
-    status: { in: activeAppointmentStatuses },
+    status: { in: [...activeAppointmentStatuses] },
     scheduledStartAt: { lt: scheduledEndAt },
     scheduledEndAt: { gt: scheduledStartAt },
   } satisfies Prisma.AppointmentWhereInput;

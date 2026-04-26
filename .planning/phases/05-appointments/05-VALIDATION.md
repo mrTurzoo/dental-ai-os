@@ -66,9 +66,11 @@ Executed on 2026-04-26 during Plan 05-04:
 | `npm run lint` | passed | ESLint completed with exit code 0. |
 | `npx prisma validate` | passed | Prisma reported `The schema at prisma\schema.prisma is valid`. |
 | `node scripts/verify-appointments-static.mjs` | passed | Printed `Phase 5 appointment static verification passed.` |
-| `npx tsc --noEmit --pretty false` | blocked | Failed only on the documented generated Next.js blocker: `.next/dev/types/routes.d.ts(61,5): error TS1161: Unterminated regular expression literal.`, `.next/dev/types/routes.d.ts(68,1): error TS1128: Declaration or statement expected.`, `.next/dev/types/validator.ts(83,1): error TS1128: Declaration or statement expected.` |
+| `npx tsc --noEmit --pretty false` | passed | Typecheck completed with exit code 0 after the dev server regenerated `.next/dev/types` and Plan 05-04 fixed the surfaced appointment typing defects. |
+| `fetch http://127.0.0.1:3000/` | passed | Dev server returned `200 OK` after local PostgreSQL was started, schema was pushed, and synthetic seed data was loaded. |
+| `fetch http://127.0.0.1:3000/appointments` | passed | Dev server returned `200 OK` for the appointment schedule route. |
 
-Hard automated gate for Phase 5 before human smoke is `npm run lint`, `npx prisma validate`, and `node scripts/verify-appointments-static.mjs`; all three passed.
+Hard automated gate for Phase 5 before human smoke is `npm run lint`, `npx prisma validate`, `node scripts/verify-appointments-static.mjs`, and `npx tsc --noEmit --pretty false`; all four passed.
 
 ---
 
