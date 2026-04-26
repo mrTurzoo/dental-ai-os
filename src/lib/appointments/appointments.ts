@@ -16,7 +16,10 @@ import {
   canTransitionAppointmentStatus,
 } from "@/lib/appointments/lifecycle";
 import {
+  addClinicDays,
   getDefaultAppointmentDurationMinutes,
+  getClinicDateRange,
+  getTodayClinicDate,
   normalizeChairOrRoom,
   parseClinicWallTimeToUtc,
   validateAppointmentInterval,
@@ -25,6 +28,7 @@ import { businessHoursSchema, type BusinessHoursInput } from "@/lib/validations/
 import {
   cancelAppointmentInputSchema,
   createAppointmentInputSchema,
+  appointmentScheduleQueryInputSchema,
   rescheduleAppointmentInputSchema,
   updateAppointmentInputSchema,
   updateAppointmentStatusInputSchema,
@@ -235,8 +239,43 @@ export type AppointmentStatusMutationResult = AppointmentMutationResult & {
 export type AppointmentScheduleData = {
   scheduleDate: string;
   timezone: string;
-  appointments: AppointmentListItem[];
+  status: AppointmentStatus | "";
+  assignedStaffMembershipId: string;
+  query: string;
+  todayGroups: Array<{
+    timeLabel: string;
+    appointments: AppointmentListItem[];
+  }>;
+  nearTermDays: Array<{
+    date: string;
+    dateLabel: string;
+    appointmentCount: number;
+    appointments: Array<{
+      appointmentId: string;
+      href: string;
+      label: string;
+      status: AppointmentStatus;
+      timeRange: string;
+      patientName: string;
+    }>;
+    moreHref: string | null;
+  }>;
   canWrite: boolean;
+};
+
+export type PatientAppointmentHistoryItem = {
+  appointmentId: string;
+  href: string;
+  status: AppointmentStatus;
+  dateLabel: string;
+  timeRange: string;
+  reason: string;
+};
+
+export type PatientAppointmentHistory = {
+  timezone: string;
+  upcoming: PatientAppointmentHistoryItem[];
+  recent: PatientAppointmentHistoryItem[];
 };
 
 function toIsoDateTime(value: Date) {
@@ -274,6 +313,62 @@ function formatClinicDateTimeParts(value: Date, timezone: string) {
     date: `${values.year}-${values.month}-${values.day}`,
     time: `${values.hour}:${values.minute}`,
   };
+}
+
+function formatClinicDateLabel(value: Date, timezone: string) {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: timezone,
+  }).format(value);
+}
+
+function formatClinicTimeLabel(value: Date, timezone: string) {
+  return new Intl.DateTimeFormat("en", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timezone,
+  }).format(value);
+}
+
+function formatClinicTimeRange(startAt: Date, endAt: Date, timezone: string) {
+  return `${formatClinicTimeLabel(startAt, timezone)} - ${formatClinicTimeLabel(
+    endAt,
+    timezone,
+  )}`;
+}
+
+function formatPatientName(appointment: AppointmentListRecord) {
+  return `${appointment.patient.firstName} ${appointment.patient.lastName}`;
+}
+
+function readRawScheduleParam(
+  input: Record<string, unknown>,
+  primaryKey: string,
+  fallbackKey?: string,
+) {
+  const value = input[primaryKey] ?? (fallbackKey ? input[fallbackKey] : undefined);
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function normalizeScheduleQueryInput(input: unknown, timezone: string) {
+  const rawInput =
+    input && typeof input === "object"
+      ? (input as Record<string, unknown>)
+      : {};
+
+  return appointmentScheduleQueryInputSchema.parse({
+    scheduleDate:
+      readRawScheduleParam(rawInput, "scheduleDate", "date") ??
+      getTodayClinicDate(timezone),
+    assignedStaffMembershipId: readRawScheduleParam(
+      rawInput,
+      "assignedStaffMembershipId",
+    ),
+    status: readRawScheduleParam(rawInput, "status"),
+    query: readRawScheduleParam(rawInput, "query", "q"),
+  });
 }
 
 function toAppointmentListItem(
@@ -317,6 +412,24 @@ function toAppointmentDetail(
       fullName: appointment.createdByMembership.user.fullName,
     },
     canWrite,
+  };
+}
+
+function toPatientAppointmentHistoryItem(
+  appointment: AppointmentListRecord,
+  timezone: string,
+): PatientAppointmentHistoryItem {
+  return {
+    appointmentId: appointment.id,
+    href: `/appointments/${appointment.id}`,
+    status: appointment.status,
+    dateLabel: formatClinicDateLabel(appointment.scheduledStartAt, timezone),
+    timeRange: formatClinicTimeRange(
+      appointment.scheduledStartAt,
+      appointment.scheduledEndAt,
+      timezone,
+    ),
+    reason: appointment.reason,
   };
 }
 
@@ -938,4 +1051,200 @@ export async function getAppointmentFormData(
   assertAppointmentEditable(appointment);
 
   return toAppointmentFormData(appointment, access.timezone);
+}
+
+export async function listAppointmentSchedule(
+  input: unknown,
+): Promise<AppointmentScheduleData> {
+  const access = await requireCapability("appointments.read");
+  const parsed = normalizeScheduleQueryInput(input, access.timezone);
+  const scheduleRange = getClinicDateRange(parsed.scheduleDate, access.timezone);
+  const nearTermEndDate = addClinicDays(parsed.scheduleDate, 7);
+  const nearTermRange = {
+    start: scheduleRange.start,
+    end: getClinicDateRange(nearTermEndDate, access.timezone).start,
+  };
+  const queryFilter: Prisma.AppointmentWhereInput = parsed.query
+    ? {
+        OR: [
+          { patient: { firstName: { contains: parsed.query, mode: "insensitive" } } },
+          { patient: { lastName: { contains: parsed.query, mode: "insensitive" } } },
+          { chairOrRoom: { contains: parsed.query, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  const appointmentWhere = {
+    clinicId: access.clinicId,
+    assignedStaffMembershipId: parsed.assignedStaffMembershipId,
+    status: parsed.status,
+    ...queryFilter,
+  } satisfies Prisma.AppointmentWhereInput;
+
+  const appointments = await prisma.appointment.findMany({
+    where: {
+      ...appointmentWhere,
+      scheduledStartAt: {
+        gte: nearTermRange.start,
+        lt: nearTermRange.end,
+      },
+    },
+    orderBy: [
+      { scheduledStartAt: "asc" },
+      { patient: { lastName: "asc" } },
+      { patient: { firstName: "asc" } },
+    ],
+    select: appointmentListSelect,
+  });
+
+  const todayAppointments = appointments.filter(
+    (appointment) =>
+      appointment.scheduledStartAt >= scheduleRange.start &&
+      appointment.scheduledStartAt < scheduleRange.end,
+  );
+  const groupedAppointments = new Map<string, AppointmentListItem[]>();
+
+  for (const appointment of todayAppointments) {
+    const timeLabel = formatClinicTimeLabel(
+      appointment.scheduledStartAt,
+      access.timezone,
+    );
+    const group = groupedAppointments.get(timeLabel) ?? [];
+    group.push(toAppointmentListItem(appointment));
+    groupedAppointments.set(timeLabel, group);
+  }
+
+  const nearTermDays = Array.from({ length: 7 }, (_, dayOffset) => {
+    const date = addClinicDays(parsed.scheduleDate, dayOffset);
+    const dayRange = getClinicDateRange(date, access.timezone);
+    const dayAppointments = appointments.filter(
+      (appointment) =>
+        appointment.scheduledStartAt >= dayRange.start &&
+        appointment.scheduledStartAt < dayRange.end,
+    );
+    const appointmentCount = dayAppointments.length;
+
+    return {
+      date,
+      dateLabel: formatClinicDateLabel(dayRange.start, access.timezone),
+      appointmentCount,
+      appointments: dayAppointments.slice(0, 3).map((appointment) => ({
+        appointmentId: appointment.id,
+        href: `/appointments/${appointment.id}`,
+        label: `${formatClinicTimeLabel(
+          appointment.scheduledStartAt,
+          access.timezone,
+        )} ${formatPatientName(appointment)}`,
+        status: appointment.status,
+        timeRange: formatClinicTimeRange(
+          appointment.scheduledStartAt,
+          appointment.scheduledEndAt,
+          access.timezone,
+        ),
+        patientName: formatPatientName(appointment),
+      })),
+      moreHref:
+        appointmentCount > 3 ? `/appointments?date=${date}` : null,
+    };
+  });
+
+  return {
+    scheduleDate: parsed.scheduleDate,
+    timezone: access.timezone,
+    status: parsed.status ?? "",
+    assignedStaffMembershipId: parsed.assignedStaffMembershipId ?? "",
+    query: parsed.query ?? "",
+    todayGroups: Array.from(groupedAppointments, ([timeLabel, group]) => ({
+      timeLabel,
+      appointments: group,
+    })),
+    nearTermDays,
+    canWrite: hasCapability(access.role as StaffRole, "appointments.write"),
+  };
+}
+
+export async function getPatientAppointmentHistory(
+  patientId: string,
+): Promise<PatientAppointmentHistory> {
+  const access = await requireCapability("appointments.read");
+
+  const patient = await prisma.patient.findFirst({
+    where: {
+      id: patientId,
+      clinicId: access.clinicId,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!patient) {
+    throw new Error(patientAccessError);
+  }
+
+  const now = new Date();
+  const [upcoming, recent] = await Promise.all([
+    prisma.appointment.findMany({
+      where: {
+        clinicId: access.clinicId,
+        patientId: patient.id,
+        status: {
+          in: [
+            AppointmentStatus.SCHEDULED,
+            AppointmentStatus.CONFIRMED,
+            AppointmentStatus.CHECKED_IN,
+          ],
+        },
+        scheduledStartAt: {
+          gte: now,
+        },
+      },
+      orderBy: [
+        { scheduledStartAt: "asc" },
+        { patient: { lastName: "asc" } },
+        { patient: { firstName: "asc" } },
+      ],
+      take: 5,
+      select: appointmentListSelect,
+    }),
+    prisma.appointment.findMany({
+      where: {
+        clinicId: access.clinicId,
+        patientId: patient.id,
+        OR: [
+          {
+            scheduledStartAt: {
+              lt: now,
+            },
+          },
+          {
+            status: {
+              in: [
+                AppointmentStatus.COMPLETED,
+                AppointmentStatus.CANCELLED,
+                AppointmentStatus.NO_SHOW,
+              ],
+            },
+          },
+        ],
+      },
+      orderBy: [
+        { scheduledStartAt: "desc" },
+        { patient: { lastName: "asc" } },
+        { patient: { firstName: "asc" } },
+      ],
+      take: 5,
+      select: appointmentListSelect,
+    }),
+  ]);
+
+  return {
+    timezone: access.timezone,
+    upcoming: upcoming.map((appointment) =>
+      toPatientAppointmentHistoryItem(appointment, access.timezone),
+    ),
+    recent: recent.map((appointment) =>
+      toPatientAppointmentHistoryItem(appointment, access.timezone),
+    ),
+  };
 }
