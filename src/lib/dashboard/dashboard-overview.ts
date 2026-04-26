@@ -66,7 +66,8 @@ export type DashboardQuickAction = {
     | "/patients"
     | "/patients/new"
     | "/appointments"
-    | "/appointments/new";
+    | "/appointments/new"
+    | "/treatments";
   capability: Capability;
 };
 
@@ -117,8 +118,8 @@ function getVisibleReadinessItems(
     {
       moduleKey: "treatments",
       label: "Treatments",
-      status: "not_started",
-      detail: "Treatment workflows start in Phase 6.",
+      status: "available",
+      detail: "Track treatment records, assignments, and operational draft notes.",
       capability: "treatments.read",
       href: null,
     },
@@ -213,9 +214,9 @@ function getRoleQueue(
         id: "dentist-treatment-readiness",
         label: "Treatment workflow readiness",
         priority: "treatment",
-        status: "not_started",
+        status: "available",
         detail:
-          "Treatment tracking starts in Phase 6 with human-authored operational notes.",
+          "Track treatment records, assignments, and operational draft notes.",
         capability: "treatments.read",
         moduleKey: "treatments",
       },
@@ -265,9 +266,8 @@ function getRoleQueue(
         id: "assistant-treatment-support",
         label: "Treatment support readiness",
         priority: "treatment",
-        status: "not_started",
-        detail:
-          "Treatment support workflows start in Phase 6 after scheduling is in place.",
+        status: "available",
+        detail: "Track treatment records, assignments, and operational draft notes.",
         capability: "treatments.write",
         moduleKey: "treatments",
       },
@@ -349,6 +349,14 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
       label: "Create appointment",
       href: "/appointments/new",
       capability: "appointments.write",
+    });
+  }
+
+  if (hasCapability(role, "treatments.read")) {
+    actions.push({
+      label: "Treatments",
+      href: "/treatments",
+      capability: "treatments.read",
     });
   }
 

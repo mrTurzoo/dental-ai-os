@@ -1,4 +1,4 @@
-import { AppointmentStatus, PatientStatus } from "@prisma/client";
+import { AppointmentStatus, PatientStatus, TreatmentStatus } from "@prisma/client";
 import Link from "next/link";
 
 import { archivePatientAction } from "../actions";
@@ -10,6 +10,10 @@ import {
   getPatientDetail,
   type PatientDetail,
 } from "@/lib/patients/patients";
+import {
+  getPatientTreatmentHistory,
+  type PatientTreatmentHistoryItem,
+} from "@/lib/treatments/treatments";
 
 type PatientDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -94,6 +98,20 @@ function getAppointmentStatusClassName(status: AppointmentStatus): string {
   }
 }
 
+function getTreatmentStatusClassName(status: TreatmentStatus): string {
+  switch (status) {
+    case TreatmentStatus.IN_PROGRESS:
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case TreatmentStatus.COMPLETED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case TreatmentStatus.CANCELLED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case TreatmentStatus.PLANNED:
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: PatientStatus }) {
   return (
     <span
@@ -114,6 +132,18 @@ function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
       )}`}
     >
       {formatToken(status).replace("No Show", "No-show").replace("Checked In", "Checked in")}
+    </span>
+  );
+}
+
+function TreatmentStatusBadge({ status }: { status: TreatmentStatus }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getTreatmentStatusClassName(
+        status,
+      )}`}
+    >
+      {formatToken(status)}
     </span>
   );
 }
@@ -163,6 +193,59 @@ function AppointmentHistoryPanel({
   );
 }
 
+function TreatmentHistoryPanel({
+  title,
+  emptyCopy,
+  treatments,
+  dateLabel,
+}: {
+  title: string;
+  emptyCopy: string;
+  treatments: PatientTreatmentHistoryItem[];
+  dateLabel: "Updated" | "Completed";
+}) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      {treatments.length === 0 ? (
+        <p className="mt-3 text-sm leading-6 text-slate-600">{emptyCopy}</p>
+      ) : (
+        <div className="mt-4 divide-y divide-slate-200">
+          {treatments.map((treatment) => (
+            <div className="py-3 first:pt-0 last:pb-0" key={treatment.treatmentId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950">
+                    {treatment.title || treatment.code}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    {treatment.assignedStaffLabel}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold uppercase text-slate-500">
+                    {dateLabel}:{" "}
+                    {formatDateTime(
+                      dateLabel === "Completed" && treatment.completedAt
+                        ? treatment.completedAt
+                        : treatment.updatedAt,
+                    )}
+                  </p>
+                </div>
+                <TreatmentStatusBadge status={treatment.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={treatment.href}
+              >
+                View treatment
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
 function DetailField({
   label,
   value,
@@ -201,6 +284,9 @@ export default async function PatientDetailPage({
   const notice = readSuccessNotice(queryParams.status);
   const patient = { ...(await getPatientDetail(id)), id };
   const appointmentHistory = await getPatientAppointmentHistory(id).catch(
+    () => null,
+  );
+  const treatmentHistory = await getPatientTreatmentHistory(id).catch(
     () => null,
   );
   const isActive = patient.status === PatientStatus.ACTIVE;
@@ -327,12 +413,22 @@ export default async function PatientDetailPage({
               />
             </>
           ) : null}
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">Treatments</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              This section will show linked records after the related module ships.
-            </p>
-          </article>
+          {treatmentHistory ? (
+            <>
+              <TreatmentHistoryPanel
+                dateLabel="Updated"
+                emptyCopy="No active treatments for this patient."
+                title="Active treatments"
+                treatments={treatmentHistory.active}
+              />
+              <TreatmentHistoryPanel
+                dateLabel="Completed"
+                emptyCopy="No recent treatments for this patient."
+                title="Recent treatments"
+                treatments={treatmentHistory.recent}
+              />
+            </>
+          ) : null}
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-950">Billing</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">

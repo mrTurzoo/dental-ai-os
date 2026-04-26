@@ -1,4 +1,4 @@
-import { AppointmentStatus } from "@prisma/client";
+import { AppointmentStatus, TreatmentStatus } from "@prisma/client";
 import Link from "next/link";
 
 import {
@@ -9,6 +9,10 @@ import {
   getAppointmentDetail,
   type AppointmentDetail,
 } from "@/lib/appointments/appointments";
+import {
+  getAppointmentLinkedTreatments,
+  type TreatmentListItem,
+} from "@/lib/treatments/treatments";
 
 type AppointmentDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -95,6 +99,20 @@ function getStatusClassName(status: AppointmentStatus) {
   }
 }
 
+function getTreatmentStatusClassName(status: TreatmentStatus) {
+  switch (status) {
+    case TreatmentStatus.IN_PROGRESS:
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case TreatmentStatus.COMPLETED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case TreatmentStatus.CANCELLED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case TreatmentStatus.PLANNED:
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: AppointmentStatus }) {
   return (
     <span
@@ -104,6 +122,91 @@ function StatusBadge({ status }: { status: AppointmentStatus }) {
     >
       {statusLabels[status]}
     </span>
+  );
+}
+
+function TreatmentStatusBadge({ status }: { status: TreatmentStatus }) {
+  const label = status
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getTreatmentStatusClassName(
+        status,
+      )}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function formatTreatmentLabel(treatment: TreatmentListItem): string {
+  return treatment.title || treatment.code;
+}
+
+function formatAssignedTreatmentStaff(treatment: TreatmentListItem): string {
+  const names = [
+    treatment.assignedDentist?.fullName,
+    treatment.assignedAssistant?.fullName,
+  ].filter(Boolean);
+
+  return names.length > 0 ? names.join(", ") : "Unassigned";
+}
+
+function LinkedTreatmentsPanel({
+  treatments,
+  timezone,
+}: {
+  treatments: TreatmentListItem[];
+  timezone: string;
+}) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-5 py-4">
+        <h2 className="text-lg font-semibold text-slate-950">
+          Linked treatments
+        </h2>
+      </div>
+      {treatments.length === 0 ? (
+        <p className="p-5 text-sm leading-6 text-slate-600">
+          No linked treatments for this appointment.
+        </p>
+      ) : (
+        <div className="divide-y divide-slate-200 px-5">
+          {treatments.map((treatment) => (
+            <div className="py-4" key={treatment.treatmentId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950">
+                    {formatTreatmentLabel(treatment)}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    {formatAssignedTreatmentStaff(treatment)}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold uppercase text-slate-500">
+                    {treatment.completedAt ? "Completed" : "Updated"}:{" "}
+                    {formatClinicDateTime(
+                      treatment.completedAt ?? treatment.updatedAt,
+                      timezone,
+                    )}
+                  </p>
+                </div>
+                <TreatmentStatusBadge status={treatment.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={`/treatments/${treatment.treatmentId}`}
+              >
+                View treatment
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -273,6 +376,9 @@ export default async function AppointmentDetailPage({
   const queryParams = searchParams ? await searchParams : {};
   const notice = readSuccessNotice(queryParams.status);
   const appointment = await getAppointmentDetail(id);
+  const linkedTreatments = await getAppointmentLinkedTreatments(id).catch(
+    () => null,
+  );
   const patientLabel = formatPatientName(appointment);
   const dateLabel = formatClinicDate(
     appointment.scheduledStartAt,
@@ -371,6 +477,13 @@ export default async function AppointmentDetailPage({
         </section>
 
         <AppointmentActions appointment={appointment} />
+
+        {linkedTreatments ? (
+          <LinkedTreatmentsPanel
+            timezone={appointment.timezone}
+            treatments={linkedTreatments.treatments}
+          />
+        ) : null}
       </div>
     </main>
   );
