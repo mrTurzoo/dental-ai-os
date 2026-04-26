@@ -51,10 +51,10 @@
 
 ### Treatments
 
-- [ ] **TRT-01**: Authorized clinical staff can create treatment records linked to a clinic and patient
-- [ ] **TRT-02**: Treatment records can optionally link to appointments and assigned clinical staff
-- [ ] **TRT-03**: Authorized clinical staff can move treatments through valid workflow states
-- [ ] **TRT-04**: Treatment records support draft operational notes without implying autonomous clinical recommendations
+- [x] **TRT-01**: Authorized clinical staff can create treatment records linked to a clinic and patient
+- [x] **TRT-02**: Treatment records can optionally link to appointments and assigned clinical staff
+- [x] **TRT-03**: Authorized clinical staff can move treatments through valid workflow states
+- [x] **TRT-04**: Treatment records support draft operational notes without implying autonomous clinical recommendations
 
 ### Billing
 
@@ -141,10 +141,10 @@
 | APT-02 | Phase 5 | Complete |
 | APT-03 | Phase 5 | Complete |
 | APT-04 | Phase 5 | Complete |
-| TRT-01 | Phase 6 | Pending |
-| TRT-02 | Phase 6 | Pending |
-| TRT-03 | Phase 6 | Pending |
-| TRT-04 | Phase 6 | Pending |
+| TRT-01 | Phase 6 | Complete |
+| TRT-02 | Phase 6 | Complete |
+| TRT-03 | Phase 6 | Complete |
+| TRT-04 | Phase 6 | Complete |
 | BILL-01 | Phase 7 | Pending |
 | BILL-02 | Phase 7 | Pending |
 | BILL-03 | Phase 7 | Pending |
