@@ -164,7 +164,7 @@ Route: `/appointments`
 
 Layout:
 - Use `main.min-h-screen bg-slate-50 text-slate-950`.
-- Use a centered `max-w-7xl` container with `px-4 py-6 sm:px-6 lg:px-8` and `gap-5`.
+- Use a centered `max-w-7xl` container with `px-4 py-6 sm:px-6 lg:px-8` and `gap-6`.
 - Header is one white bordered surface, not a marketing hero. It contains an eyebrow "Appointments", the title "Clinic schedule", one sentence of operational context, and the `Create appointment` CTA when `appointments.write` is present.
 - Below the header, use a responsive layout: today's agenda as the primary column and "Next 7 days" as a compact side panel on desktop. On mobile, stack today's agenda first, then next 7 days.
 - Do not render a week grid, month grid, mini calendar grid, drag-and-drop scheduler, or time-slot canvas.
