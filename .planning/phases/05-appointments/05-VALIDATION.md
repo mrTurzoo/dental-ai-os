@@ -114,4 +114,8 @@ Static evidence gathered from `rg` and `scripts/verify-appointments-static.mjs`:
 - [x] Feedback latency target < 90s after generated type blockers are resolved.
 - [x] `nyquist_compliant: true` set in frontmatter.
 
-**Approval:** approved 2026-04-26 for planning; execution must update task statuses as checks run.
+**Planning approval:** approved 2026-04-26 for planning.
+
+**UAT result:** approved 2026-04-27.
+
+**Execution approval:** Human smoke verification approved after appointment create-route testing found and resolved the closed-day business-hours parser defect. The fix is recorded in `cc1b0cd fix(05): allow closed-day null business hours`, and `/appointments/new` returned `200` after the correction.
