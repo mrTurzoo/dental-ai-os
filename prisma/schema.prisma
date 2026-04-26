@@ -33,6 +33,15 @@ enum PatientSex {
   UNKNOWN
 }
 
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
 model Clinic {
   id            String            @id @default(cuid())
   name          String
@@ -52,6 +61,7 @@ model Clinic {
   settings      ClinicSettings?
   memberships   StaffMembership[]
   patients      Patient[]
+  appointments  Appointment[]
   auditLogs     AuditLog[]
 
   @@index([status])
@@ -89,18 +99,20 @@ model User {
 }
 
 model StaffMembership {
-  id             String           @id @default(cuid())
-  clinicId       String
-  userId         String
-  role           Role
-  status         MembershipStatus
-  jobTitle       String?
-  isPrimaryOwner Boolean          @default(false)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  clinic         Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  auditLogs      AuditLog[]
+  id                   String           @id @default(cuid())
+  clinicId             String
+  userId               String
+  role                 Role
+  status               MembershipStatus
+  jobTitle             String?
+  isPrimaryOwner       Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  clinic               Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAppointments Appointment[]    @relation("AssignedAppointmentStaff")
+  createdAppointments  Appointment[]    @relation("CreatedAppointmentStaff")
+  auditLogs            AuditLog[]
 
   @@unique([clinicId, userId])
   @@index([clinicId])
@@ -130,11 +142,42 @@ model Patient {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   clinic            Clinic        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  appointments      Appointment[]
 
   @@unique([clinicId, externalReference])
   @@index([clinicId])
   @@index([clinicId, status, lastName, firstName])
   @@index([clinicId, updatedAt])
+}
+
+model Appointment {
+  id                        String            @id @default(cuid())
+  clinicId                  String
+  patientId                 String
+  assignedStaffMembershipId String?
+  createdByMembershipId     String
+  scheduledStartAt          DateTime
+  scheduledEndAt            DateTime
+  status                    AppointmentStatus @default(SCHEDULED)
+  reason                    String
+  chairOrRoom               String?
+  notes                     String?
+  cancelledAt               DateTime?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  clinic                    Clinic            @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient                   Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  assignedStaffMembership   StaffMembership?  @relation("AssignedAppointmentStaff", fields: [assignedStaffMembershipId], references: [id], onDelete: SetNull)
+  createdByMembership       StaffMembership   @relation("CreatedAppointmentStaff", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([clinicId])
+  @@index([clinicId, scheduledStartAt])
+  @@index([clinicId, scheduledStartAt, scheduledEndAt])
+  @@index([clinicId, status, scheduledStartAt])
+  @@index([clinicId, patientId, scheduledStartAt])
+  @@index([clinicId, assignedStaffMembershipId, scheduledStartAt])
+  @@index([clinicId, chairOrRoom, scheduledStartAt])
+  @@index([clinicId, createdByMembershipId])
 }
 
 model AuditLog {

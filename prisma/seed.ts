@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
+  AppointmentStatus,
   PrismaClient,
   MembershipStatus,
   PatientSex,
@@ -144,6 +145,9 @@ const demoBillingPreferences = {
 };
 
 async function main() {
+  const staffMembershipIdsByEmail = new Map<string, string>();
+  const activePatientIdsByReference = new Map<string, string>();
+
   const clinic = await prisma.clinic.upsert({
     where: { slug: demoClinicSlug },
     create: {
@@ -188,7 +192,7 @@ async function main() {
     },
   });
 
-  await prisma.staffMembership.upsert({
+  const ownerMembership = await prisma.staffMembership.upsert({
     where: {
       clinicId_userId: {
         clinicId: clinic.id,
@@ -210,6 +214,7 @@ async function main() {
       isPrimaryOwner: true,
     },
   });
+  staffMembershipIdsByEmail.set(demoOwnerEmail, ownerMembership.id);
 
   for (const staffMember of demoStaffMembers) {
     const user = await prisma.user.upsert({
@@ -225,7 +230,7 @@ async function main() {
       },
     });
 
-    await prisma.staffMembership.upsert({
+    const membership = await prisma.staffMembership.upsert({
       where: {
         clinicId_userId: {
           clinicId: clinic.id,
@@ -247,6 +252,7 @@ async function main() {
         isPrimaryOwner: false,
       },
     });
+    staffMembershipIdsByEmail.set(staffMember.email, membership.id);
   }
 
   await prisma.clinicSettings.upsert({
@@ -271,7 +277,7 @@ async function main() {
   });
 
   for (const patient of demoPatients) {
-    await prisma.patient.upsert({
+    const patientRecord = await prisma.patient.upsert({
       where: {
         clinicId_externalReference: {
           clinicId: clinic.id,
@@ -315,7 +321,88 @@ async function main() {
         notes: patient.notes,
       },
     });
+
+    if (patientRecord.status === PatientStatus.ACTIVE && patientRecord.externalReference) {
+      activePatientIdsByReference.set(patientRecord.externalReference, patientRecord.id);
+    }
   }
+
+  const receptionistMembershipId = staffMembershipIdsByEmail.get(
+    "reception@demo-smile-dental.local",
+  );
+  const dentistMembershipId = staffMembershipIdsByEmail.get(
+    "dentist@demo-smile-dental.local",
+  );
+  const firstActivePatientId = activePatientIdsByReference.get("DEMO-PT-001");
+  const secondActivePatientId = activePatientIdsByReference.get("DEMO-PT-002");
+  const thirdActivePatientId = activePatientIdsByReference.get("DEMO-PT-003");
+
+  if (
+    !receptionistMembershipId ||
+    !dentistMembershipId ||
+    !firstActivePatientId ||
+    !secondActivePatientId ||
+    !thirdActivePatientId
+  ) {
+    throw new Error("Synthetic appointment seed prerequisites were not created.");
+  }
+
+  await prisma.appointment.deleteMany({
+    where: { clinicId: clinic.id },
+  });
+
+  await prisma.appointment.createMany({
+    data: [
+      {
+        clinicId: clinic.id,
+        patientId: firstActivePatientId,
+        assignedStaffMembershipId: dentistMembershipId,
+        createdByMembershipId: receptionistMembershipId,
+        scheduledStartAt: new Date("2026-04-27T14:00:00.000Z"),
+        scheduledEndAt: new Date("2026-04-27T15:00:00.000Z"),
+        status: AppointmentStatus.SCHEDULED,
+        reason: "Demo hygiene visit",
+        chairOrRoom: "Demo Room 1",
+        notes: "Synthetic appointment for schedule workflow checks.",
+      },
+      {
+        clinicId: clinic.id,
+        patientId: secondActivePatientId,
+        assignedStaffMembershipId: dentistMembershipId,
+        createdByMembershipId: ownerMembership.id,
+        scheduledStartAt: new Date("2026-04-28T15:30:00.000Z"),
+        scheduledEndAt: new Date("2026-04-28T16:30:00.000Z"),
+        status: AppointmentStatus.CONFIRMED,
+        reason: "Demo consultation",
+        chairOrRoom: "Demo Room 2",
+        notes: "Synthetic confirmed appointment for workflow checks.",
+      },
+      {
+        clinicId: clinic.id,
+        patientId: thirdActivePatientId,
+        assignedStaffMembershipId: receptionistMembershipId,
+        createdByMembershipId: receptionistMembershipId,
+        scheduledStartAt: new Date("2026-04-29T13:00:00.000Z"),
+        scheduledEndAt: new Date("2026-04-29T13:45:00.000Z"),
+        status: AppointmentStatus.CHECKED_IN,
+        reason: "Demo follow-up",
+        chairOrRoom: "Demo Room 3",
+        notes: "Synthetic checked-in appointment for status workflow checks.",
+      },
+      {
+        clinicId: clinic.id,
+        patientId: firstActivePatientId,
+        assignedStaffMembershipId: dentistMembershipId,
+        createdByMembershipId: receptionistMembershipId,
+        scheduledStartAt: new Date("2026-04-25T14:00:00.000Z"),
+        scheduledEndAt: new Date("2026-04-25T15:00:00.000Z"),
+        status: AppointmentStatus.COMPLETED,
+        reason: "Demo completed visit",
+        chairOrRoom: "Demo Room 1",
+        notes: "Synthetic recently completed appointment for history checks.",
+      },
+    ],
+  });
 }
 
 main()
