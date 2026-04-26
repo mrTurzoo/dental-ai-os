@@ -93,7 +93,10 @@ const readinessCapabilities = {
   audit: ["audit.read"],
 } as const satisfies Record<DashboardModuleKey, readonly Capability[]>;
 
-function getVisibleReadinessItems(role: StaffRole): DashboardReadinessItem[] {
+function getVisibleReadinessItems(
+  role: StaffRole,
+  settings: ClinicSettingsState,
+): DashboardReadinessItem[] {
   const readinessItems: DashboardReadinessItem[] = [
     {
       moduleKey: "patients",
@@ -456,7 +459,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     actor: { role, capabilities },
     summaries,
     roleQueue: getRoleQueue(role, settings),
-    moduleReadiness: getVisibleReadinessItems(role),
+    moduleReadiness: getVisibleReadinessItems(role, settings),
     quickActions: getQuickActions(role),
     securityNotice: "Dashboard data is scoped to the active clinic membership.",
   };

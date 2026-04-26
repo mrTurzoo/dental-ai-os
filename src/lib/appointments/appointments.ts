@@ -349,7 +349,16 @@ function readRawScheduleParam(
   fallbackKey?: string,
 ) {
   const value = input[primaryKey] ?? (fallbackKey ? input[fallbackKey] : undefined);
-  return Array.isArray(value) ? value[0] : value;
+  const normalizedValue = Array.isArray(value) ? value[0] : value;
+
+  if (
+    typeof normalizedValue === "string" &&
+    normalizedValue.trim().length === 0
+  ) {
+    return undefined;
+  }
+
+  return normalizedValue;
 }
 
 function normalizeScheduleQueryInput(input: unknown, timezone: string) {
