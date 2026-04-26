@@ -15,7 +15,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - [x] **Phase 3: Operational Dashboard** - Deliver role-aware clinic overview screens backed by real data
 - [x] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
 - [x] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
-- [ ] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
+- [x] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
 - [ ] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
 - [ ] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
 - [ ] **Phase 9: Audit Log Experience** - Surface the audit history already being captured across sensitive modules
@@ -126,7 +126,7 @@ Plans:
 - [x] 06-01-PLAN.md - Add treatment schema, relations, seed data, lifecycle helpers, validation schemas, and server-only DAL foundations
 - [x] 06-02-PLAN.md - Build treatment list/detail UI and patient, appointment, and dashboard read integrations
 - [x] 06-03-PLAN.md - Implement treatment create, edit, assignment, note, and status Server Action flows
-- [ ] 06-04-PLAN.md - Verify treatment RBAC, workflow transitions, terminal handling, audit redaction, note language, and smoke instructions
+- [x] 06-04-PLAN.md - Verify treatment RBAC, workflow transitions, terminal handling, audit redaction, note language, and smoke instructions
 
 ### Phase 7: Billing Operations
 **Goal**: Add basic billing records and payment-state tracking with tighter financial access control.
@@ -188,7 +188,7 @@ Plans:
 | 3. Operational Dashboard | 3/3 | Complete | 2026-04-25 |
 | 4. Patient CRM | 4/4 | Complete | 2026-04-26 |
 | 5. Appointments | 4/4 | Complete | 2026-04-27 |
-| 6. Treatments | 3/4 | In Progress | - |
+| 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 0/4 | Not started | - |
 | 8. AI Draft Assistant | 0/4 | Not started | - |
 | 9. Audit Log Experience | 0/3 | Not started | - |

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 06-treatments-03-PLAN.md
-last_updated: "2026-04-26T22:36:51.416Z"
+status: verifying
+stopped_at: Completed 06-treatments-04-PLAN.md
+last_updated: "2026-04-26T22:48:16.083Z"
 last_activity: 2026-04-26
 progress:
   total_phases: 9
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 23
-  completed_plans: 22
-  percent: 96
+  completed_plans: 23
+  percent: 100
 ---
 
 # Project State
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 06 — treatments
+**Current focus:** Phase 06 - treatments
 
 ## Current Position
 
-Phase: 06 (treatments) — EXECUTING
+Phase: 06 (treatments) - COMPLETE
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete - ready for verification
 Last activity: 2026-04-26
 
-Progress: [##########] 96%
+Progress: [##########] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 19
+- Total plans completed: 23
 - Average duration: 8 min
 - Total execution time: 2.7 hours
 
@@ -54,6 +54,7 @@ Progress: [##########] 96%
 | Phase 05-appointments P04 | 18min | 3 tasks | 6 files |
 | Phase 06-treatments P02 | 5min | 3 tasks | 6 files |
 | Phase 06-treatments P03 | 7min | 3 tasks | 11 files |
+| Phase 06-treatments P04 | 3min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,8 @@ Recent decisions affecting current work:
 - [Phase 06-treatments]: Treatment mutations stay in the server-only DAL and all write paths call treatments.write through requireCapability.
 - [Phase 06-treatments]: Treatment audit metadata is limited to changedFields and status tokens; treatment content, patient names, appointment reasons, and snapshots are excluded.
 - [Phase 06-treatments]: Completed and cancelled treatments remain terminal in Phase 6 with no edit, reopen, delete, correction, billing creation, or AI note controls.
+- [Phase 06-treatments]: Phase 6 treatment validation uses a Node built-in static verifier to enforce schema, RBAC, workflow, audit-redaction, note-copy, and forbidden-scope contracts while Vitest and Playwright remain deferred.
+- [Phase 06-treatments]: Terminal explanatory copy containing reopened remains allowed because the Phase 6 UI-SPEC requires clear terminal-state guidance, but scoped reopen controls and workflow markers are forbidden.
 
 ### Pending Todos
 
@@ -113,6 +116,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-26T22:36:51.409Z
-Stopped at: Completed 06-treatments-03-PLAN.md
+Last session: 2026-04-26T22:48:05.444Z
+Stopped at: Completed 06-treatments-04-PLAN.md
 Resume file: None
