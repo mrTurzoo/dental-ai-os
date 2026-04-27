@@ -57,6 +57,21 @@ enum BillingStatus {
   VOID
 }
 
+enum AiArtifactStatus {
+  GENERATED
+  APPROVED
+  REJECTED
+  DISCARDED
+}
+
+enum AiArtifactType {
+  INTERNAL_HANDOFF
+  FOLLOW_UP_DRAFT
+  VISIT_SUMMARY
+  NOTE_CLEANUP
+  NEXT_STEP_CHECKLIST
+}
+
 model Clinic {
   id            String            @id @default(cuid())
   name          String
@@ -80,6 +95,7 @@ model Clinic {
   treatments    Treatment[]
   billingRecords BillingRecord[]
   billingLineItems BillingLineItem[]
+  aiArtifacts   AiArtifact[]
   auditLogs     AuditLog[]
 
   @@index([status])
@@ -132,6 +148,8 @@ model StaffMembership {
   createdAppointments  Appointment[]    @relation("CreatedAppointmentStaff")
   assignedDentistTreatments Treatment[]  @relation("AssignedTreatmentDentist")
   assignedAssistantTreatments Treatment[] @relation("AssignedTreatmentAssistant")
+  requestedAiArtifacts AiArtifact[]     @relation("AiArtifactRequester")
+  reviewedAiArtifacts  AiArtifact[]     @relation("AiArtifactReviewer")
   auditLogs            AuditLog[]
 
   @@unique([clinicId, userId])
@@ -165,6 +183,7 @@ model Patient {
   appointments      Appointment[]
   treatments        Treatment[]
   billingRecords    BillingRecord[]
+  aiArtifacts        AiArtifact[]
 
   @@unique([clinicId, externalReference])
   @@index([clinicId])
@@ -193,6 +212,7 @@ model Appointment {
   createdByMembership       StaffMembership   @relation("CreatedAppointmentStaff", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
   treatments                Treatment[]
   billingRecords            BillingRecord[]
+  aiArtifacts               AiArtifact[]
 
   @@index([clinicId])
   @@index([clinicId, scheduledStartAt])
@@ -225,6 +245,7 @@ model Treatment {
   assignedDentistMembership     StaffMembership? @relation("AssignedTreatmentDentist", fields: [assignedDentistMembershipId], references: [id], onDelete: SetNull)
   assignedAssistantMembership   StaffMembership? @relation("AssignedTreatmentAssistant", fields: [assignedAssistantMembershipId], references: [id], onDelete: SetNull)
   billingRecord                 BillingRecord?
+  aiArtifacts                   AiArtifact[]
 
   @@index([clinicId])
   @@index([clinicId, status, updatedAt])
@@ -284,6 +305,40 @@ model BillingLineItem {
 
   @@index([clinicId])
   @@index([clinicId, billingRecordId, sortOrder])
+}
+
+model AiArtifact {
+  id                       String           @id @default(cuid())
+  clinicId                 String
+  patientId                String?
+  appointmentId            String?
+  treatmentId              String?
+  requestedByMembershipId  String
+  reviewedByMembershipId   String?
+  artifactType             AiArtifactType
+  inputSummary             String
+  sanitizedPromptSnapshot  String
+  outputText               String
+  status                   AiArtifactStatus @default(GENERATED)
+  reviewDecision           String?
+  reviewedAt               DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+  clinic                   Clinic           @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  patient                  Patient?         @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  appointment              Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  treatment                Treatment?       @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+  requestedByMembership    StaffMembership  @relation("AiArtifactRequester", fields: [requestedByMembershipId], references: [id], onDelete: Restrict)
+  reviewedByMembership     StaffMembership? @relation("AiArtifactReviewer", fields: [reviewedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId])
+  @@index([clinicId, status, updatedAt])
+  @@index([clinicId, artifactType, updatedAt])
+  @@index([clinicId, patientId, updatedAt])
+  @@index([clinicId, appointmentId, updatedAt])
+  @@index([clinicId, treatmentId, updatedAt])
+  @@index([clinicId, requestedByMembershipId, updatedAt])
+  @@index([clinicId, reviewedByMembershipId, updatedAt])
 }
 
 model AuditLog {
