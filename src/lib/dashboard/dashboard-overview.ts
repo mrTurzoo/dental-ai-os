@@ -1,6 +1,6 @@
 import "server-only";
 
-import { MembershipStatus, PatientStatus } from "@prisma/client";
+import { BillingStatus, MembershipStatus, PatientStatus } from "@prisma/client";
 
 import { getCurrentClinicContext } from "@/lib/auth/current-clinic";
 import {
@@ -68,7 +68,9 @@ export type DashboardQuickAction = {
     | "/appointments"
     | "/appointments/new"
     | "/treatments"
-    | "/treatments/new";
+    | "/treatments/new"
+    | "/billing"
+    | "/billing/new";
   capability: Capability;
 };
 
@@ -95,10 +97,7 @@ const readinessCapabilities = {
   audit: ["audit.read"],
 } as const satisfies Record<DashboardModuleKey, readonly Capability[]>;
 
-function getVisibleReadinessItems(
-  role: StaffRole,
-  settings: ClinicSettingsState,
-): DashboardReadinessItem[] {
+function getVisibleReadinessItems(role: StaffRole): DashboardReadinessItem[] {
   const readinessItems: DashboardReadinessItem[] = [
     {
       moduleKey: "patients",
@@ -127,9 +126,8 @@ function getVisibleReadinessItems(
     {
       moduleKey: "billing",
       label: "Billing",
-      status: settings.exists ? "foundation_ready" : "not_started",
-      detail:
-        "Billing preferences are configured before Phase 7 records ship.",
+      status: "available",
+      detail: "Review clinic billing records and payment-state context.",
       capability: "billing.read",
       href: null,
     },
@@ -278,9 +276,8 @@ function getRoleQueue(
         id: "billing-preferences",
         label: "Billing workflow setup",
         priority: "billing",
-        status: settingsStatus,
-        detail:
-          "Billing preferences are configured before Phase 7 billing records ship.",
+        status: "available",
+        detail: "Review clinic billing records and create eligible records from linked operational context.",
         capability: "billing.read",
         moduleKey: "billing",
       },
@@ -369,6 +366,22 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
     });
   }
 
+  if (hasCapability(role, "billing.read")) {
+    actions.push({
+      label: "Billing records",
+      href: "/billing",
+      capability: "billing.read",
+    });
+  }
+
+  if (hasCapability(role, "billing.write")) {
+    actions.push({
+      label: "Create billing record",
+      href: "/billing/new",
+      capability: "billing.write",
+    });
+  }
+
   return actions;
 }
 
@@ -377,12 +390,14 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
   const role = access.role as StaffRole;
   const capabilities = getCapabilitiesForRole(role);
   const canReadAudit = hasCapability(role, "audit.read");
+  const canReadBilling = hasCapability(role, "billing.read");
 
   const [
     clinic,
     activeStaffCount,
     totalStaffCount,
     activePatientCount,
+    openBillingCount,
     auditCaptureCount,
   ] =
     await Promise.all([
@@ -418,6 +433,21 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
           status: PatientStatus.ACTIVE,
         },
       }),
+      canReadBilling
+        ? prisma.billingRecord.count({
+            where: {
+              clinicId: access.clinicId,
+              status: {
+                in: [
+                  BillingStatus.DRAFT,
+                  BillingStatus.ISSUED,
+                  BillingStatus.PARTIALLY_PAID,
+                ],
+              },
+              balanceDue: { gt: 0 },
+            },
+          })
+        : Promise.resolve(null),
       canReadAudit
         ? prisma.auditLog.count({
             where: { clinicId: access.clinicId },
@@ -467,6 +497,15 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     });
   }
 
+  if (openBillingCount !== null) {
+    summaries.push({
+      kind: "real_count",
+      label: "Open billing",
+      value: openBillingCount,
+      detail: "Open billing records scoped to this clinic.",
+    });
+  }
+
   return {
     clinic: {
       name: clinic.settings?.displayName ?? clinic.name,
@@ -476,7 +515,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     actor: { role, capabilities },
     summaries,
     roleQueue: getRoleQueue(role, settings),
-    moduleReadiness: getVisibleReadinessItems(role, settings),
+    moduleReadiness: getVisibleReadinessItems(role),
     quickActions: getQuickActions(role),
     securityNotice: "Dashboard data is scoped to the active clinic membership.",
   };

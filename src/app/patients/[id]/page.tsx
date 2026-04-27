@@ -7,6 +7,10 @@ import {
   type PatientAppointmentHistoryItem,
 } from "@/lib/appointments/appointments";
 import {
+  getPatientBillingHistory,
+  type BillingListItem,
+} from "@/lib/billing/billing";
+import {
   getPatientDetail,
   type PatientDetail,
 } from "@/lib/patients/patients";
@@ -65,6 +69,13 @@ function formatDateTime(value: string): string {
   }).format(new Date(value));
 }
 
+function formatMoney(value: string): string {
+  return Number(value).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+}
+
 function formatToken(value: string): string {
   return value
     .toLowerCase()
@@ -112,6 +123,22 @@ function getTreatmentStatusClassName(status: TreatmentStatus): string {
   }
 }
 
+function getBillingStatusClassName(status: BillingListItem["status"]): string {
+  switch (status) {
+    case "ISSUED":
+      return "border-cyan-200 bg-cyan-50 text-cyan-800";
+    case "PARTIALLY_PAID":
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case "PAID":
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case "VOID":
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case "DRAFT":
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: PatientStatus }) {
   return (
     <span
@@ -144,6 +171,18 @@ function TreatmentStatusBadge({ status }: { status: TreatmentStatus }) {
       )}`}
     >
       {formatToken(status)}
+    </span>
+  );
+}
+
+function BillingStatusBadge({ status }: { status: BillingListItem["status"] }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getBillingStatusClassName(
+        status,
+      )}`}
+    >
+      {status}
     </span>
   );
 }
@@ -246,6 +285,76 @@ function TreatmentHistoryPanel({
   );
 }
 
+function sourceLabel(record: BillingListItem): string {
+  return record.sourceType === "TREATMENT" ? "Source treatment" : "Source appointment";
+}
+
+function BillingHistoryPanel({
+  title,
+  emptyCopy,
+  records,
+}: {
+  title: string;
+  emptyCopy: string;
+  records: BillingListItem[];
+}) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      {records.length === 0 ? (
+        <p className="mt-3 text-sm leading-6 text-slate-600">{emptyCopy}</p>
+      ) : (
+        <div className="mt-4 divide-y divide-slate-200">
+          {records.map((record) => (
+            <div className="py-3 first:pt-0 last:pb-0" key={record.billingRecordId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950">
+                    {record.billingNumber}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    {sourceLabel(record)}
+                  </p>
+                  <dl className="mt-2 grid gap-2 text-xs font-semibold uppercase text-slate-500 sm:grid-cols-3">
+                    <div>
+                      <dt>Total</dt>
+                      <dd className="mt-1 text-sm font-medium tabular-nums text-slate-900">
+                        {formatMoney(record.totalAmount)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Amount paid</dt>
+                      <dd className="mt-1 text-sm font-medium tabular-nums text-slate-900">
+                        {formatMoney(record.amountPaid)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Balance due</dt>
+                      <dd className="mt-1 text-sm font-medium tabular-nums text-slate-900">
+                        {formatMoney(record.balanceDue)}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="mt-2 text-xs font-semibold uppercase text-slate-500">
+                    Updated: {formatDateTime(record.updatedAt)}
+                  </p>
+                </div>
+                <BillingStatusBadge status={record.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={record.href}
+              >
+                View billing record
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
 function DetailField({
   label,
   value,
@@ -289,6 +398,7 @@ export default async function PatientDetailPage({
   const treatmentHistory = await getPatientTreatmentHistory(id).catch(
     () => null,
   );
+  const billingHistory = await getPatientBillingHistory(id).catch(() => null);
   const isActive = patient.status === PatientStatus.ACTIVE;
 
   return (
@@ -440,16 +550,24 @@ export default async function PatientDetailPage({
               />
             </>
           ) : null}
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">Billing</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              This section will show linked records after the related module ships.
-            </p>
-          </article>
+          {billingHistory ? (
+            <>
+              <BillingHistoryPanel
+                emptyCopy="No open billing records for this patient."
+                records={billingHistory.open}
+                title="Open billing records"
+              />
+              <BillingHistoryPanel
+                emptyCopy="No recent billing records for this patient."
+                records={billingHistory.recent}
+                title="Recent billing records"
+              />
+            </>
+          ) : null}
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-950">AI</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              This section will show linked records after the related module ships.
+              AI draft assistance starts in Phase 8 after the operational modules are ready.
             </p>
           </article>
         </section>

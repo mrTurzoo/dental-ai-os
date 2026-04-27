@@ -72,6 +72,7 @@ type BillingEditableField = (typeof billingEditableFields)[number];
 export type BillingListItem = {
   billingRecordId: string;
   billingNumber: string;
+  href: string;
   status: BillingStatus;
   currency: string;
   patient: {
@@ -159,6 +160,18 @@ export type BillingPaymentMutationResult = {
 export type PatientBillingHistory = {
   open: BillingListItem[];
   recent: BillingListItem[];
+  canWrite: boolean;
+};
+
+export type LinkedTreatmentBillingContext = {
+  existingBillingRecord: BillingListItem | null;
+  createHref: string | null;
+  canWrite: boolean;
+};
+
+export type LinkedAppointmentBillingContext = {
+  billingRecords: BillingListItem[];
+  createHref: string | null;
   canWrite: boolean;
 };
 
@@ -252,6 +265,7 @@ function toBillingListItem(record: BillingRecordForList): BillingListItem {
     {
       billingRecordId: record.id,
       billingNumber: record.billingNumber,
+      href: `/billing/${record.id}`,
       status: record.status,
       currency: record.currency,
       patient: {
@@ -772,6 +786,197 @@ export async function getBillingRecordDetail(
     billingRecord,
     hasCapability(access.role as StaffRole, "billing.write"),
   );
+}
+
+export async function getPatientBillingHistory(
+  patientId: string,
+): Promise<PatientBillingHistory> {
+  const access = await requireCapability("billing.read");
+  const patient = await prisma.patient.findFirst({
+    where: {
+      id: patientId,
+      clinicId: access.clinicId,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!patient) {
+    throw new Error(billingAccessError);
+  }
+
+  const zero = new Prisma.Decimal("0.00");
+  const [openBillingRecords, recentBillingRecords] = await Promise.all([
+    prisma.billingRecord.findMany({
+      where: {
+        clinicId: access.clinicId,
+        patientId,
+        status: { not: BillingStatus.VOID },
+        balanceDue: { gt: zero },
+      },
+      orderBy: [{ updatedAt: "desc" }, { billingNumber: "asc" }],
+      take: 5,
+      include: {
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+      },
+    }),
+    prisma.billingRecord.findMany({
+      where: {
+        clinicId: access.clinicId,
+        patientId,
+      },
+      orderBy: [{ updatedAt: "desc" }, { billingNumber: "asc" }],
+      take: 5,
+      include: {
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  return {
+    open: openBillingRecords.map(toBillingListItem),
+    recent: recentBillingRecords.map(toBillingListItem),
+    canWrite: hasCapability(access.role as StaffRole, "billing.write"),
+  };
+}
+
+export async function getTreatmentBillingContext(
+  treatmentId: string,
+): Promise<LinkedTreatmentBillingContext> {
+  const access = await requireCapability("billing.read");
+  const treatment = await prisma.treatment.findFirst({
+    where: {
+      id: treatmentId,
+      clinicId: access.clinicId,
+    },
+    select: {
+      id: true,
+      patientId: true,
+      status: true,
+      patient: {
+        select: {
+          status: true,
+        },
+      },
+      billingRecord: {
+        include: {
+          patient: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!treatment) {
+    throw new Error(billingAccessError);
+  }
+
+  const canWrite = hasCapability(access.role as StaffRole, "billing.write");
+  const existingBillingRecord = treatment.billingRecord
+    ? toBillingListItem(treatment.billingRecord)
+    : null;
+  const createHref =
+    canWrite &&
+    treatment.status === TreatmentStatus.COMPLETED &&
+    treatment.patient.status === PatientStatus.ACTIVE &&
+    !existingBillingRecord
+      ? `/billing/new?patientId=${treatment.patientId}&treatmentId=${treatment.id}`
+      : null;
+
+  return {
+    existingBillingRecord,
+    createHref,
+    canWrite,
+  };
+}
+
+export async function getAppointmentBillingContext(
+  appointmentId: string,
+): Promise<LinkedAppointmentBillingContext> {
+  const access = await requireCapability("billing.read");
+  const appointment = await prisma.appointment.findFirst({
+    where: {
+      id: appointmentId,
+      clinicId: access.clinicId,
+    },
+    select: {
+      id: true,
+      patientId: true,
+      scheduledStartAt: true,
+      status: true,
+      patient: {
+        select: {
+          status: true,
+        },
+      },
+      treatments: {
+        where: {
+          status: TreatmentStatus.COMPLETED,
+        },
+        select: {
+          id: true,
+        },
+        take: 1,
+      },
+      billingRecords: {
+        orderBy: [{ updatedAt: "desc" }, { billingNumber: "asc" }],
+        include: {
+          patient: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!appointment) {
+    throw new Error(billingAccessError);
+  }
+
+  const canWrite = hasCapability(access.role as StaffRole, "billing.write");
+  const hasAppointmentOnlyBilling = appointment.billingRecords.some(
+    (billingRecord) => !billingRecord.treatmentId,
+  );
+  const appointmentIsEligible =
+    appointment.status === AppointmentStatus.COMPLETED ||
+    appointment.scheduledStartAt < new Date();
+  const appointmentOnlyBillingIsValid =
+    appointment.treatments.length === 0 && !hasAppointmentOnlyBilling;
+  const createHref =
+    canWrite &&
+    appointment.patient.status === PatientStatus.ACTIVE &&
+    appointmentIsEligible &&
+    appointmentOnlyBillingIsValid
+      ? `/billing/new?patientId=${appointment.patientId}&appointmentId=${appointment.id}`
+      : null;
+
+  return {
+    billingRecords: appointment.billingRecords.map(toBillingListItem),
+    createHref,
+    canWrite,
+  };
 }
 
 export async function getBillingFormOptions(defaults?: {

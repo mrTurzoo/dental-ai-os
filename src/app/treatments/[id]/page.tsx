@@ -3,6 +3,10 @@ import Link from "next/link";
 
 import { updateTreatmentStatusAction } from "@/app/treatments/actions";
 import {
+  getTreatmentBillingContext,
+  type BillingListItem,
+} from "@/lib/billing/billing";
+import {
   getTreatmentDetail,
   type TreatmentDetail,
 } from "@/lib/treatments/treatments";
@@ -53,6 +57,13 @@ function formatDateTime(value: string): string {
   }).format(new Date(value));
 }
 
+function formatMoney(value: string): string {
+  return Number(value).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+}
+
 function formatAppointment(treatment: TreatmentDetail): string {
   if (!treatment.appointment) {
     return "Not linked";
@@ -75,6 +86,22 @@ function getStatusClassName(status: TreatmentStatus): string {
   }
 }
 
+function getBillingStatusClassName(status: BillingListItem["status"]): string {
+  switch (status) {
+    case "ISSUED":
+      return "border-cyan-200 bg-cyan-50 text-cyan-800";
+    case "PARTIALLY_PAID":
+      return "border-sky-200 bg-sky-50 text-sky-800";
+    case "PAID":
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case "VOID":
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case "DRAFT":
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: TreatmentStatus }) {
   return (
     <span
@@ -83,6 +110,18 @@ function StatusBadge({ status }: { status: TreatmentStatus }) {
       )}`}
     >
       {statusLabels[status]}
+    </span>
+  );
+}
+
+function BillingStatusBadge({ status }: { status: BillingListItem["status"] }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getBillingStatusClassName(
+        status,
+      )}`}
+    >
+      {status}
     </span>
   );
 }
@@ -229,6 +268,76 @@ function TreatmentActionPanel({
   );
 }
 
+function TreatmentBillingPanel({
+  existingBillingRecord,
+  createHref,
+}: {
+  existingBillingRecord: BillingListItem | null;
+  createHref: string | null;
+}) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-lg font-semibold text-slate-950">
+          Billing context
+        </h2>
+        {createHref ? (
+          <Link
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            href={createHref}
+          >
+            Create billing record
+          </Link>
+        ) : null}
+      </div>
+      {existingBillingRecord ? (
+        <div className="p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-slate-950">
+                {existingBillingRecord.billingNumber}
+              </p>
+              <dl className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs font-semibold uppercase text-slate-500">
+                    Total
+                  </dt>
+                  <dd className="mt-1 font-medium tabular-nums text-slate-900">
+                    {formatMoney(existingBillingRecord.totalAmount)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase text-slate-500">
+                    Amount paid
+                  </dt>
+                  <dd className="mt-1 font-medium tabular-nums text-slate-900">
+                    {formatMoney(existingBillingRecord.amountPaid)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase text-slate-500">
+                    Balance due
+                  </dt>
+                  <dd className="mt-1 font-medium tabular-nums text-slate-900">
+                    {formatMoney(existingBillingRecord.balanceDue)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <BillingStatusBadge status={existingBillingRecord.status} />
+          </div>
+          <Link
+            className="mt-4 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            href={existingBillingRecord.href}
+          >
+            View billing record
+          </Link>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export default async function TreatmentDetailPage({
   params,
   searchParams,
@@ -237,6 +346,7 @@ export default async function TreatmentDetailPage({
   const queryParams = searchParams ? await searchParams : {};
   const notice = readSuccessNotice(queryParams.status);
   const treatment = await getTreatmentDetail(id);
+  const billingContext = await getTreatmentBillingContext(id).catch(() => null);
   const patientLabel = formatPatientName(treatment);
   const canEdit =
     treatment.canWrite &&
@@ -389,6 +499,13 @@ export default async function TreatmentDetailPage({
         </section>
 
         <TreatmentActionPanel treatment={treatment} />
+
+        {billingContext?.existingBillingRecord || billingContext?.createHref ? (
+          <TreatmentBillingPanel
+            createHref={billingContext.createHref}
+            existingBillingRecord={billingContext.existingBillingRecord}
+          />
+        ) : null}
       </div>
     </main>
   );
