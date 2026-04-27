@@ -24,6 +24,10 @@ export type AuditMetadata = {
   newRole?: string;
   previousStatus?: string;
   newStatus?: string;
+  artifactType?: string;
+  patientId?: string;
+  appointmentId?: string;
+  treatmentId?: string;
   correlationId?: string;
   requestId?: string;
   workflowId?: string;
@@ -112,6 +116,42 @@ function sanitizeAuditMetadata(metadata?: Record<string, unknown>) {
   );
   if (newStatus) {
     sanitizedMetadata.newStatus = newStatus;
+  }
+
+  const artifactType = sanitizeAuditMetadataValue(
+    metadata.artifactType,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (artifactType) {
+    sanitizedMetadata.artifactType = artifactType;
+  }
+
+  const patientId = sanitizeAuditMetadataValue(
+    metadata.patientId,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (patientId) {
+    sanitizedMetadata.patientId = patientId;
+  }
+
+  const appointmentId = sanitizeAuditMetadataValue(
+    metadata.appointmentId,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (appointmentId) {
+    sanitizedMetadata.appointmentId = appointmentId;
+  }
+
+  const treatmentId = sanitizeAuditMetadataValue(
+    metadata.treatmentId,
+    SAFE_METADATA_TOKEN_PATTERN,
+    64,
+  );
+  if (treatmentId) {
+    sanitizedMetadata.treatmentId = treatmentId;
   }
 
   const correlationId = sanitizeAuditMetadataValue(
