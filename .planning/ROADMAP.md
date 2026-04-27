@@ -17,7 +17,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - [x] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
 - [x] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
 - [x] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
-- [ ] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
+- [x] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
 - [ ] **Phase 9: Audit Log Experience** - Surface the audit history already being captured across sensitive modules
 
 ## Phase Details
@@ -161,7 +161,7 @@ Plans:
 - [x] 08-01: Add AI artifact schema, statuses, and sanitized request contracts
 - [x] 08-02: Implement AI request service and bounded prompt construction
 - [x] 08-03: Build review UI and approval or rejection flows
-- [ ] 08-04: Verify policy compliance, provenance, and permission boundaries
+- [x] 08-04: Verify policy compliance, provenance, and permission boundaries
 
 ### Phase 9: Audit Log Experience
 **Goal**: Surface the audit trail already captured across sensitive modules through a clinic-scoped read-only interface.
@@ -190,5 +190,5 @@ Plans:
 | 5. Appointments | 4/4 | Complete | 2026-04-27 |
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 4/4 | Complete | 2026-04-27 |
-| 8. AI Draft Assistant | 3/4 | In Progress | - |
+| 8. AI Draft Assistant | 4/4 | Complete | 2026-04-27 |
 | 9. Audit Log Experience | 0/3 | Not started | - |
