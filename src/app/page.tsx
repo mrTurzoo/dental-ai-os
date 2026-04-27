@@ -6,7 +6,7 @@ import {
 } from "@/lib/dashboard/dashboard-overview";
 
 const statusClassNames = {
-  not_started: "border-slate-200 bg-slate-50 text-slate-700",
+  setup_needed: "border-slate-200 bg-slate-50 text-slate-700",
   foundation_ready: "border-cyan-200 bg-cyan-50 text-cyan-800",
   available: "border-emerald-200 bg-emerald-50 text-emerald-800",
 } as const satisfies Record<DashboardReadinessStatus, string>;

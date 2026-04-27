@@ -22,7 +22,7 @@ export type DashboardModuleKey =
   | "audit";
 
 export type DashboardReadinessStatus =
-  | "not_started"
+  | "setup_needed"
   | "foundation_ready"
   | "available";
 
@@ -70,7 +70,9 @@ export type DashboardQuickAction = {
     | "/treatments"
     | "/treatments/new"
     | "/billing"
-    | "/billing/new";
+    | "/billing/new"
+    | "/ai"
+    | "/ai/new";
   capability: Capability;
 };
 
@@ -134,9 +136,9 @@ function getVisibleReadinessItems(role: StaffRole): DashboardReadinessItem[] {
     {
       moduleKey: "ai",
       label: "AI assistant",
-      status: "not_started",
+      status: "available",
       detail:
-        "AI draft assistance starts in Phase 8 and remains human-reviewed.",
+        "Request and review bounded operational AI drafts for staff review.",
       capability: "ai.request",
       href: null,
     },
@@ -163,7 +165,7 @@ function getRoleQueue(
 ): DashboardQueueItem[] {
   const settingsStatus: DashboardReadinessStatus = settings.exists
     ? "foundation_ready"
-    : "not_started";
+    : "setup_needed";
 
   const queueByRole = {
     CLINIC_OWNER: [
@@ -223,9 +225,9 @@ function getRoleQueue(
         id: "dentist-ai-review",
         label: "AI review readiness",
         priority: "clinical",
-        status: "not_started",
+        status: "available",
         detail:
-          "AI assistance begins as draft-only support that requires human review.",
+          "Request and review bounded operational AI drafts for staff review.",
         capability: "ai.review",
         moduleKey: "ai",
       },
@@ -269,6 +271,15 @@ function getRoleQueue(
         detail: "Track treatment records, assignments, and operational draft notes.",
         capability: "treatments.write",
         moduleKey: "treatments",
+      },
+      {
+        id: "assistant-ai-request",
+        label: "AI draft readiness",
+        priority: "treatment",
+        status: "available",
+        detail: "Request bounded operational AI drafts for staff review.",
+        capability: "ai.request",
+        moduleKey: "ai",
       },
     ],
     BILLING_ADMIN: [
@@ -379,6 +390,22 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
       label: "Create billing record",
       href: "/billing/new",
       capability: "billing.write",
+    });
+  }
+
+  if (hasCapability(role, "ai.review")) {
+    actions.push({
+      label: "Open AI review queue",
+      href: "/ai",
+      capability: "ai.review",
+    });
+  }
+
+  if (hasCapability(role, "ai.request")) {
+    actions.push({
+      label: "Request AI draft",
+      href: "/ai/new",
+      capability: "ai.request",
     });
   }
 
