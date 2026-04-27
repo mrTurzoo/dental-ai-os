@@ -1,6 +1,8 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   AppointmentStatus,
+  BillingStatus,
+  Prisma,
   PrismaClient,
   MembershipStatus,
   PatientSex,
@@ -352,6 +354,14 @@ async function main() {
     throw new Error("Synthetic appointment seed prerequisites were not created.");
   }
 
+  await prisma.billingLineItem.deleteMany({
+    where: { clinicId: clinic.id },
+  });
+
+  await prisma.billingRecord.deleteMany({
+    where: { clinicId: clinic.id },
+  });
+
   await prisma.treatment.deleteMany({
     where: { clinicId: clinic.id },
   });
@@ -495,6 +505,114 @@ async function main() {
         completedAt: null,
       },
     ],
+  });
+
+  const completedTreatment = await prisma.treatment.findFirst({
+    where: {
+      clinicId: clinic.id,
+      code: "TX-1003",
+      status: TreatmentStatus.COMPLETED,
+    },
+    select: {
+      id: true,
+      patientId: true,
+      appointmentId: true,
+    },
+  });
+
+  const completedAppointment = await prisma.appointment.findFirst({
+    where: {
+      clinicId: clinic.id,
+      status: AppointmentStatus.COMPLETED,
+      scheduledStartAt: {
+        lt: new Date("2026-04-27T00:00:00.000Z"),
+      },
+    },
+    orderBy: {
+      scheduledStartAt: "desc",
+    },
+    select: {
+      id: true,
+      patientId: true,
+    },
+  });
+
+  if (!completedTreatment || !completedAppointment) {
+    throw new Error("Synthetic billing seed prerequisites were not created.");
+  }
+
+  await prisma.billingRecord.create({
+    data: {
+      clinicId: clinic.id,
+      patientId: completedTreatment.patientId,
+      appointmentId: completedTreatment.appointmentId,
+      treatmentId: completedTreatment.id,
+      billingNumber: "DEMO-2026-0001",
+      status: BillingStatus.ISSUED,
+      currency: "USD",
+      subtotalAmount: new Prisma.Decimal("325.00"),
+      discountAmount: new Prisma.Decimal("25.00"),
+      taxAmount: new Prisma.Decimal("0.00"),
+      totalAmount: new Prisma.Decimal("300.00"),
+      amountPaid: new Prisma.Decimal("125.00"),
+      balanceDue: new Prisma.Decimal("175.00"),
+      note: "Synthetic demo billing record for completed treatment workflow checks.",
+      issuedAt: new Date("2026-04-25T15:30:00.000Z"),
+      paidAt: null,
+      lineItems: {
+        create: [
+          {
+            clinicId: clinic.id,
+            description: "Synthetic demo completed treatment line",
+            quantity: new Prisma.Decimal("1.00"),
+            unitPrice: new Prisma.Decimal("275.00"),
+            lineTotal: new Prisma.Decimal("275.00"),
+            sortOrder: 1,
+          },
+          {
+            clinicId: clinic.id,
+            description: "Synthetic demo care coordination line",
+            quantity: new Prisma.Decimal("1.00"),
+            unitPrice: new Prisma.Decimal("50.00"),
+            lineTotal: new Prisma.Decimal("50.00"),
+            sortOrder: 2,
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.billingRecord.create({
+    data: {
+      clinicId: clinic.id,
+      patientId: completedAppointment.patientId,
+      appointmentId: completedAppointment.id,
+      treatmentId: null,
+      billingNumber: "DEMO-2026-0002",
+      status: BillingStatus.DRAFT,
+      currency: "USD",
+      subtotalAmount: new Prisma.Decimal("95.00"),
+      discountAmount: new Prisma.Decimal("0.00"),
+      taxAmount: new Prisma.Decimal("0.00"),
+      totalAmount: new Prisma.Decimal("95.00"),
+      amountPaid: new Prisma.Decimal("0.00"),
+      balanceDue: new Prisma.Decimal("95.00"),
+      note: "Synthetic demo appointment-linked billing draft for workflow checks.",
+      issuedAt: null,
+      paidAt: null,
+      lineItems: {
+        create: [
+          {
+            clinicId: clinic.id,
+            description: "Synthetic demo completed appointment line",
+            quantity: new Prisma.Decimal("1.00"),
+            unitPrice: new Prisma.Decimal("95.00"),
+            lineTotal: new Prisma.Decimal("95.00"),
+            sortOrder: 1,
+          },
+        ],
+      },
+    },
   });
 }
 
