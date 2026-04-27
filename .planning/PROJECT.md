@@ -20,11 +20,11 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 - [x] Phase 5 validated appointment scheduling, lifecycle controls, clinic settings integration, and appointment audit redaction
 - [x] Phase 6 validated clinic-scoped treatment tracking, locked workflow transitions, redacted treatment audit events, and human-authored operational draft notes
 - [x] Phase 7 validated clinic-scoped billing records, Decimal financial calculations, restricted billing permissions, and redacted billing audit events
+- [x] Phase 8 validated draft-only, human-reviewed AI assistance with minimized context, redacted AI audit events, status-tracked artifacts, and no operational writeback
 
 ### Active
 
 - [ ] Treat audit logging as required infrastructure from the first sensitive workflow, even though the audit UI ships later
-- [ ] Constrain AI assistance to draft-only, human-reviewed workflows with sanitized inputs and stored provenance
 - [ ] Use demo and mock data only across development, seeding, tests, screenshots, and prompts
 
 ### Out of Scope
@@ -42,8 +42,8 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 - `AGENTS.md` is already present and establishes documentation-first gates, build order, and healthcare-adjacent privacy rules.
 - The foundational docs in `docs/` are complete and aligned: `PRD.md`, `MVP_SCOPE.md`, `DATA_MODEL.md`, `SECURITY.md`, and `AI_POLICY.md`.
 - Phase 1 is complete: the repo now has a tenant-safe Prisma 7 foundation, demo clinic bootstrap, owner-backed clinic context, and a server-rendered Clinic Settings module.
-- Phases 2 through 5 are complete: staff RBAC, operational dashboard, patient CRM, and appointments are validated with clinic-scoped access and redacted audit behavior.
-- Current planning focus is Phase 8 AI Draft Assistant, which should build on validated operational modules without sending real patient-sensitive data to AI systems or implying autonomous clinical judgment.
+- Phases 2 through 8 are complete: staff RBAC, operational dashboard, patient CRM, appointments, treatments, billing, and AI draft assistance are validated with clinic-scoped access, redacted audit behavior, and human-controlled workflows.
+- Current planning focus is Phase 9 Audit Log Experience, which should surface the audit history already captured across sensitive modules through a clinic-scoped read-only interface.
 - The working tree started clean and git was already initialized with an initial commit.
 - The product must treat each clinic as the tenant boundary and every clinic-owned record must carry `clinicId`.
 - The first execution focus after project initialization is Prisma foundation plus Clinic Settings, not dashboard-first UI work.
@@ -73,7 +73,7 @@ Dental clinics can run their core operations inside one tenant-safe, role-restri
 | Keep appointment rescheduling as a schedule mutation, not a separate status | Avoids lifecycle ambiguity and preserves clear audit/status semantics | Validated in Phase 5 |
 | Keep treatment workflows operational and workflow-locked | Phase 6 supports clinic treatment tracking without autonomous clinical planning, reopening, deletion, or billing automation | Validated in Phase 6 |
 | Keep billing workflow financial but integration-light | Phase 7 supports billing records, Decimal totals, and aggregate payment state without payment gateways, insurance claims, refunds, write-offs, or AI billing behavior | Validated in Phase 7 |
-| Keep AI assistance operational and draft-only | The product must never imply autonomous diagnosis or treatment authority | - Pending |
+| Keep AI assistance operational and draft-only | The product must never imply autonomous diagnosis or treatment authority | Validated in Phase 8 |
 
 ## Evolution
 
@@ -93,4 +93,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-27 after Phase 7 completion*
+*Last updated: 2026-04-27 after Phase 8 completion*
