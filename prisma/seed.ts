@@ -1,5 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
+  AiArtifactStatus,
+  AiArtifactType,
   AppointmentStatus,
   BillingStatus,
   Prisma,
@@ -541,6 +543,23 @@ async function main() {
     throw new Error("Synthetic billing seed prerequisites were not created.");
   }
 
+  const inProgressTreatment = await prisma.treatment.findFirst({
+    where: {
+      clinicId: clinic.id,
+      code: "TX-1002",
+      status: TreatmentStatus.IN_PROGRESS,
+    },
+    select: {
+      id: true,
+      patientId: true,
+      appointmentId: true,
+    },
+  });
+
+  if (!inProgressTreatment) {
+    throw new Error("Synthetic AI seed prerequisites were not created.");
+  }
+
   await prisma.billingRecord.create({
     data: {
       clinicId: clinic.id,
@@ -613,6 +632,69 @@ async function main() {
         ],
       },
     },
+  });
+
+  await prisma.aiArtifact.deleteMany({
+    where: { clinicId: clinic.id },
+  });
+
+  await prisma.aiArtifact.createMany({
+    data: [
+      {
+        clinicId: clinic.id,
+        patientId: inProgressTreatment.patientId,
+        appointmentId: inProgressTreatment.appointmentId,
+        treatmentId: inProgressTreatment.id,
+        requestedByMembershipId: assistantMembershipId,
+        reviewedByMembershipId: null,
+        artifactType: AiArtifactType.INTERNAL_HANDOFF,
+        inputSummary:
+          "Synthetic active patient context plus in-progress treatment status.",
+        sanitizedPromptSnapshot:
+          "Template: create an internal handoff draft from bounded demo workflow labels and safe linked IDs.",
+        outputText:
+          "Synthetic AI-generated draft for staff review only.\n\nInternal handoff draft: confirm the next workflow owner, prepare the room handoff checklist, and keep the team note concise for human review.",
+        status: AiArtifactStatus.GENERATED,
+        reviewDecision: null,
+        reviewedAt: null,
+      },
+      {
+        clinicId: clinic.id,
+        patientId: completedTreatment.patientId,
+        appointmentId: completedTreatment.appointmentId,
+        treatmentId: completedTreatment.id,
+        requestedByMembershipId: dentistMembershipId,
+        reviewedByMembershipId: ownerMembership.id,
+        artifactType: AiArtifactType.VISIT_SUMMARY,
+        inputSummary:
+          "Synthetic completed appointment context plus completed workflow status.",
+        sanitizedPromptSnapshot:
+          "Template: create a visit workflow summary from redacted demo context categories and safe linked IDs.",
+        outputText:
+          "Synthetic AI-generated draft for staff review only.\n\nVisit workflow summary draft: mark the visit workflow as reviewed, confirm follow-through ownership, and keep operational next steps visible to the clinic team.",
+        status: AiArtifactStatus.APPROVED,
+        reviewDecision: "APPROVE",
+        reviewedAt: new Date("2026-04-25T16:00:00.000Z"),
+      },
+      {
+        clinicId: clinic.id,
+        patientId: completedAppointment.patientId,
+        appointmentId: completedAppointment.id,
+        treatmentId: null,
+        requestedByMembershipId: ownerMembership.id,
+        reviewedByMembershipId: dentistMembershipId,
+        artifactType: AiArtifactType.FOLLOW_UP_DRAFT,
+        inputSummary:
+          "Synthetic completed appointment category for staff-reviewed follow-up drafting.",
+        sanitizedPromptSnapshot:
+          "Template: draft follow-up wording from non-identifying demo workflow categories only.",
+        outputText:
+          "Synthetic AI-generated draft for staff review only.\n\nFollow-up draft: thank the recipient for visiting the clinic, reference that staff will confirm any operational next steps, and keep the wording non-final until reviewed.",
+        status: AiArtifactStatus.REJECTED,
+        reviewDecision: "REJECT",
+        reviewedAt: new Date("2026-04-25T16:15:00.000Z"),
+      },
+    ],
   });
 }
 
