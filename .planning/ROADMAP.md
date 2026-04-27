@@ -175,12 +175,12 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 09-01-PLAN.md - Finalize shared audit event contracts and backstop coverage gaps
+- [x] 09-01-PLAN.md - Finalize shared audit event contracts and backstop coverage gaps
 - [ ] 09-02-PLAN.md - Build read-only audit log queries, filters, list views, and dashboard access
 - [ ] 09-03-PLAN.md - Verify audit visibility, redaction rules, clinic-scoped access, and read-only behavior
 
 **Wave 1**
-- [ ] 09-01-PLAN.md - Audit contracts and coverage backstop
+- [x] 09-01-PLAN.md - Audit contracts and coverage backstop
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 09-02-PLAN.md - Audit read DAL, UI, and dashboard integration
@@ -206,4 +206,4 @@ Cross-cutting constraints:
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 4/4 | Complete | 2026-04-27 |
 | 8. AI Draft Assistant | 4/4 | Complete | 2026-04-27 |
-| 9. Audit Log Experience | 0/3 | Ready to execute | - |
+| 9. Audit Log Experience | 1/3 | In Progress | - |

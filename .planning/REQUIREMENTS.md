@@ -71,8 +71,8 @@
 
 ### Audit Logs
 
-- [ ] **AUD-01**: Patient, appointment, treatment, billing, and AI actions emit clinic-scoped audit events at action time
-- [ ] **AUD-02**: Audit summaries and metadata stay minimal and redacted
+- [x] **AUD-01**: Patient, appointment, treatment, billing, and AI actions emit clinic-scoped audit events at action time
+- [x] **AUD-02**: Audit summaries and metadata stay minimal and redacted
 - [ ] **AUD-03**: Authorized users can view clinic-scoped audit logs filtered by actor, module, entity, action, and date
 - [ ] **AUD-04**: Audit log visibility is read-only
 
@@ -152,8 +152,8 @@
 | AI-02 | Phase 8 | Complete |
 | AI-03 | Phase 8 | Complete |
 | AI-04 | Phase 8 | Complete |
-| AUD-01 | Phase 9 | Pending |
-| AUD-02 | Phase 9 | Pending |
+| AUD-01 | Phase 9 | Complete |
+| AUD-02 | Phase 9 | Complete |
 | AUD-03 | Phase 9 | Pending |
 | AUD-04 | Phase 9 | Pending |
 
