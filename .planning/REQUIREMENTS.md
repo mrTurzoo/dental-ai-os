@@ -58,8 +58,8 @@
 
 ### Billing
 
-- [ ] **BILL-01**: Authorized billing staff can create billing records linked to clinic, patient, and appointment or treatment context
-- [ ] **BILL-02**: Billing records track line items, totals, adjustments, payment state, and balance due with decimal accuracy
+- [x] **BILL-01**: Authorized billing staff can create billing records linked to clinic, patient, and appointment or treatment context
+- [x] **BILL-02**: Billing records track line items, totals, adjustments, payment state, and balance due with decimal accuracy
 - [ ] **BILL-03**: Billing visibility and editing are more restricted than general patient viewing where appropriate
 
 ### AI Assistant
@@ -145,8 +145,8 @@
 | TRT-02 | Phase 6 | Complete |
 | TRT-03 | Phase 6 | Complete |
 | TRT-04 | Phase 6 | Complete |
-| BILL-01 | Phase 7 | Pending |
-| BILL-02 | Phase 7 | Pending |
+| BILL-01 | Phase 7 | Complete |
+| BILL-02 | Phase 7 | Complete |
 | BILL-03 | Phase 7 | Pending |
 | AI-01 | Phase 8 | Pending |
 | AI-02 | Phase 8 | Pending |

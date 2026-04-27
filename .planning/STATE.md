@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 7 planned and verified
-last_updated: "2026-04-27T07:02:48.4064027+06:00"
+status: executing
+stopped_at: Completed 07-billing-operations-01-PLAN.md
+last_updated: "2026-04-27T01:22:50.030Z"
 last_activity: 2026-04-27
 progress:
   total_phases: 9
   completed_phases: 6
   total_plans: 27
-  completed_plans: 23
-  percent: 100
+  completed_plans: 24
+  percent: 89
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Dental clinics can run their core operations inside one tenant-safe, role-restricted system without sacrificing privacy, traceability, or human control over AI-generated drafts.
-**Current focus:** Phase 07 - billing-operations
+**Current focus:** Phase 07 — billing-operations
 
 ## Current Position
 
-Phase: 7 (billing-operations)
-Plan: 4 plans ready
+Phase: 07 (billing-operations) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
 Last activity: 2026-04-27
 
-Progress: [##########] 100%
+Progress: [#########-] 89%
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [##########] 100%
 | Phase 06-treatments P02 | 5min | 3 tasks | 6 files |
 | Phase 06-treatments P03 | 7min | 3 tasks | 11 files |
 | Phase 06-treatments P04 | 3min | 2 tasks | 2 files |
+| Phase 07-billing-operations P01 | 4 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Phase 06-treatments]: Completed and cancelled treatments remain terminal in Phase 6 with no edit, reopen, delete, correction, billing creation, or AI note controls.
 - [Phase 06-treatments]: Phase 6 treatment validation uses a Node built-in static verifier to enforce schema, RBAC, workflow, audit-redaction, note-copy, and forbidden-scope contracts while Vitest and Playwright remain deferred.
 - [Phase 06-treatments]: Terminal explanatory copy containing reopened remains allowed because the Phase 6 UI-SPEC requires clear terminal-state guidance, but scoped reopen controls and workflow markers are forbidden.
+- [Phase 07-billing-operations]: Billing records and line items are tenant-owned records with explicit clinicId fields and Decimal money storage.
+- [Phase 07-billing-operations]: Treatment-linked billing is unique per treatment in MVP; appointment-linked billing remains optional context.
+- [Phase 07-billing-operations]: Demo billing seed cleanup runs before treatment reseeding so restrictive treatment billing relations remain rerunnable.
 
 ### Pending Todos
 
@@ -116,6 +120,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-27T07:02:48.4064027+06:00
-Stopped at: Phase 7 planned and verified, ready to execute
-Resume file: .planning/phases/07-billing-operations/07-01-PLAN.md
+Last session: 2026-04-27T01:21:40.286Z
+Stopped at: Completed 07-billing-operations-01-PLAN.md
+Resume file: None
