@@ -1,0 +1,494 @@
+import "server-only";
+
+import {
+  AiArtifactStatus,
+  AiArtifactType,
+  type Prisma,
+} from "@prisma/client";
+
+import {
+  getCurrentClinicContext,
+  type CurrentClinicContext,
+} from "@/lib/auth/current-clinic";
+import {
+  hasCapability,
+  type StaffRole,
+} from "@/lib/auth/capabilities";
+import { requireCapability } from "@/lib/auth/require-capability";
+import { assertCanReviewAiArtifact } from "@/lib/ai/lifecycle";
+import { buildAiDraftContext } from "@/lib/ai/context";
+import {
+  AI_DRAFT_SAFETY_INSTRUCTIONS,
+  buildAiDraftPrompt,
+  getAiArtifactTypeLabel,
+} from "@/lib/ai/prompt-templates";
+import { generateAiDraft } from "@/lib/ai/provider";
+import { prisma } from "@/lib/db/prisma";
+import {
+  aiArtifactListQueryInputSchema,
+  requestAiDraftInputSchema,
+  reviewAiArtifactInputSchema,
+} from "@/lib/validations/ai";
+
+const aiAccessError =
+  "Unable to access the requested AI draft for the current clinic.";
+
+type AiReadAccess = CurrentClinicContext & {
+  canRequestAi: boolean;
+  canReviewAi: boolean;
+};
+
+export type AiArtifactSafeContext = {
+  patientId: string | null;
+  appointmentId: string | null;
+  treatmentId: string | null;
+  label: string;
+};
+
+export type AiArtifactListItem = {
+  artifactId: string;
+  artifactType: AiArtifactType;
+  artifactTypeLabel: string;
+  status: AiArtifactStatus;
+  statusLabel: string;
+  inputSummary: string;
+  context: AiArtifactSafeContext;
+  requestedBy: string;
+  reviewedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  href: string;
+  canReview: boolean;
+};
+
+export type AiArtifactDetail = AiArtifactListItem & {
+  sanitizedPromptSnapshot: string;
+  outputText: string;
+  reviewDecision: string | null;
+  canApprove: boolean;
+  canReject: boolean;
+  canDiscard: boolean;
+};
+
+export type AiArtifactMutationAuditMetadata = {
+  clinicId: string;
+  actorMembershipId: string;
+  artifactId: string;
+  artifactType: AiArtifactType;
+  previousStatus?: AiArtifactStatus;
+  newStatus: AiArtifactStatus;
+  requestId?: string;
+  patientId: string | null;
+  appointmentId: string | null;
+  treatmentId: string | null;
+};
+
+const aiArtifactSelect = {
+  id: true,
+  artifactType: true,
+  status: true,
+  inputSummary: true,
+  sanitizedPromptSnapshot: true,
+  outputText: true,
+  reviewDecision: true,
+  patientId: true,
+  appointmentId: true,
+  treatmentId: true,
+  createdAt: true,
+  updatedAt: true,
+  reviewedAt: true,
+  requestedByMembership: {
+    select: {
+      id: true,
+      user: {
+        select: {
+          fullName: true,
+        },
+      },
+    },
+  },
+  reviewedByMembership: {
+    select: {
+      id: true,
+      user: {
+        select: {
+          fullName: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.AiArtifactSelect;
+
+type AiArtifactRecord = Prisma.AiArtifactGetPayload<{
+  select: typeof aiArtifactSelect;
+}>;
+
+function toIsoDateTime(value: Date) {
+  return value.toISOString();
+}
+
+function toNullableIsoDateTime(value: Date | null) {
+  return value ? toIsoDateTime(value) : null;
+}
+
+function statusLabel(status: AiArtifactStatus) {
+  switch (status) {
+    case AiArtifactStatus.GENERATED:
+      return "Generated";
+    case AiArtifactStatus.APPROVED:
+      return "Approved";
+    case AiArtifactStatus.REJECTED:
+      return "Rejected";
+    case AiArtifactStatus.DISCARDED:
+      return "Discarded";
+  }
+}
+
+function linkedContextLabel(record: {
+  patientId: string | null;
+  appointmentId: string | null;
+  treatmentId: string | null;
+}) {
+  if (record.treatmentId) {
+    return "treatment context";
+  }
+
+  if (record.appointmentId) {
+    return "appointment context";
+  }
+
+  if (record.patientId) {
+    return "patient context";
+  }
+
+  return "no linked context";
+}
+
+function toSafeContext(record: AiArtifactRecord): AiArtifactSafeContext {
+  return {
+    patientId: record.patientId,
+    appointmentId: record.appointmentId,
+    treatmentId: record.treatmentId,
+    label: linkedContextLabel(record),
+  };
+}
+
+function normalizeOutputText(outputText: string) {
+  const normalized = outputText.trim();
+
+  if (!normalized) {
+    throw new Error(
+      "AI draft could not be generated. No unsafe prompt or provider payload was stored.",
+    );
+  }
+
+  return normalized.slice(0, 6000);
+}
+
+function canReviewRecord(access: AiReadAccess, record: AiArtifactRecord) {
+  return access.canReviewAi && record.status === AiArtifactStatus.GENERATED;
+}
+
+function toListItem(
+  access: AiReadAccess,
+  record: AiArtifactRecord,
+): AiArtifactListItem {
+  return {
+    artifactId: record.id,
+    artifactType: record.artifactType,
+    artifactTypeLabel: getAiArtifactTypeLabel(record.artifactType),
+    status: record.status,
+    statusLabel: statusLabel(record.status),
+    inputSummary: record.inputSummary,
+    context: toSafeContext(record),
+    requestedBy: record.requestedByMembership.user.fullName,
+    reviewedBy: record.reviewedByMembership?.user.fullName ?? null,
+    createdAt: toIsoDateTime(record.createdAt),
+    updatedAt: toIsoDateTime(record.updatedAt),
+    reviewedAt: toNullableIsoDateTime(record.reviewedAt),
+    href: `/ai/${record.id}`,
+    canReview: canReviewRecord(access, record),
+  };
+}
+
+function toDetail(access: AiReadAccess, record: AiArtifactRecord): AiArtifactDetail {
+  const listItem = toListItem(access, record);
+
+  return {
+    ...listItem,
+    sanitizedPromptSnapshot: record.sanitizedPromptSnapshot,
+    outputText: record.outputText,
+    reviewDecision: record.reviewDecision,
+    canApprove: listItem.canReview,
+    canReject: listItem.canReview,
+    canDiscard: listItem.canReview,
+  };
+}
+
+async function requireAiReadAccess(): Promise<AiReadAccess> {
+  const access = await getCurrentClinicContext().catch(() => {
+    throw new Error(aiAccessError);
+  });
+  const role = access.role as StaffRole;
+  const canRequestAi = hasCapability(role, "ai.request");
+  const canReviewAi = hasCapability(role, "ai.review");
+
+  if (!canRequestAi && !canReviewAi) {
+    throw new Error(aiAccessError);
+  }
+
+  return {
+    ...access,
+    canRequestAi,
+    canReviewAi,
+  };
+}
+
+function contextTypeWhere(
+  contextType: "NONE" | "PATIENT" | "APPOINTMENT" | "TREATMENT" | undefined,
+): Prisma.AiArtifactWhereInput {
+  switch (contextType) {
+    case "NONE":
+      return {
+        patientId: null,
+        appointmentId: null,
+        treatmentId: null,
+      };
+    case "PATIENT":
+      return {
+        patientId: { not: null },
+        appointmentId: null,
+        treatmentId: null,
+      };
+    case "APPOINTMENT":
+      return {
+        appointmentId: { not: null },
+        treatmentId: null,
+      };
+    case "TREATMENT":
+      return {
+        treatmentId: { not: null },
+      };
+    case undefined:
+      return {};
+  }
+}
+
+function parseArtifactId(artifactId: string) {
+  const normalized = artifactId.trim();
+
+  if (!normalized || normalized.length > 64) {
+    throw new Error(aiAccessError);
+  }
+
+  return normalized;
+}
+
+function reviewInput(input: unknown, decision: "APPROVE" | "REJECT" | "DISCARD") {
+  const payload =
+    input && typeof input === "object"
+      ? { ...(input as Record<string, unknown>), decision }
+      : { decision };
+
+  return reviewAiArtifactInputSchema.parse(payload);
+}
+
+export async function listAiArtifacts(input?: unknown): Promise<{
+  artifacts: AiArtifactListItem[];
+  status: AiArtifactStatus | "";
+  artifactType: AiArtifactType | "";
+  contextType: "NONE" | "PATIENT" | "APPOINTMENT" | "TREATMENT" | "";
+  requesterMembershipId: string;
+  canRequest: boolean;
+  canReview: boolean;
+}> {
+  const access = await requireAiReadAccess();
+  const parsed = aiArtifactListQueryInputSchema.parse(input ?? {});
+  const artifacts = await prisma.aiArtifact.findMany({
+    where: {
+      clinicId: access.clinicId,
+      status: parsed.status,
+      artifactType: parsed.artifactType,
+      requestedByMembershipId: parsed.requesterMembershipId,
+      ...contextTypeWhere(parsed.contextType),
+    },
+    orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+    take: 50,
+    select: aiArtifactSelect,
+  });
+
+  return {
+    artifacts: artifacts.map((artifact) => toListItem(access, artifact)),
+    status: parsed.status ?? "",
+    artifactType: parsed.artifactType ?? "",
+    contextType: parsed.contextType ?? "",
+    requesterMembershipId: parsed.requesterMembershipId ?? "",
+    canRequest: access.canRequestAi,
+    canReview: access.canReviewAi,
+  };
+}
+
+export async function getAiArtifactDetail(
+  artifactId: string,
+): Promise<AiArtifactDetail> {
+  const access = await requireAiReadAccess();
+  const artifact = await prisma.aiArtifact.findFirst({
+    where: {
+      id: parseArtifactId(artifactId),
+      clinicId: access.clinicId,
+    },
+    select: aiArtifactSelect,
+  });
+
+  if (!artifact) {
+    throw new Error(aiAccessError);
+  }
+
+  return toDetail(access, artifact);
+}
+
+export async function requestAiDraft(
+  input: unknown,
+): Promise<AiArtifactMutationAuditMetadata> {
+  const access = await requireCapability("ai.request");
+  const parsed = requestAiDraftInputSchema.parse(input);
+  const draftContext = await buildAiDraftContext({
+    clinicId: access.clinicId,
+    artifactType: parsed.artifactType,
+    patientId: parsed.patientId,
+    appointmentId: parsed.appointmentId,
+    treatmentId: parsed.treatmentId,
+    purpose: parsed.purpose,
+  });
+  const prompt = buildAiDraftPrompt({
+    artifactType: parsed.artifactType,
+    contextBlocks: draftContext.contextBlocks,
+    purpose: parsed.purpose,
+  });
+  const providerResult = await generateAiDraft({
+    instructions: AI_DRAFT_SAFETY_INSTRUCTIONS,
+    prompt,
+    artifactType: parsed.artifactType,
+  });
+  const artifact = await prisma.aiArtifact.create({
+    data: {
+      clinicId: access.clinicId,
+      patientId: draftContext.linkedEntityIds.patientId,
+      appointmentId: draftContext.linkedEntityIds.appointmentId,
+      treatmentId: draftContext.linkedEntityIds.treatmentId,
+      requestedByMembershipId: access.membershipId,
+      artifactType: parsed.artifactType,
+      inputSummary: draftContext.inputSummary,
+      sanitizedPromptSnapshot: draftContext.sanitizedPromptSnapshot,
+      outputText: normalizeOutputText(providerResult.outputText),
+      status: AiArtifactStatus.GENERATED,
+    },
+    select: {
+      id: true,
+      artifactType: true,
+      patientId: true,
+      appointmentId: true,
+      treatmentId: true,
+      status: true,
+    },
+  });
+
+  return {
+    clinicId: access.clinicId,
+    actorMembershipId: access.membershipId,
+    artifactId: artifact.id,
+    artifactType: artifact.artifactType,
+    newStatus: artifact.status,
+    requestId: providerResult.requestId,
+    patientId: artifact.patientId,
+    appointmentId: artifact.appointmentId,
+    treatmentId: artifact.treatmentId,
+  };
+}
+
+async function reviewAiArtifact(input: {
+  artifactId: string;
+  decision: "APPROVE" | "REJECT" | "DISCARD";
+  reviewedOutputText?: string;
+  reviewReason?: string;
+}): Promise<AiArtifactMutationAuditMetadata> {
+  const access = await requireCapability("ai.review");
+  const currentArtifact = await prisma.aiArtifact.findFirst({
+    where: {
+      id: input.artifactId,
+      clinicId: access.clinicId,
+    },
+    select: {
+      id: true,
+      artifactType: true,
+      patientId: true,
+      appointmentId: true,
+      treatmentId: true,
+      status: true,
+    },
+  });
+
+  if (!currentArtifact) {
+    throw new Error(aiAccessError);
+  }
+
+  assertCanReviewAiArtifact(currentArtifact.status);
+
+  const newStatus =
+    input.decision === "APPROVE"
+      ? AiArtifactStatus.APPROVED
+      : input.decision === "REJECT"
+        ? AiArtifactStatus.REJECTED
+        : AiArtifactStatus.DISCARDED;
+  const changedFields: Prisma.AiArtifactUpdateInput = {
+    status: newStatus,
+    reviewedByMembership: {
+      connect: {
+        id: access.membershipId,
+      },
+    },
+    reviewedAt: new Date(),
+    reviewDecision: input.decision,
+  };
+
+  if (input.decision === "APPROVE" && input.reviewedOutputText?.trim()) {
+    changedFields.outputText = normalizeOutputText(input.reviewedOutputText);
+  }
+
+  await prisma.aiArtifact.update({
+    where: { id: currentArtifact.id },
+    data: changedFields,
+    select: { id: true },
+  });
+
+  return {
+    clinicId: access.clinicId,
+    actorMembershipId: access.membershipId,
+    artifactId: currentArtifact.id,
+    artifactType: currentArtifact.artifactType,
+    previousStatus: currentArtifact.status,
+    newStatus,
+    patientId: currentArtifact.patientId,
+    appointmentId: currentArtifact.appointmentId,
+    treatmentId: currentArtifact.treatmentId,
+  };
+}
+
+export async function approveAiArtifact(
+  input: unknown,
+): Promise<AiArtifactMutationAuditMetadata> {
+  return reviewAiArtifact(reviewInput(input, "APPROVE"));
+}
+
+export async function rejectAiArtifact(
+  input: unknown,
+): Promise<AiArtifactMutationAuditMetadata> {
+  return reviewAiArtifact(reviewInput(input, "REJECT"));
+}
+
+export async function discardAiArtifact(
+  input: unknown,
+): Promise<AiArtifactMutationAuditMetadata> {
+  return reviewAiArtifact(reviewInput(input, "DISCARD"));
+}
