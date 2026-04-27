@@ -159,7 +159,7 @@ Plans:
 
 Plans:
 - [x] 08-01: Add AI artifact schema, statuses, and sanitized request contracts
-- [ ] 08-02: Implement AI request service and bounded prompt construction
+- [x] 08-02: Implement AI request service and bounded prompt construction
 - [ ] 08-03: Build review UI and approval or rejection flows
 - [ ] 08-04: Verify policy compliance, provenance, and permission boundaries
 
@@ -190,5 +190,5 @@ Plans:
 | 5. Appointments | 4/4 | Complete | 2026-04-27 |
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 4/4 | Complete | 2026-04-27 |
-| 8. AI Draft Assistant | 1/4 | In Progress | - |
+| 8. AI Draft Assistant | 2/4 | In Progress | - |
 | 9. Audit Log Experience | 0/3 | Not started | - |
