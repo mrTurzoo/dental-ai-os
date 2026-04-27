@@ -72,7 +72,8 @@ export type DashboardQuickAction = {
     | "/billing"
     | "/billing/new"
     | "/ai"
-    | "/ai/new";
+    | "/ai/new"
+    | "/audit";
   capability: Capability;
 };
 
@@ -144,9 +145,9 @@ function getVisibleReadinessItems(role: StaffRole): DashboardReadinessItem[] {
     },
     {
       moduleKey: "audit",
-      label: "Audit infrastructure",
-      status: "foundation_ready",
-      detail: "Audit capture exists; read-only audit log UI starts in Phase 9.",
+      label: "Audit logs",
+      status: "available",
+      detail: "Review read-only clinic audit history with owner-only access.",
       capability: "audit.read",
       href: null,
     },
@@ -191,11 +192,11 @@ function getRoleQueue(
       },
       {
         id: "owner-audit",
-        label: "Tenant-safe audit capture",
+        label: "Audit log review",
         priority: "admin",
-        status: "foundation_ready",
+        status: "available",
         detail:
-          "Audit capture is available as infrastructure while the read-only log UI waits for Phase 9.",
+          "Open the read-only audit history for clinic-scoped investigation.",
         capability: "audit.read",
         moduleKey: "audit",
       },
@@ -406,6 +407,14 @@ function getQuickActions(role: StaffRole): DashboardQuickAction[] {
       label: "Request AI draft",
       href: "/ai/new",
       capability: "ai.request",
+    });
+  }
+
+  if (hasCapability(role, "audit.read")) {
+    actions.push({
+      label: "Audit logs",
+      href: "/audit",
+      capability: "audit.read",
     });
   }
 
