@@ -64,10 +64,10 @@
 
 ### AI Assistant
 
-- [ ] **AI-01**: Authorized staff can request AI-generated operational drafts using minimized, non-sensitive, synthetic context only
-- [ ] **AI-02**: AI outputs are visibly labeled draft-only and require human review before operational use
-- [ ] **AI-03**: Authorized reviewers can approve, reject, or discard AI artifacts with status tracking
-- [ ] **AI-04**: Stored AI artifacts preserve sanitized provenance without raw sensitive payloads
+- [x] **AI-01**: Authorized staff can request AI-generated operational drafts using minimized, non-sensitive, synthetic context only
+- [x] **AI-02**: AI outputs are visibly labeled draft-only and require human review before operational use
+- [x] **AI-03**: Authorized reviewers can approve, reject, or discard AI artifacts with status tracking
+- [x] **AI-04**: Stored AI artifacts preserve sanitized provenance without raw sensitive payloads
 
 ### Audit Logs
 
@@ -148,10 +148,10 @@
 | BILL-01 | Phase 7 | Complete |
 | BILL-02 | Phase 7 | Complete |
 | BILL-03 | Phase 7 | Complete |
-| AI-01 | Phase 8 | Pending |
-| AI-02 | Phase 8 | Pending |
-| AI-03 | Phase 8 | Pending |
-| AI-04 | Phase 8 | Pending |
+| AI-01 | Phase 8 | Complete |
+| AI-02 | Phase 8 | Complete |
+| AI-03 | Phase 8 | Complete |
+| AI-04 | Phase 8 | Complete |
 | AUD-01 | Phase 9 | Pending |
 | AUD-02 | Phase 9 | Pending |
 | AUD-03 | Phase 9 | Pending |
