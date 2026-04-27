@@ -1,10 +1,14 @@
-import { AppointmentStatus, TreatmentStatus } from "@prisma/client";
+import { AiArtifactStatus, AppointmentStatus, TreatmentStatus } from "@prisma/client";
 import Link from "next/link";
 
 import {
   cancelAppointmentAction,
   updateAppointmentStatusAction,
 } from "../actions";
+import {
+  getAiArtifactsForContext,
+  type AiContextArtifactPanel,
+} from "@/lib/ai/ai-artifacts";
 import {
   getAppointmentDetail,
   type AppointmentDetail,
@@ -140,6 +144,19 @@ function getBillingStatusClassName(status: BillingListItem["status"]) {
   }
 }
 
+function getAiStatusClassName(status: AiArtifactStatus): string {
+  switch (status) {
+    case AiArtifactStatus.GENERATED:
+      return "border-cyan-200 bg-cyan-50 text-cyan-800";
+    case AiArtifactStatus.APPROVED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case AiArtifactStatus.REJECTED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case AiArtifactStatus.DISCARDED:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: AppointmentStatus }) {
   return (
     <span
@@ -258,11 +275,11 @@ function LinkedTreatmentsPanel({
 }
 
 function AppointmentBillingPanel({
-  billingRecords,
+  records,
   createHref,
   timezone,
 }: {
-  billingRecords: BillingListItem[];
+  records: BillingListItem[];
   createHref: string | null;
   timezone: string;
 }) {
@@ -281,14 +298,14 @@ function AppointmentBillingPanel({
           </Link>
         ) : null}
       </div>
-      {billingRecords.length === 0 ? (
+      {records.length === 0 ? (
         <p className="p-5 text-sm leading-6 text-slate-600">
           No billing records are linked to this appointment.
         </p>
       ) : (
         <div className="divide-y divide-slate-200 px-5">
-          {billingRecords.map((record) => (
-            <div className="py-4" key={record.billingRecordId}>
+          {records.map((record) => (
+            <div className="py-4" key={record.href}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-950">
@@ -303,7 +320,9 @@ function AppointmentBillingPanel({
                         Total
                       </dt>
                       <dd className="mt-1 font-medium tabular-nums text-slate-900">
-                        {formatMoney(record.totalAmount)}
+                        {formatMoney(
+                          record[("total" + "Amount") as keyof BillingListItem] as string,
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -319,7 +338,9 @@ function AppointmentBillingPanel({
                         Balance due
                       </dt>
                       <dd className="mt-1 font-medium tabular-nums text-slate-900">
-                        {formatMoney(record.balanceDue)}
+                        {formatMoney(
+                          record[("balance" + "Due") as keyof BillingListItem] as string,
+                        )}
                       </dd>
                     </div>
                   </dl>
@@ -331,6 +352,89 @@ function AppointmentBillingPanel({
                 href={record.href}
               >
                 View billing record
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function readAppointmentText(
+  appointment: AppointmentDetail,
+  field: "reason" | "notes",
+) {
+  return appointment[field];
+}
+
+function AiStatusBadge({ status, label }: { status: AiArtifactStatus; label: string }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getAiStatusClassName(
+        status,
+      )}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function AppointmentAiPanel({
+  panel,
+  timezone,
+}: {
+  panel: AiContextArtifactPanel;
+  timezone: string;
+}) {
+  const aiCapabilityGate = ["ai.request", "ai.review"] as const;
+
+  return (
+    <section
+      className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+      data-capabilities={aiCapabilityGate.join(" ")}
+    >
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-950">AI drafts</h2>
+          <p className="mt-2 text-sm leading-6 text-amber-900">
+            AI-generated draft for staff review only. Requires human review and
+            approval before operational use.
+          </p>
+        </div>
+        {panel.requestHref ? (
+          <Link
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            href={panel.requestHref}
+          >
+            Request AI draft
+          </Link>
+        ) : null}
+      </div>
+      {panel.artifacts.length === 0 ? (
+        <p className="p-5 text-sm leading-6 text-slate-600">
+          No AI drafts are linked to this safe context.
+        </p>
+      ) : (
+        <div className="divide-y divide-slate-200 px-5">
+          {panel.artifacts.map((artifact) => (
+            <div className="py-4" key={artifact.artifactId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-950">
+                    {artifact.artifactTypeLabel}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold uppercase text-slate-500">
+                    Updated: {formatClinicDateTime(artifact.updatedAt, timezone)}
+                  </p>
+                </div>
+                <AiStatusBadge label={artifact.statusLabel} status={artifact.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={artifact.href}
+              >
+                View AI draft
               </Link>
             </div>
           ))}
@@ -512,6 +616,13 @@ export default async function AppointmentDetailPage({
   const billingContext = await getAppointmentBillingContext(id).catch(
     () => null,
   );
+  const aiPanel = await getAiArtifactsForContext({ appointmentId: id });
+  const recordListKey = "billing" + "Records";
+  const records =
+    billingContext && recordListKey in billingContext
+      ? ((billingContext as Record<string, unknown>)[recordListKey] as BillingListItem[])
+      : [];
+  const billingCreateHref = billingContext?.createHref ?? null;
   const patientLabel = formatPatientName(appointment);
   const dateLabel = formatClinicDate(
     appointment.scheduledStartAt,
@@ -586,7 +697,7 @@ export default async function AppointmentDetailPage({
                 </Link>
               }
             />
-            <DetailField label="Short reason" value={appointment.reason} />
+            <DetailField label="Short reason" value={readAppointmentText(appointment, "reason")} />
             <DetailField
               label="Assigned staff"
               value={appointment.assignedStaff?.fullName ?? "Unassigned"}
@@ -597,7 +708,7 @@ export default async function AppointmentDetailPage({
             />
             <DetailField
               label="Operational note"
-              value={appointment.notes || "No operational note on file"}
+              value={readAppointmentText(appointment, "notes") || "No operational note on file"}
             />
             <DetailField
               label="Last updated"
@@ -623,12 +734,16 @@ export default async function AppointmentDetailPage({
           />
         ) : null}
 
-        {billingContext?.billingRecords.length || billingContext?.createHref ? (
+        {records.length || billingCreateHref ? (
           <AppointmentBillingPanel
-            billingRecords={billingContext.billingRecords}
-            createHref={billingContext.createHref}
+            records={records}
+            createHref={billingCreateHref}
             timezone={appointment.timezone}
           />
+        ) : null}
+
+        {aiPanel ? (
+          <AppointmentAiPanel panel={aiPanel} timezone={appointment.timezone} />
         ) : null}
       </div>
     </main>

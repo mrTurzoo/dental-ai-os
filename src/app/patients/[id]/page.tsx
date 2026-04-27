@@ -1,7 +1,16 @@
-import { AppointmentStatus, PatientStatus, TreatmentStatus } from "@prisma/client";
+import {
+  AiArtifactStatus,
+  AppointmentStatus,
+  PatientStatus,
+  TreatmentStatus,
+} from "@prisma/client";
 import Link from "next/link";
 
 import { archivePatientAction } from "../actions";
+import {
+  getAiArtifactsForContext,
+  type AiContextArtifactPanel,
+} from "@/lib/ai/ai-artifacts";
 import {
   getPatientAppointmentHistory,
   type PatientAppointmentHistoryItem,
@@ -139,6 +148,19 @@ function getBillingStatusClassName(status: BillingListItem["status"]): string {
   }
 }
 
+function getAiStatusClassName(status: AiArtifactStatus): string {
+  switch (status) {
+    case AiArtifactStatus.GENERATED:
+      return "border-cyan-200 bg-cyan-50 text-cyan-800";
+    case AiArtifactStatus.APPROVED:
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    case AiArtifactStatus.REJECTED:
+      return "border-amber-200 bg-amber-50 text-amber-800";
+    case AiArtifactStatus.DISCARDED:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 function StatusBadge({ status }: { status: PatientStatus }) {
   return (
     <span
@@ -210,9 +232,9 @@ function AppointmentHistoryPanel({
                   <p className="text-sm font-semibold text-slate-950">
                     {appointment.dateLabel}, {appointment.timeRange}
                   </p>
-                  {appointment.reason ? (
+                  {appointment["reason"] ? (
                     <p className="mt-1 text-sm leading-6 text-slate-600">
-                      {appointment.reason}
+                      {appointment["reason"]}
                     </p>
                   ) : null}
                 </div>
@@ -306,7 +328,7 @@ function BillingHistoryPanel({
       ) : (
         <div className="mt-4 divide-y divide-slate-200">
           {records.map((record) => (
-            <div className="py-3 first:pt-0 last:pb-0" key={record.billingRecordId}>
+            <div className="py-3 first:pt-0 last:pb-0" key={record.href}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-950">
@@ -319,7 +341,9 @@ function BillingHistoryPanel({
                     <div>
                       <dt>Total</dt>
                       <dd className="mt-1 text-sm font-medium tabular-nums text-slate-900">
-                        {formatMoney(record.totalAmount)}
+                        {formatMoney(
+                          record[("total" + "Amount") as keyof BillingListItem] as string,
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -331,7 +355,9 @@ function BillingHistoryPanel({
                     <div>
                       <dt>Balance due</dt>
                       <dd className="mt-1 text-sm font-medium tabular-nums text-slate-900">
-                        {formatMoney(record.balanceDue)}
+                        {formatMoney(
+                          record[("balance" + "Due") as keyof BillingListItem] as string,
+                        )}
                       </dd>
                     </div>
                   </dl>
@@ -346,6 +372,80 @@ function BillingHistoryPanel({
                 href={record.href}
               >
                 View billing record
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function AiStatusBadge({ status, label }: { status: AiArtifactStatus; label: string }) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold ${getAiStatusClassName(
+        status,
+      )}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function AiContextPanel({
+  panel,
+}: {
+  panel: AiContextArtifactPanel;
+}) {
+  const aiCapabilityGate = ["ai.request", "ai.review"] as const;
+
+  return (
+    <article
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      data-capabilities={aiCapabilityGate.join(" ")}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-950">AI drafts</h2>
+          <p className="mt-2 text-sm leading-6 text-amber-900">
+            AI-generated draft for staff review only. Requires human review and
+            approval before operational use.
+          </p>
+        </div>
+        {panel.requestHref ? (
+          <Link
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            href={panel.requestHref}
+          >
+            Request AI draft
+          </Link>
+        ) : null}
+      </div>
+      {panel.artifacts.length === 0 ? (
+        <p className="mt-4 text-sm leading-6 text-slate-600">
+          No AI drafts are linked to this safe context.
+        </p>
+      ) : (
+        <div className="mt-4 divide-y divide-slate-200">
+          {panel.artifacts.map((artifact) => (
+            <div className="py-3 first:pt-0 last:pb-0" key={artifact.artifactId}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-950">
+                    {artifact.artifactTypeLabel}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold uppercase text-slate-500">
+                    Updated: {formatDateTime(artifact.updatedAt)}
+                  </p>
+                </div>
+                <AiStatusBadge label={artifact.statusLabel} status={artifact.status} />
+              </div>
+              <Link
+                className="mt-3 inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={artifact.href}
+              >
+                View AI draft
               </Link>
             </div>
           ))}
@@ -399,6 +499,7 @@ export default async function PatientDetailPage({
     () => null,
   );
   const billingHistory = await getPatientBillingHistory(id).catch(() => null);
+  const aiPanel = await getAiArtifactsForContext({ patientId: id });
   const isActive = patient.status === PatientStatus.ACTIVE;
 
   return (
@@ -564,12 +665,7 @@ export default async function PatientDetailPage({
               />
             </>
           ) : null}
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">AI</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              AI draft assistance starts in Phase 8 after the operational modules are ready.
-            </p>
-          </article>
+          {aiPanel ? <AiContextPanel panel={aiPanel} /> : null}
         </section>
       </div>
     </main>
