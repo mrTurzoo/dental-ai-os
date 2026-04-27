@@ -140,10 +140,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 07-01: Add billing and line-item schema with Decimal money fields
-- [ ] 07-02: Build billing record creation and edit workflows
-- [ ] 07-03: Implement billing list and detail views with restricted access
-- [ ] 07-04: Verify calculation accuracy, permissions, and workflow linkage
+- [ ] 07-01-PLAN.md - Add billing schema, Decimal calculation helpers, lifecycle contracts, validation schemas, and synthetic seed data
+- [ ] 07-02-PLAN.md - Build billing DAL mutations, audited Server Actions, and create/edit/payment workflow pages
+- [ ] 07-03-PLAN.md - Implement restricted billing list/detail views plus patient, treatment, appointment, and dashboard integrations
+- [ ] 07-04-PLAN.md - Verify billing calculation accuracy, permissions, audit redaction, workflow linkage, and forbidden scope
 
 ### Phase 8: AI Draft Assistant
 **Goal**: Introduce safe, draft-only AI assistance that never bypasses human review.
