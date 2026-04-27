@@ -244,13 +244,14 @@ export async function issueBillingRecordAction(payload: Payload) {
 }
 
 export async function updateBillingPaymentAction(
-  _previousState: BillingFormActionState,
-  payload: Payload,
+  _previousStateOrPayload: BillingFormActionState | Payload,
+  payload?: Payload,
 ) {
+  const submittedPayload = payload ?? (_previousStateOrPayload as Payload);
   const parsed = updateBillingPaymentInputSchema.safeParse({
-    billingRecordId: getTextValue(payload, "billingRecordId"),
-    ["amountPaid"]: getTextValue(payload, "amountPaid"),
-    paidAt: getTextValue(payload, "paidAt"),
+    billingRecordId: getTextValue(submittedPayload, "billingRecordId"),
+    ["amountPaid"]: getTextValue(submittedPayload, "amountPaid"),
+    paidAt: getTextValue(submittedPayload, "paidAt"),
   });
 
   if (!parsed.success) {
