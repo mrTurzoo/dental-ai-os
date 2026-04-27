@@ -175,9 +175,24 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 09-01: Finalize shared audit event contracts and backstop coverage gaps
-- [ ] 09-02: Build read-only audit log queries, filters, and list views
-- [ ] 09-03: Verify audit visibility, redaction rules, and clinic-scoped access
+- [ ] 09-01-PLAN.md - Finalize shared audit event contracts and backstop coverage gaps
+- [ ] 09-02-PLAN.md - Build read-only audit log queries, filters, list views, and dashboard access
+- [ ] 09-03-PLAN.md - Verify audit visibility, redaction rules, clinic-scoped access, and read-only behavior
+
+**Wave 1**
+- [ ] 09-01-PLAN.md - Audit contracts and coverage backstop
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 09-02-PLAN.md - Audit read DAL, UI, and dashboard integration
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 09-03-PLAN.md - Static verifier and validation evidence
+
+Cross-cutting constraints:
+- Enforce `audit.read` in server-only data access, not only in UI visibility.
+- Filter all audit reads and filter-option queries by current clinic `clinicId`.
+- Display only redacted summaries and explicit safe metadata tokens.
+- Keep the audit surface read-only with no export, edit, delete, SIEM, webhook, retention, or analytics behavior.
 
 ## Progress
 
@@ -191,4 +206,4 @@ Plans:
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 4/4 | Complete | 2026-04-27 |
 | 8. AI Draft Assistant | 4/4 | Complete | 2026-04-27 |
-| 9. Audit Log Experience | 0/3 | Not started | - |
+| 9. Audit Log Experience | 0/3 | Ready to execute | - |
