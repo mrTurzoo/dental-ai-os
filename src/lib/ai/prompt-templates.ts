@@ -13,11 +13,11 @@ export const AI_DRAFT_SAFETY_INSTRUCTIONS = [
 
 const promptTasks = {
   INTERNAL_HANDOFF:
-    "Create an internal handoff Summary for authorized staff using only the safe context categories.",
+    "Create an internal handoff summary for authorized staff using only the safe context categories.",
   FOLLOW_UP_DRAFT:
     "Create a follow-up draft for staff review using only the safe context categories.",
   VISIT_SUMMARY:
-    "Create a visit/workflow Summary for staff review using only the safe context categories.",
+    "Create a visit/workflow summary for staff review using only the safe context categories.",
   NOTE_CLEANUP:
     "Create a Note cleanup draft using only the safe context categories.",
   NEXT_STEP_CHECKLIST:
@@ -27,11 +27,11 @@ const promptTasks = {
 export function getAiArtifactTypeLabel(type: AiArtifactType): string {
   switch (type) {
     case "INTERNAL_HANDOFF":
-      return "Internal handoff Summary";
+      return "Internal handoff summary";
     case "FOLLOW_UP_DRAFT":
       return "Follow-up draft";
     case "VISIT_SUMMARY":
-      return "Visit/workflow Summary";
+      return "Visit/workflow summary";
     case "NOTE_CLEANUP":
       return "Note cleanup draft";
     case "NEXT_STEP_CHECKLIST":

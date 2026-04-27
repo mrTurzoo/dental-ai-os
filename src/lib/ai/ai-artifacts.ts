@@ -3,7 +3,10 @@ import "server-only";
 import {
   AiArtifactStatus,
   AiArtifactType,
+  AppointmentStatus,
+  PatientStatus,
   type Prisma,
+  TreatmentStatus,
 } from "@prisma/client";
 
 import {
@@ -69,6 +72,35 @@ export type AiArtifactDetail = AiArtifactListItem & {
   canApprove: boolean;
   canReject: boolean;
   canDiscard: boolean;
+};
+
+export type AiDraftRequestOptions = {
+  canRequest: true;
+  patients: Array<{
+    patientId: string;
+    label: string;
+    previewLabel: string;
+  }>;
+  appointments: Array<{
+    appointmentId: string;
+    patientId: string;
+    label: string;
+    previewLabel: string;
+  }>;
+  treatments: Array<{
+    treatmentId: string;
+    patientId: string;
+    appointmentId: string | null;
+    label: string;
+    previewLabel: string;
+  }>;
+};
+
+export type AiContextArtifactPanel = {
+  canRequest: boolean;
+  canReview: boolean;
+  requestHref: string | null;
+  artifacts: AiArtifactListItem[];
 };
 
 export type AiArtifactMutationAuditMetadata = {
@@ -163,6 +195,44 @@ function linkedContextLabel(record: {
   }
 
   return "no linked context";
+}
+
+function shortId(value: string) {
+  return value.slice(0, 8);
+}
+
+function patientContextLabel(status: PatientStatus) {
+  return status === PatientStatus.ACTIVE
+    ? "active demo patient"
+    : "archived demo patient";
+}
+
+function appointmentContextLabel(status: AppointmentStatus) {
+  switch (status) {
+    case AppointmentStatus.COMPLETED:
+      return "completed appointment context";
+    case AppointmentStatus.CANCELLED:
+    case AppointmentStatus.NO_SHOW:
+      return "closed appointment context";
+    case AppointmentStatus.CHECKED_IN:
+      return "in-progress appointment context";
+    case AppointmentStatus.CONFIRMED:
+    case AppointmentStatus.SCHEDULED:
+      return "upcoming appointment context";
+  }
+}
+
+function treatmentContextLabel(status: TreatmentStatus) {
+  switch (status) {
+    case TreatmentStatus.COMPLETED:
+      return "completed treatment context";
+    case TreatmentStatus.CANCELLED:
+      return "closed treatment context";
+    case TreatmentStatus.IN_PROGRESS:
+      return "in-progress treatment context";
+    case TreatmentStatus.PLANNED:
+      return "planned treatment context";
+  }
 }
 
 function toSafeContext(record: AiArtifactRecord): AiArtifactSafeContext {
@@ -296,6 +366,7 @@ function reviewInput(input: unknown, decision: "APPROVE" | "REJECT" | "DISCARD")
 
 export async function listAiArtifacts(input?: unknown): Promise<{
   artifacts: AiArtifactListItem[];
+  requesterFilters: Array<{ staffMembershipId: string; label: string }>;
   status: AiArtifactStatus | "";
   artifactType: AiArtifactType | "";
   contextType: "NONE" | "PATIENT" | "APPOINTMENT" | "TREATMENT" | "";
@@ -305,27 +376,129 @@ export async function listAiArtifacts(input?: unknown): Promise<{
 }> {
   const access = await requireAiReadAccess();
   const parsed = aiArtifactListQueryInputSchema.parse(input ?? {});
-  const artifacts = await prisma.aiArtifact.findMany({
-    where: {
-      clinicId: access.clinicId,
-      status: parsed.status,
-      artifactType: parsed.artifactType,
-      requestedByMembershipId: parsed.requesterMembershipId,
-      ...contextTypeWhere(parsed.contextType),
-    },
-    orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
-    take: 50,
-    select: aiArtifactSelect,
-  });
+  const where = {
+    clinicId: access.clinicId,
+    status: parsed.status,
+    artifactType: parsed.artifactType,
+    requestedByMembershipId: parsed.requesterMembershipId,
+    ...contextTypeWhere(parsed.contextType),
+  } satisfies Prisma.AiArtifactWhereInput;
+  const [artifacts, requesterRecords] = await Promise.all([
+    prisma.aiArtifact.findMany({
+      where,
+      orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+      take: 50,
+      select: aiArtifactSelect,
+    }),
+    prisma.aiArtifact.findMany({
+      where: { clinicId: access.clinicId },
+      distinct: ["requestedByMembershipId"],
+      orderBy: { requestedByMembershipId: "asc" },
+      select: {
+        requestedByMembershipId: true,
+        requestedByMembership: {
+          select: {
+            user: {
+              select: {
+                fullName: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+  ]);
 
   return {
     artifacts: artifacts.map((artifact) => toListItem(access, artifact)),
+    requesterFilters: requesterRecords
+      .map((record) => ({
+        staffMembershipId: record.requestedByMembershipId,
+        label: record.requestedByMembership.user.fullName,
+      }))
+      .sort((first, second) => first.label.localeCompare(second.label)),
     status: parsed.status ?? "",
     artifactType: parsed.artifactType ?? "",
     contextType: parsed.contextType ?? "",
     requesterMembershipId: parsed.requesterMembershipId ?? "",
     canRequest: access.canRequestAi,
     canReview: access.canReviewAi,
+  };
+}
+
+export async function getAiDraftRequestOptions(): Promise<AiDraftRequestOptions> {
+  const access = await requireCapability("ai.request");
+  const [patients, appointments, treatments] = await Promise.all([
+    prisma.patient.findMany({
+      where: {
+        clinicId: access.clinicId,
+      },
+      orderBy: [{ updatedAt: "desc" }],
+      take: 50,
+      select: {
+        id: true,
+        status: true,
+      },
+    }),
+    prisma.appointment.findMany({
+      where: {
+        clinicId: access.clinicId,
+      },
+      orderBy: [{ scheduledStartAt: "desc" }],
+      take: 50,
+      select: {
+        id: true,
+        patientId: true,
+        status: true,
+      },
+    }),
+    prisma.treatment.findMany({
+      where: {
+        clinicId: access.clinicId,
+      },
+      orderBy: [{ updatedAt: "desc" }],
+      take: 50,
+      select: {
+        id: true,
+        patientId: true,
+        appointmentId: true,
+        status: true,
+      },
+    }),
+  ]);
+
+  return {
+    canRequest: true,
+    patients: patients.map((patient) => {
+      const previewLabel = patientContextLabel(patient.status);
+
+      return {
+        patientId: patient.id,
+        label: `Patient ${shortId(patient.id)} - ${previewLabel}`,
+        previewLabel,
+      };
+    }),
+    appointments: appointments.map((appointment) => {
+      const previewLabel = appointmentContextLabel(appointment.status);
+
+      return {
+        appointmentId: appointment.id,
+        patientId: appointment.patientId,
+        label: `Appointment ${shortId(appointment.id)} - ${previewLabel}`,
+        previewLabel,
+      };
+    }),
+    treatments: treatments.map((treatment) => {
+      const previewLabel = treatmentContextLabel(treatment.status);
+
+      return {
+        treatmentId: treatment.id,
+        patientId: treatment.patientId,
+        appointmentId: treatment.appointmentId,
+        label: `Treatment ${shortId(treatment.id)} - ${previewLabel}`,
+        previewLabel,
+      };
+    }),
   };
 }
 
@@ -346,6 +519,81 @@ export async function getAiArtifactDetail(
   }
 
   return toDetail(access, artifact);
+}
+
+export async function getAiArtifactsForContext(input: {
+  patientId?: string;
+  appointmentId?: string;
+  treatmentId?: string;
+}): Promise<AiContextArtifactPanel | null> {
+  const access = await requireAiReadAccess().catch(() => null);
+
+  if (!access) {
+    return null;
+  }
+
+  let requestHref: string | null = access.canRequestAi ? "/ai/new" : null;
+  let where: Prisma.AiArtifactWhereInput = { clinicId: access.clinicId };
+
+  if (input.treatmentId) {
+    const treatment = await prisma.treatment.findFirst({
+      where: { id: input.treatmentId, clinicId: access.clinicId },
+      select: { id: true },
+    });
+
+    if (!treatment) {
+      return null;
+    }
+
+    where = { ...where, treatmentId: treatment.id };
+    requestHref = access.canRequestAi
+      ? `/ai/new?treatmentId=${encodeURIComponent(treatment.id)}`
+      : null;
+  } else if (input.appointmentId) {
+    const appointment = await prisma.appointment.findFirst({
+      where: { id: input.appointmentId, clinicId: access.clinicId },
+      select: { id: true },
+    });
+
+    if (!appointment) {
+      return null;
+    }
+
+    where = { ...where, appointmentId: appointment.id };
+    requestHref = access.canRequestAi
+      ? `/ai/new?appointmentId=${encodeURIComponent(appointment.id)}`
+      : null;
+  } else if (input.patientId) {
+    const patient = await prisma.patient.findFirst({
+      where: { id: input.patientId, clinicId: access.clinicId },
+      select: { id: true },
+    });
+
+    if (!patient) {
+      return null;
+    }
+
+    where = { ...where, patientId: patient.id };
+    requestHref = access.canRequestAi
+      ? `/ai/new?patientId=${encodeURIComponent(patient.id)}`
+      : null;
+  } else {
+    return null;
+  }
+
+  const artifacts = await prisma.aiArtifact.findMany({
+    where,
+    orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+    take: 5,
+    select: aiArtifactSelect,
+  });
+
+  return {
+    canRequest: access.canRequestAi,
+    canReview: access.canReviewAi,
+    requestHref,
+    artifacts: artifacts.map((artifact) => toListItem(access, artifact)),
+  };
 }
 
 export async function requestAiDraft(
