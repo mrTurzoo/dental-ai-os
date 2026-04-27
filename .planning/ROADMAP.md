@@ -142,7 +142,7 @@ Plans:
 Plans:
 - [x] 07-01-PLAN.md - Add billing schema, Decimal calculation helpers, lifecycle contracts, validation schemas, and synthetic seed data
 - [x] 07-02-PLAN.md - Build billing DAL mutations, audited Server Actions, and create/edit/payment workflow pages
-- [ ] 07-03-PLAN.md - Implement restricted billing list/detail views plus patient, treatment, appointment, and dashboard integrations
+- [x] 07-03-PLAN.md - Implement restricted billing list/detail views plus patient, treatment, appointment, and dashboard integrations
 - [ ] 07-04-PLAN.md - Verify billing calculation accuracy, permissions, audit redaction, workflow linkage, and forbidden scope
 
 ### Phase 8: AI Draft Assistant
@@ -189,6 +189,6 @@ Plans:
 | 4. Patient CRM | 4/4 | Complete | 2026-04-26 |
 | 5. Appointments | 4/4 | Complete | 2026-04-27 |
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
-| 7. Billing Operations | 1/4 | In Progress | - |
+| 7. Billing Operations | 3/4 | In Progress | - |
 | 8. AI Draft Assistant | 0/4 | Not started | - |
 | 9. Audit Log Experience | 0/3 | Not started | - |
