@@ -1,9 +1,9 @@
 ---
 phase: 09
 slug: audit-log-experience
-status: draft
+status: complete
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-04-27
 ---
 
@@ -32,13 +32,13 @@ created: 2026-04-27
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 09-01-01 | 01 | 1 | AUD-01, AUD-02 | T-09-01 / T-09-02 | Shared audit contracts preserve required modules, system scope, safe metadata keys, and redacted display labels. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | planned | planned |
-| 09-01-02 | 01 | 1 | AUD-01, AUD-02 | T-09-02 / T-09-03 | Required action-time audit call sites are inventoried and any true gaps are backstopped without reconstructing history. | static | `rg -n "writeAuditLog|entityType: \"patient\"|entityType: \"appointment\"|entityType: \"treatment\"|entityType: \"billingRecord\"|entityType: \"aiArtifact\"" src/app` | planned | planned |
-| 09-02-01 | 02 | 2 | AUD-02, AUD-03, AUD-04 | T-09-01 / T-09-04 / T-09-05 | Audit read DAL enforces `audit.read`, filters by `clinicId`, bounds results, and returns DTOs with safe metadata only. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | planned | planned |
-| 09-02-02 | 02 | 2 | AUD-03, AUD-04 | T-09-01 / T-09-06 | `/audit` provides read-only filters by actor, module/entity, action, entity ID, and date range. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | planned | planned |
-| 09-02-03 | 02 | 2 | AUD-03 | T-09-01 | Dashboard links and readiness show the audit viewer only for roles with `audit.read`. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | planned | planned |
-| 09-03-01 | 03 | 3 | AUD-01, AUD-02, AUD-03, AUD-04 | T-09-01 through T-09-07 | Static verifier proves audit coverage, RBAC, clinic scoping, redaction, read-only UI, and forbidden scope. | static | `node scripts/verify-audit-static.mjs` | planned | planned |
-| 09-03-02 | 03 | 3 | AUD-01, AUD-02, AUD-03, AUD-04 | T-09-01 through T-09-07 | Validation evidence records automated gates, manual UAT, and deferred test coverage. | documentation/static | `cmd /c "npx prisma validate && npm run lint && npx tsc --noEmit --pretty false && node scripts/verify-audit-static.mjs"` | planned | planned |
+| 09-01-01 | 01 | 1 | AUD-01, AUD-02 | T-09-01 / T-09-02 | Shared audit contracts preserve required modules, system scope, safe metadata keys, and redacted display labels. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | present | passed |
+| 09-01-02 | 01 | 1 | AUD-01, AUD-02 | T-09-02 / T-09-03 | Required action-time audit call sites are inventoried and any true gaps are backstopped without reconstructing history. | static | `rg -n "writeAuditLog|entityType: \"patient\"|entityType: \"appointment\"|entityType: \"treatment\"|entityType: \"billingRecord\"|entityType: \"aiArtifact\"" src/app` | present | passed |
+| 09-02-01 | 02 | 2 | AUD-02, AUD-03, AUD-04 | T-09-01 / T-09-04 / T-09-05 | Audit read DAL enforces `audit.read`, filters by `clinicId`, bounds results, and returns DTOs with safe metadata only. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | present | passed |
+| 09-02-02 | 02 | 2 | AUD-03, AUD-04 | T-09-01 / T-09-06 | `/audit` provides read-only filters by actor, module/entity, action, entity ID, and date range. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | present | passed |
+| 09-02-03 | 02 | 2 | AUD-03 | T-09-01 | Dashboard links and readiness show the audit viewer only for roles with `audit.read`. | lint/type/static | `npm run lint && npx tsc --noEmit --pretty false` | present | passed |
+| 09-03-01 | 03 | 3 | AUD-01, AUD-02, AUD-03, AUD-04 | T-09-01 through T-09-07 | Static verifier proves audit coverage, RBAC, clinic scoping, redaction, read-only UI, and forbidden scope. | static | `node scripts/verify-audit-static.mjs` | present | passed |
+| 09-03-02 | 03 | 3 | AUD-01, AUD-02, AUD-03, AUD-04 | T-09-01 through T-09-07 | Validation evidence records automated gates, manual UAT, and deferred test coverage. | documentation/static | `cmd /c "npx prisma validate && npm run lint && npx tsc --noEmit --pretty false && node scripts/verify-audit-static.mjs"` | present | passed |
 
 ## Threat References
 
@@ -54,9 +54,38 @@ created: 2026-04-27
 
 ## Wave 0 Requirements
 
-- [ ] `scripts/verify-audit-static.mjs` - static verifier created in Plan 09-03.
+- [x] `scripts/verify-audit-static.mjs` - static verifier created in Plan 09-03.
 - [x] No new test framework installation; Vitest and Playwright remain deferred by project direction.
 - [x] Existing infrastructure covers `prisma validate`, lint, and TypeScript checks.
+
+## Automated Evidence
+
+**Passed:** 2026-04-27T15:24:16Z
+
+Command:
+
+`cmd /c "npx prisma validate && npm run lint && npx tsc --noEmit --pretty false && node scripts/verify-audit-static.mjs"`
+
+Result:
+
+- Prisma schema validation passed.
+- ESLint passed.
+- TypeScript `--noEmit --pretty false` passed.
+- `node scripts/verify-audit-static.mjs` passed and printed `Phase 9 audit static verification passed.`
+
+Runtime DB-backed audit smoke remains manual because this phase intentionally uses the static gate plus Prisma validation, lint, and TypeScript while project test tooling remains deferred.
+
+## Static Contract Evidence
+
+- `AuditLog` schema and indexes: verifier checks `model AuditLog`, required tenant, actor, entity, action, summary, metadata, timestamp fields, and clinic-scoped indexes for occurred time, actor, entity type, and action.
+- Owner-only `audit.read`: verifier checks the capability exists, `CLINIC_OWNER` receives the full capability set, and dentist, receptionist, dental assistant, and billing admin role arrays do not include `audit.read`.
+- Required action call coverage: verifier checks patient, appointment, treatment, billing, and AI action files call `writeAuditLog` with required entity types and shipped action tokens.
+- Clinic-scoped read DAL: verifier checks `listAuditLogs`, `requireCapability("audit.read")`, `clinicId: access.clinicId`, actor/action filter options, and safe metadata DTO shaping.
+- Bounded newest-first filtering: verifier checks `take: 100` and `occurredAt: "desc"`.
+- Safe metadata DTOs: verifier checks use of `safeAuditMetadataKeys` and rejects raw metadata JSON dumps or sensitive audit display markers.
+- `/audit` read-only filters: verifier checks server-rendered `searchParams`, actor, module scope, module/entity, action, entity ID, from date, to date, and safe metadata detail UI.
+- Dashboard integration: verifier checks `"/audit"`, `capability: "audit.read"`, and audit readiness `available`.
+- Forbidden export/edit/delete scope: verifier fails on audit log update/delete, `exportAudit`, `Export`, `CSV`, `PDF`, `SIEM`, `webhook`, `retention`, `analytics`, `chart`, and reconstruction markers in the audit read surface.
 
 ## Static Contract Checks
 
@@ -85,19 +114,20 @@ created: 2026-04-27
 
 Vitest and Playwright remain deferred by project direction. When test tooling is authorized, add coverage for:
 
-- Audit filter schema parsing and date range behavior.
-- DAL tenant isolation, owner-only access, bounded results, and safe metadata DTO shaping.
-- Browser-level role visibility for `/audit` and dashboard quick actions.
-- End-to-end audit rows generated by patient, appointment, treatment, billing, and AI actions.
-- Negative checks for raw metadata display and forbidden export/edit/delete controls.
+- Audit filter parsing, including actor, module scope, entity type, action, entity ID, and date range behavior.
+- DAL clinic isolation, owner-only access, bounded newest-first results, and safe metadata DTO shaping.
+- Browser-level role visibility for `/audit`, dashboard quick actions, and non-owner denial.
+- Row redaction for summaries and safe details, including negative checks for raw metadata display.
+- End-to-end event generation by patient, appointment, treatment, billing, and AI actions.
+- Negative checks for forbidden export/edit/delete controls and deferred SIEM, webhook, retention, analytics, and reconstruction scope.
 
 ## Validation Sign-Off
 
-- [ ] All planned tasks have automated verify commands.
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify.
-- [ ] Wave 0 static verifier requirement is captured.
+- [x] All planned tasks have automated verify commands.
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify.
+- [x] Wave 0 static verifier requirement is captured.
 - [x] No watch-mode flags.
 - [x] Feedback latency target is under 60s.
 - [x] `nyquist_compliant: true` set in frontmatter.
 
-**Approval:** pending execution
+**Approval:** passed 2026-04-27T15:24:16Z
