@@ -16,7 +16,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - [x] **Phase 4: Patient CRM** - Build clinic-scoped patient lifecycle and search workflows
 - [x] **Phase 5: Appointments** - Add scheduling, status changes, and clinic-aware schedule views
 - [x] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
-- [ ] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
+- [x] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
 - [ ] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
 - [ ] **Phase 9: Audit Log Experience** - Surface the audit history already being captured across sensitive modules
 
