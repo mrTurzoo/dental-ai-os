@@ -141,7 +141,7 @@ Plans:
 
 Plans:
 - [x] 07-01-PLAN.md - Add billing schema, Decimal calculation helpers, lifecycle contracts, validation schemas, and synthetic seed data
-- [ ] 07-02-PLAN.md - Build billing DAL mutations, audited Server Actions, and create/edit/payment workflow pages
+- [x] 07-02-PLAN.md - Build billing DAL mutations, audited Server Actions, and create/edit/payment workflow pages
 - [ ] 07-03-PLAN.md - Implement restricted billing list/detail views plus patient, treatment, appointment, and dashboard integrations
 - [ ] 07-04-PLAN.md - Verify billing calculation accuracy, permissions, audit redaction, workflow linkage, and forbidden scope
 
