@@ -18,7 +18,7 @@ This roadmap builds Dental AI OS as a disciplined, privacy-first clinic operatio
 - [x] **Phase 6: Treatments** - Ship treatment tracking and operational note workflows for clinical staff
 - [x] **Phase 7: Billing Operations** - Add billing records, line items, totals, and tighter financial permissions
 - [x] **Phase 8: AI Draft Assistant** - Introduce narrow, draft-only, human-reviewed AI assistance
-- [ ] **Phase 9: Audit Log Experience** - Surface the audit history already being captured across sensitive modules
+- [x] **Phase 9: Audit Log Experience** - Surface the audit history already being captured across sensitive modules
 
 ## Phase Details
 
@@ -177,7 +177,7 @@ Plans:
 Plans:
 - [x] 09-01-PLAN.md - Finalize shared audit event contracts and backstop coverage gaps
 - [x] 09-02-PLAN.md - Build read-only audit log queries, filters, list views, and dashboard access
-- [ ] 09-03-PLAN.md - Verify audit visibility, redaction rules, clinic-scoped access, and read-only behavior
+- [x] 09-03-PLAN.md - Verify audit visibility, redaction rules, clinic-scoped access, and read-only behavior
 
 **Wave 1**
 - [x] 09-01-PLAN.md - Audit contracts and coverage backstop
@@ -186,7 +186,7 @@ Plans:
 - [x] 09-02-PLAN.md - Audit read DAL, UI, and dashboard integration
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 09-03-PLAN.md - Static verifier and validation evidence
+- [x] 09-03-PLAN.md - Static verifier and validation evidence
 
 Cross-cutting constraints:
 - Enforce `audit.read` in server-only data access, not only in UI visibility.
@@ -206,4 +206,4 @@ Cross-cutting constraints:
 | 6. Treatments | 4/4 | Complete | 2026-04-27 |
 | 7. Billing Operations | 4/4 | Complete | 2026-04-27 |
 | 8. AI Draft Assistant | 4/4 | Complete | 2026-04-27 |
-| 9. Audit Log Experience | 2/3 | In Progress | - |
+| 9. Audit Log Experience | 3/3 | Complete | 2026-04-27 |
