@@ -4,6 +4,44 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/db/prisma";
 
+export const requiredAuditEntityTypes = [
+  "patient",
+  "appointment",
+  "treatment",
+  "billingRecord",
+  "aiArtifact",
+] as const;
+
+export const systemAuditEntityTypes = [
+  "staffMembership",
+  "clinicSettings",
+] as const;
+
+export const auditEntityTypes = [
+  ...requiredAuditEntityTypes,
+  ...systemAuditEntityTypes,
+] as const;
+
+export const safeAuditMetadataKeys = [
+  "changedFields",
+  "previousRole",
+  "newRole",
+  "previousStatus",
+  "newStatus",
+  "artifactType",
+  "patientId",
+  "appointmentId",
+  "treatmentId",
+  "correlationId",
+  "requestId",
+  "workflowId",
+] as const;
+
+export type RequiredAuditEntityType = (typeof requiredAuditEntityTypes)[number];
+export type SystemAuditEntityType = (typeof systemAuditEntityTypes)[number];
+export type AuditEntityType = (typeof auditEntityTypes)[number];
+export type SafeAuditMetadataKey = (typeof safeAuditMetadataKeys)[number];
+
 const SAFE_METADATA_TOKEN_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
 const SAFE_CORRELATION_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 const SAFE_FIELD_NAME_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
