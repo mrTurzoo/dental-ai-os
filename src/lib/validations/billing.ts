@@ -11,7 +11,7 @@ export const billingStatusValues = [
 ] as const;
 
 const sourceTypeValues = ["TREATMENT", "APPOINTMENT"] as const;
-const balanceFilterValues = ["OPEN", "PAID"] as const;
+const balanceFilterValues = ["OPEN", "PAID", "VOID"] as const;
 
 const idSchema = z.string().trim().min(1).max(64);
 const billingStatusSchema = z.enum(billingStatusValues);
@@ -40,6 +40,18 @@ const optionalQuerySchema = z.preprocess(
   emptyStringToUndefined,
   z.string().trim().max(120).optional(),
 );
+const optionalBillingStatusSchema = z.preprocess(
+  emptyStringToUndefined,
+  billingStatusSchema.optional(),
+);
+const optionalSourceTypeSchema = z.preprocess(
+  emptyStringToUndefined,
+  sourceTypeSchema.optional(),
+);
+const optionalBalanceFilterSchema = z.preprocess(
+  emptyStringToUndefined,
+  balanceFilterSchema.optional(),
+);
 const optionalPaidAtSchema = z.preprocess(
   emptyStringToUndefined,
   z.coerce.date().optional(),
@@ -54,9 +66,9 @@ const billingLineItemInputSchema = z.strictObject({
 
 export const billingListQueryInputSchema = z.strictObject({
   query: optionalQuerySchema,
-  status: billingStatusSchema.optional(),
-  sourceType: sourceTypeSchema.optional(),
-  balance: balanceFilterSchema.optional(),
+  status: optionalBillingStatusSchema,
+  sourceType: optionalSourceTypeSchema,
+  balance: optionalBalanceFilterSchema,
 });
 
 export const createBillingRecordInputSchema = z.strictObject({

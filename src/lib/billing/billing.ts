@@ -670,7 +670,7 @@ export async function listBillingRecords(input: unknown): Promise<{
   status: BillingStatus | "";
   query: string;
   sourceType: "TREATMENT" | "APPOINTMENT" | "";
-  balance: "OPEN" | "PAID" | "";
+  balance: "OPEN" | "PAID" | "VOID" | "";
   canWrite: boolean;
   resultLimit: 50;
 }> {
@@ -702,10 +702,12 @@ export async function listBillingRecords(input: unknown): Promise<{
         : {};
   const balanceFilter: Prisma.BillingRecordWhereInput =
     parsed.balance === "OPEN"
-      ? { balanceDue: { gt: zero } }
+      ? { balanceDue: { gt: zero }, status: { not: BillingStatus.VOID } }
       : parsed.balance === "PAID"
-        ? { balanceDue: zero }
-        : {};
+        ? { status: BillingStatus.PAID, balanceDue: zero }
+        : parsed.balance === "VOID"
+          ? { status: BillingStatus.VOID }
+          : {};
 
   const billingRecords = await prisma.billingRecord.findMany({
     where: {
