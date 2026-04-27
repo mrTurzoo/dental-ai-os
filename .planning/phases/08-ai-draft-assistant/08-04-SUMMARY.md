@@ -25,6 +25,7 @@ key-files:
     - .planning/phases/08-ai-draft-assistant/08-04-SUMMARY.md
   modified:
     - .planning/phases/08-ai-draft-assistant/08-VALIDATION.md
+    - scripts/verify-treatments-static.mjs
 
 key-decisions:
   - "Use a deterministic Node built-in static verifier for Phase 8 AI safety coverage instead of adding test tooling."
@@ -75,6 +76,7 @@ completed: 2026-04-27
 - `rg -n "Phase 8 AI static verification passed|AiArtifactStatus|AiArtifactType|OPENAI_API_KEY|ai\\.generated|AI-generated draft for staff review only|applyAi|billing summary" scripts/verify-ai-static.mjs` - passed.
 - `cmd /c "npx prisma validate && npm run lint && npx tsc --noEmit --pretty false && node scripts/verify-ai-static.mjs"` - passed after Task 2 and again as the final plan gate.
 - `rg` acceptance checks for `08-VALIDATION.md` evidence sections, exact full-suite command, role UAT language, no-writeback language, and `OPENAI_API_KEY unset` wording - passed.
+- Post-plan regression gate passed after narrowing `scripts/verify-treatments-static.mjs` so Phase 6 still forbids AI-generated treatment core behavior while allowing Phase 8's documented contextual AI draft panel.
 
 ## Decisions Made
 

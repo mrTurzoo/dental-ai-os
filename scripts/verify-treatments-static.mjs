@@ -32,6 +32,15 @@ const contents = Object.fromEntries(
 );
 
 const implementationText = Object.values(contents).join("\n");
+const treatmentCoreText = [
+  contents.schema,
+  contents.treatments,
+  contents.lifecycle,
+  contents.validation,
+  contents.actions,
+  contents.treatmentsPage,
+  contents.treatmentForm,
+].join("\n");
 
 function literal(value) {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -138,8 +147,8 @@ const forbiddenChecks = [
   ["recommendation scope", implementationText, /\brecommendation\b/i],
   ["approved treatment plan scope", implementationText, /approved treatment plan/i],
   ["clinical sign-off scope", implementationText, /clinical sign-off/i],
-  ["AI-generated scope", implementationText, /AI-generated/i],
-  ["generate note scope", implementationText, /generate note/i],
+  ["AI-generated treatment core scope", treatmentCoreText, /AI-generated/i],
+  ["generate note treatment core scope", treatmentCoreText, /generate note/i],
   ["procedure catalog scope", implementationText, /procedure catalog/i],
   ["CDT catalog scope", implementationText, /\bCDT\b/],
   ["billing automation scope", implementationText, /billing automation/i],
