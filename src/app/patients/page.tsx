@@ -86,7 +86,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
   });
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -126,7 +126,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
                 className={searchInputClassName}
                 defaultValue={data.query}
                 name="q"
-                placeholder="Search name, phone, email, or chart number"
+                placeholder="Search patient, phone, or chart number"
                 type="search"
               />
             </label>

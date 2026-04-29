@@ -4,7 +4,9 @@ import Link from "next/link";
 import {
   getClinicSettingsPageData,
   updateClinicSettings,
+  type SettingsPageData,
 } from "./actions";
+import { SettingsSubmitButton } from "./_components/settings-submit-button";
 
 type SettingsPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -19,6 +21,22 @@ const businessDayLabels = [
   { key: "saturday", label: "Saturday" },
   { key: "sunday", label: "Sunday" },
 ] as const;
+
+const inputClassName =
+  "h-10 w-full rounded-md border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] px-3 text-sm text-[oklch(0.215_0.018_235)] shadow-xs outline-none transition-colors duration-150 placeholder:text-[oklch(0.482_0.026_230)] focus:border-[oklch(0.505_0.112_170)] focus-visible:ring-2 focus-visible:ring-[oklch(0.695_0.116_175/0.32)] disabled:cursor-not-allowed disabled:opacity-60";
+
+const selectClassName = `${inputClassName} cursor-pointer`;
+
+const textareaClassName =
+  "min-h-24 w-full rounded-md border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] px-3 py-2 text-sm leading-6 text-[oklch(0.215_0.018_235)] shadow-xs outline-none transition-colors duration-150 placeholder:text-[oklch(0.482_0.026_230)] focus:border-[oklch(0.505_0.112_170)] focus-visible:ring-2 focus-visible:ring-[oklch(0.695_0.116_175/0.32)] disabled:cursor-not-allowed disabled:opacity-60";
+
+const labelClassName =
+  "text-sm font-medium text-[oklch(0.356_0.026_230)]";
+
+const metadataLabelClassName =
+  "text-xs font-medium uppercase tracking-[0.08em] text-[oklch(0.482_0.026_230)]";
+
+type NoticeTone = "success" | "warning" | "danger";
 
 function readStatus(
   value: string | string[] | undefined,
@@ -46,36 +64,148 @@ function readCount(value: string | string[] | undefined) {
 function getNotice(
   status: ReturnType<typeof readStatus>,
   invalidCount: number | null,
-) {
+): { tone: NoticeTone; title: string; description: string } | null {
   if (status === "updated") {
     return {
-      tone: "border-emerald-200 bg-emerald-50 text-emerald-700",
-      title: "Clinic Settings saved",
+      tone: "success",
+      title: "Clinic settings saved",
       description:
-        "Your clinic profile, operating defaults, and billing preferences were updated.",
+        "Changes were validated, scoped to this clinic, and recorded for audit review when fields changed.",
     };
   }
 
   if (status === "invalid") {
     return {
-      tone: "border-amber-200 bg-amber-50 text-amber-800",
+      tone: "warning",
       title: "Review the submitted values",
       description: invalidCount
-        ? `${invalidCount} field groups did not pass the server-side validation rules.`
-        : "One or more settings did not pass the server-side validation rules.",
+        ? `${invalidCount} field groups need correction before these settings can be saved.`
+        : "One or more field groups need correction before these settings can be saved.",
     };
   }
 
   if (status === "error") {
     return {
-      tone: "border-rose-200 bg-rose-50 text-rose-700",
-      title: "Update not completed",
+      tone: "danger",
+      title: "Settings were not saved",
       description:
-        "The request could not be saved safely. Please try again from this page.",
+        "The request could not be completed safely. Review the settings and try again.",
     };
   }
 
   return null;
+}
+
+function getNoticeClassName(tone: NoticeTone) {
+  if (tone === "success") {
+    return "border-[oklch(0.82_0.052_150)] bg-[oklch(0.936_0.044_150)] text-[oklch(0.31_0.075_150)]";
+  }
+
+  if (tone === "warning") {
+    return "border-[oklch(0.84_0.078_78)] bg-[oklch(0.948_0.052_78)] text-[oklch(0.38_0.072_75)]";
+  }
+
+  return "border-[oklch(0.82_0.065_25)] bg-[oklch(0.944_0.046_25)] text-[oklch(0.37_0.11_25)]";
+}
+
+function getOpenDayCount(data: SettingsPageData) {
+  return businessDayLabels.filter(
+    ({ key }) => data.settings.businessHours[key].isOpen,
+  ).length;
+}
+
+function getDefaultSlotLabel(data: SettingsPageData) {
+  const defaults = data.settings.appointmentSlotDefaults;
+  const total =
+    defaults.durationMinutes +
+    defaults.bufferBeforeMinutes +
+    defaults.bufferAfterMinutes;
+
+  return `${defaults.durationMinutes} min visit, ${total} min reserved`;
+}
+
+function TextField({
+  defaultValue,
+  inputMode,
+  label,
+  max,
+  min,
+  name,
+  required = false,
+  type = "text",
+}: {
+  defaultValue: string | number;
+  inputMode?: "numeric" | "tel";
+  label: string;
+  max?: number;
+  min?: number;
+  name: string;
+  required?: boolean;
+  type?: string;
+}) {
+  return (
+    <label className="grid gap-1.5">
+      <span className={labelClassName}>{label}</span>
+      <input
+        className={inputClassName}
+        defaultValue={defaultValue}
+        inputMode={inputMode}
+        max={max}
+        min={min}
+        name={name}
+        required={required}
+        type={type}
+      />
+    </label>
+  );
+}
+
+function SettingsPanel({
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  children: React.ReactNode;
+  description: string;
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <section className="rounded-lg border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] shadow-sm">
+      <div className="border-b border-[oklch(0.872_0.014_210)] px-5 py-4">
+        <p className={metadataLabelClassName}>{eyebrow}</p>
+        <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold leading-7 text-[oklch(0.215_0.018_235)]">
+              {title}
+            </h2>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-[oklch(0.482_0.026_230)]">
+              {description}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+function SummaryItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0 border-t border-[oklch(0.872_0.014_210)] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+      <dt className={metadataLabelClassName}>{label}</dt>
+      <dd className="mt-1 truncate text-sm font-medium text-[oklch(0.215_0.018_235)]">
+        {value}
+      </dd>
+    </div>
+  );
 }
 
 export default async function SettingsPage({
@@ -108,400 +238,343 @@ export default async function SettingsPage({
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.08),_transparent_34%),linear-gradient(180deg,_#f8fbfa_0%,_#eef7f3_100%)]">
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        <header className="rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-sm backdrop-blur">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-3">
-              <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 ring-1 ring-emerald-200">
-                Owner-only workspace
-              </span>
-              <div className="space-y-2">
-                <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-                  Clinic Settings
-                </h1>
-                <p className="max-w-3xl text-sm leading-6 text-slate-600">
-                  Manage the clinic profile, operating hours, scheduling
-                  defaults, and invoice preferences for{" "}
-                  <span className="font-semibold text-slate-900">
-                    {data.settings.displayName}
-                  </span>
-                  .
-                </p>
+    <main className="min-h-screen bg-[oklch(0.985_0.006_180)] text-[oklch(0.215_0.018_235)]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+        <header className="rounded-lg border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] shadow-sm">
+          <div className="grid gap-4 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-md border border-[oklch(0.82_0.052_150)] bg-[oklch(0.936_0.044_150)] px-2.5 py-1 text-xs font-semibold text-[oklch(0.31_0.075_150)]">
+                  Owner controls
+                </span>
+                <span className="inline-flex items-center rounded-md border border-[oklch(0.872_0.014_210)] bg-[oklch(0.962_0.009_190)] px-2.5 py-1 text-xs font-medium text-[oklch(0.356_0.026_230)]">
+                  Tenant scoped: {data.access.clinicSlug}
+                </span>
               </div>
+              <h1 className="mt-3 text-2xl font-semibold leading-8 text-[oklch(0.215_0.018_235)]">
+                Clinic settings
+              </h1>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-[oklch(0.482_0.026_230)]">
+                Maintain clinic identity, business rules, scheduling defaults,
+                and billing preferences for {data.settings.displayName}.
+              </p>
             </div>
-            <dl className="grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                  Clinic Slug
-                </dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {data.access.clinicSlug}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                  Locale
-                </dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {data.settings.locale}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <dt className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                  Timezone
-                </dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {data.settings.timezone}
-                </dd>
-              </div>
-            </dl>
+
+            <Link
+              className="inline-flex h-10 w-fit items-center justify-center rounded-md border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] px-3 text-sm font-semibold text-[oklch(0.356_0.026_230)] shadow-xs transition-colors duration-150 hover:border-[oklch(0.505_0.112_170)] hover:text-[oklch(0.365_0.088_170)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[oklch(0.695_0.116_175/0.32)]"
+              href="/settings/staff"
+            >
+              Manage staff roles
+            </Link>
           </div>
+
+          <dl className="grid gap-0 border-t border-[oklch(0.872_0.014_210)] px-5 py-4 sm:grid-cols-4">
+            <SummaryItem label="Clinic slug" value={data.access.clinicSlug} />
+            <SummaryItem label="Locale" value={data.settings.locale} />
+            <SummaryItem
+              label="Business days"
+              value={`${getOpenDayCount(data)} open`}
+            />
+            <SummaryItem
+              label="Default slot"
+              value={getDefaultSlotLabel(data)}
+            />
+          </dl>
         </header>
 
         {notice ? (
           <section
             aria-live={status === "updated" ? "polite" : "assertive"}
-            className={`rounded-xl border px-4 py-3 ${notice.tone}`}
+            className={`rounded-lg border px-4 py-3 ${getNoticeClassName(
+              notice.tone,
+            )}`}
             role={status === "updated" ? "status" : "alert"}
           >
             <p className="text-sm font-semibold">{notice.title}</p>
-            <p className="mt-1 text-sm">{notice.description}</p>
+            <p className="mt-1 text-sm leading-6">{notice.description}</p>
           </section>
         ) : null}
 
-        <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm shadow-sm sm:flex-row sm:items-center">
-          <div>
-            <p className="font-semibold text-slate-900">Staff Roles</p>
-            <p className="mt-1 text-slate-600">
-              Review owner-only staff membership roles and lifecycle controls.
-            </p>
-          </div>
-          <Link
-            className="inline-flex w-fit cursor-pointer items-center rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-            href="/settings/staff"
-          >
-            Manage Staff Roles
-          </Link>
-        </section>
+        <form action={submitSettings} className="grid gap-5">
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+            <div className="grid gap-5">
+              <SettingsPanel
+                description="These fields define the tenant identity staff see across operational workflows."
+                eyebrow="Identity"
+                title="Clinic identity and contact"
+              >
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  <TextField
+                    defaultValue={data.clinic.name}
+                    label="Legal name"
+                    name="name"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.settings.displayName}
+                    label="Display name"
+                    name="displayName"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.settings.timezone}
+                    label="Timezone"
+                    name="timezone"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.clinic.contactEmail}
+                    label="Contact email"
+                    name="contactEmail"
+                    required
+                    type="email"
+                  />
+                  <TextField
+                    defaultValue={data.clinic.contactPhone}
+                    inputMode="tel"
+                    label="Contact phone"
+                    name="contactPhone"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.clinic.country}
+                    label="Country"
+                    name="country"
+                    required
+                  />
+                  <div className="md:col-span-2">
+                    <TextField
+                      defaultValue={data.clinic.addressLine1}
+                      label="Address line 1"
+                      name="addressLine1"
+                      required
+                    />
+                  </div>
+                  <TextField
+                    defaultValue={data.clinic.addressLine2}
+                    label="Address line 2"
+                    name="addressLine2"
+                  />
+                  <TextField
+                    defaultValue={data.clinic.city}
+                    label="City"
+                    name="city"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.clinic.stateOrRegion}
+                    label="State or region"
+                    name="stateOrRegion"
+                    required
+                  />
+                  <TextField
+                    defaultValue={data.clinic.postalCode}
+                    label="Postal code"
+                    name="postalCode"
+                    required
+                  />
+                </div>
+              </SettingsPanel>
 
-        <form action={submitSettings} className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Clinic Profile
-              </h2>
-              <p className="text-sm text-slate-600">
-                Keep the tenant identity and day-to-day contact details current.
-              </p>
-            </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Legal Name</span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.name}
-                  name="name"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Display Name
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.settings.displayName}
-                  name="displayName"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Timezone</span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.settings.timezone}
-                  name="timezone"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Contact Email
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.contactEmail}
-                  name="contactEmail"
-                  required
-                  type="email"
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Contact Phone
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.contactPhone}
-                  name="contactPhone"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Country</span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.country}
-                  name="country"
-                  required
-                />
-              </label>
-              <label className="space-y-2 md:col-span-2 xl:col-span-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Address Line 1
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.addressLine1}
-                  name="addressLine1"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Address Line 2
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.addressLine2}
-                  name="addressLine2"
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">City</span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.city}
-                  name="city"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  State or Region
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.stateOrRegion}
-                  name="stateOrRegion"
-                  required
-                />
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">
-                  Postal Code
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                  defaultValue={data.clinic.postalCode}
-                  name="postalCode"
-                  required
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Business Hours
-              </h2>
-              <p className="text-sm text-slate-600">
-                Define the current business hours used by downstream scheduling
-                workflows.
-              </p>
-            </div>
-            <div className="mt-6 overflow-x-auto">
-              <table className="min-w-full border-separate border-spacing-y-3">
-                <thead>
-                  <tr className="text-left text-xs uppercase tracking-[0.16em] text-slate-500">
-                    <th className="pb-1 pr-4">Day</th>
-                    <th className="pb-1 pr-4">Status</th>
-                    <th className="pb-1 pr-4">Open</th>
-                    <th className="pb-1">Close</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {businessDayLabels.map(({ key, label }) => {
-                    const day = data.settings.businessHours[key];
-
-                    return (
-                      <tr key={key} className="text-sm text-slate-700">
-                        <th className="rounded-l-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium text-slate-900">
-                          {label}
-                        </th>
-                        <td className="border-y border-slate-200 bg-white px-4 py-3">
-                          <select
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                            defaultValue={day.isOpen ? "true" : "false"}
-                            name={`businessHours.${key}.isOpen`}
-                          >
-                            <option value="true">Open</option>
-                            <option value="false">Closed</option>
-                          </select>
-                        </td>
-                        <td className="border-y border-slate-200 bg-white px-4 py-3">
-                          <input
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                            defaultValue={day.openTime ?? ""}
-                            name={`businessHours.${key}.openTime`}
-                            type="time"
-                          />
-                        </td>
-                        <td className="rounded-r-2xl border border-slate-200 bg-white px-4 py-3">
-                          <input
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                            defaultValue={day.closeTime ?? ""}
-                            name={`businessHours.${key}.closeTime`}
-                            type="time"
-                          />
-                        </td>
+              <SettingsPanel
+                description="Scheduling modules use these hours to keep appointment availability predictable."
+                eyebrow="Business rules"
+                title="Business hours"
+              >
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-left text-sm">
+                    <caption className="sr-only">
+                      Clinic business hours by weekday
+                    </caption>
+                    <thead className="border-b border-[oklch(0.872_0.014_210)] text-xs font-semibold uppercase tracking-[0.08em] text-[oklch(0.482_0.026_230)]">
+                      <tr>
+                        <th className="py-2 pr-3">Day</th>
+                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2">Open</th>
+                        <th className="py-2 pl-3">Close</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                    </thead>
+                    <tbody className="divide-y divide-[oklch(0.872_0.014_210)]">
+                      {businessDayLabels.map(({ key, label }) => {
+                        const day = data.settings.businessHours[key];
 
-          <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex flex-col gap-1">
-                <h2 className="text-lg font-semibold text-slate-900">
-                  Appointment Defaults
+                        return (
+                          <tr key={key}>
+                            <th className="whitespace-nowrap py-3 pr-3 text-sm font-medium text-[oklch(0.215_0.018_235)]">
+                              {label}
+                            </th>
+                            <td className="px-3 py-3">
+                              <select
+                                className={selectClassName}
+                                defaultValue={day.isOpen ? "true" : "false"}
+                                name={`businessHours.${key}.isOpen`}
+                              >
+                                <option value="true">Open</option>
+                                <option value="false">Closed</option>
+                              </select>
+                            </td>
+                            <td className="px-3 py-3">
+                              <input
+                                className={inputClassName}
+                                defaultValue={day.openTime ?? ""}
+                                name={`businessHours.${key}.openTime`}
+                                type="time"
+                              />
+                            </td>
+                            <td className="py-3 pl-3">
+                              <input
+                                className={inputClassName}
+                                defaultValue={day.closeTime ?? ""}
+                                name={`businessHours.${key}.closeTime`}
+                                type="time"
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </SettingsPanel>
+
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.8fr)]">
+                <SettingsPanel
+                  description="These defaults shape appointment creation without hiding the actual reserved time."
+                  eyebrow="Scheduling"
+                  title="Appointment defaults"
+                >
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <TextField
+                      defaultValue={
+                        data.settings.appointmentSlotDefaults.durationMinutes
+                      }
+                      inputMode="numeric"
+                      label="Duration minutes"
+                      max={180}
+                      min={5}
+                      name="appointmentSlotDefaults.durationMinutes"
+                      required
+                      type="number"
+                    />
+                    <TextField
+                      defaultValue={
+                        data.settings.appointmentSlotDefaults
+                          .bufferBeforeMinutes
+                      }
+                      inputMode="numeric"
+                      label="Buffer before"
+                      max={60}
+                      min={0}
+                      name="appointmentSlotDefaults.bufferBeforeMinutes"
+                      required
+                      type="number"
+                    />
+                    <TextField
+                      defaultValue={
+                        data.settings.appointmentSlotDefaults.bufferAfterMinutes
+                      }
+                      inputMode="numeric"
+                      label="Buffer after"
+                      max={60}
+                      min={0}
+                      name="appointmentSlotDefaults.bufferAfterMinutes"
+                      required
+                      type="number"
+                    />
+                  </div>
+                </SettingsPanel>
+
+                <SettingsPanel
+                  description="Billing defaults are stored at the clinic boundary and applied to future billing records."
+                  eyebrow="Billing"
+                  title="Invoice preferences"
+                >
+                  <div className="grid gap-4">
+                    <TextField
+                      defaultValue={
+                        data.settings.billingPreferences.invoicePrefix
+                      }
+                      label="Invoice prefix"
+                      name="billingPreferences.invoicePrefix"
+                      required
+                    />
+                    <TextField
+                      defaultValue={
+                        data.settings.billingPreferences.paymentTermDays
+                      }
+                      inputMode="numeric"
+                      label="Payment term days"
+                      max={90}
+                      min={0}
+                      name="billingPreferences.paymentTermDays"
+                      required
+                      type="number"
+                    />
+                    <label className="grid gap-1.5">
+                      <span className={labelClassName}>Notes template</span>
+                      <textarea
+                        className={textareaClassName}
+                        defaultValue={
+                          data.settings.billingPreferences.notesTemplate ?? ""
+                        }
+                        name="billingPreferences.notesTemplate"
+                      />
+                    </label>
+                  </div>
+                </SettingsPanel>
+              </div>
+            </div>
+
+            <aside className="grid gap-4 xl:sticky xl:top-5">
+              <section className="rounded-lg border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] p-4 shadow-sm">
+                <p className={metadataLabelClassName}>Access</p>
+                <h2 className="mt-1 text-base font-semibold text-[oklch(0.215_0.018_235)]">
+                  RBAC enforced
                 </h2>
-                <p className="text-sm text-slate-600">
-                  Keep the standard slot duration and buffers predictable for
-                  front-desk scheduling.
+                <p className="mt-2 text-sm leading-6 text-[oklch(0.482_0.026_230)]">
+                  Only clinic owners can open and save this screen. The server
+                  action verifies ownership again before any write.
                 </p>
-              </div>
-              <div className="mt-6 grid gap-4 md:grid-cols-3">
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Duration Minutes
-                  </span>
-                  <input
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={
-                      data.settings.appointmentSlotDefaults.durationMinutes
-                    }
-                    min={5}
-                    name="appointmentSlotDefaults.durationMinutes"
-                    required
-                    type="number"
-                  />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Buffer Before
-                  </span>
-                  <input
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={
-                      data.settings.appointmentSlotDefaults.bufferBeforeMinutes
-                    }
-                    min={0}
-                    name="appointmentSlotDefaults.bufferBeforeMinutes"
-                    required
-                    type="number"
-                  />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Buffer After
-                  </span>
-                  <input
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={
-                      data.settings.appointmentSlotDefaults.bufferAfterMinutes
-                    }
-                    min={0}
-                    name="appointmentSlotDefaults.bufferAfterMinutes"
-                    required
-                    type="number"
-                  />
-                </label>
-              </div>
-            </section>
+                <dl className="mt-4 grid gap-3 text-sm">
+                  <div>
+                    <dt className={metadataLabelClassName}>Membership</dt>
+                    <dd className="mt-1 break-all font-medium text-[oklch(0.215_0.018_235)]">
+                      {data.access.membershipId}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className={metadataLabelClassName}>Tenant</dt>
+                    <dd className="mt-1 font-medium text-[oklch(0.215_0.018_235)]">
+                      {data.access.clinicSlug}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex flex-col gap-1">
-                <h2 className="text-lg font-semibold text-slate-900">Billing</h2>
-                <p className="text-sm text-slate-600">
-                  Set the default invoice prefix, payment terms, and note
-                  template for the clinic.
+              <section className="rounded-lg border border-[oklch(0.872_0.014_210)] bg-[oklch(0.998_0.004_180)] p-4 shadow-sm">
+                <p className={metadataLabelClassName}>Audit behavior</p>
+                <h2 className="mt-1 text-base font-semibold text-[oklch(0.215_0.018_235)]">
+                  Change-aware saves
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-[oklch(0.482_0.026_230)]">
+                  When saved values differ from the current record, the audit
+                  log stores changed field names without sensitive note content.
                 </p>
-              </div>
-              <div className="mt-6 grid gap-4">
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Invoice Prefix
-                  </span>
-                  <input
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm uppercase text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={data.settings.billingPreferences.invoicePrefix}
-                    name="billingPreferences.invoicePrefix"
-                    required
-                  />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Payment Term Days
-                  </span>
-                  <input
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={data.settings.billingPreferences.paymentTermDays}
-                    min={0}
-                    name="billingPreferences.paymentTermDays"
-                    required
-                    type="number"
-                  />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    Notes Template
-                  </span>
-                  <textarea
-                    className="min-h-32 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                    defaultValue={data.settings.billingPreferences.notesTemplate ?? ""}
-                    name="billingPreferences.notesTemplate"
-                  />
-                </label>
-              </div>
-            </section>
-          </div>
+              </section>
 
-          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm sm:flex-row sm:items-center">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-slate-900">
-                Tenant-safe owner controls
-              </p>
-              <p className="text-sm text-slate-600">
-                Every save is validated on the server, checked against the
-                current clinic owner membership, and revalidated for{" "}
-                <span className="font-medium text-slate-900">/settings</span>.
-              </p>
-            </div>
-            <button
-              className="inline-flex cursor-pointer items-center rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-              type="submit"
-            >
-              Save Clinic Settings
-            </button>
+              <section className="rounded-lg border border-[oklch(0.872_0.014_210)] bg-[oklch(0.962_0.009_190)] p-4">
+                <p className={metadataLabelClassName}>Save policy</p>
+                <p className="mt-2 text-sm leading-6 text-[oklch(0.356_0.026_230)]">
+                  Review clinic identity and schedule defaults before saving.
+                  Downstream appointment and billing workflows rely on these
+                  values.
+                </p>
+                <SettingsSubmitButton />
+              </section>
+            </aside>
           </div>
         </form>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

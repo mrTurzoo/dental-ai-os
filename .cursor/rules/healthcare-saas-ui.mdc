@@ -1,0 +1,13 @@
+---
+description: Healthcare SaaS visual and copy constraints for Dental AI OS.
+globs: src/**/*.tsx,src/**/*.ts
+alwaysApply: false
+---
+
+- Use a light, premium, operational healthcare SaaS aesthetic.
+- Avoid oversized spacing, nested card bloat, and decorative gradients.
+- Use cautious operational copy.
+- AI UI must present outputs as drafts requiring human review.
+- Do not imply autonomous diagnosis, treatment planning, or clinical certainty.
+- Do not expose patient-sensitive values in notices, logs, prompts, screenshots, or generic errors.
+

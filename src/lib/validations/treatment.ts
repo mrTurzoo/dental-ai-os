@@ -40,9 +40,13 @@ const optionalQuerySchema = z.preprocess(
   emptyStringToUndefined,
   z.string().trim().max(120).optional(),
 );
+const optionalTreatmentStatusSchema = z.preprocess(
+  emptyStringToUndefined,
+  treatmentStatusSchema.optional(),
+);
 
 export const treatmentListQueryInputSchema = z.strictObject({
-  status: treatmentStatusSchema.optional(),
+  status: optionalTreatmentStatusSchema,
   assignedStaffMembershipId: optionalIdSchema,
   query: optionalQuerySchema,
 });

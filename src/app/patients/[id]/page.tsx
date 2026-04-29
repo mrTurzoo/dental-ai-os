@@ -503,7 +503,7 @@ export default async function PatientDetailPage({
   const isActive = patient.status === PatientStatus.ACTIVE;
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -578,14 +578,24 @@ export default async function PatientDetailPage({
           </section>
         ) : null}
 
-        {isActive && treatmentHistory?.canWrite ? (
-          <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <Link
-              className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
-              href={`/treatments/new?patientId=${patient.id}`}
-            >
-              Create treatment
-            </Link>
+        {isActive && (appointmentHistory?.canWrite || treatmentHistory?.canWrite) ? (
+          <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center">
+            {appointmentHistory?.canWrite ? (
+              <Link
+                className="inline-flex h-11 w-fit items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={`/appointments/new?patientId=${patient.id}`}
+              >
+                Create appointment
+              </Link>
+            ) : null}
+            {treatmentHistory?.canWrite ? (
+              <Link
+                className="inline-flex h-11 w-fit items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                href={`/treatments/new?patientId=${patient.id}`}
+              >
+                Create treatment
+              </Link>
+            ) : null}
           </section>
         ) : null}
 

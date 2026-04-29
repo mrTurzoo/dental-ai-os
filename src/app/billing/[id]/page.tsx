@@ -139,7 +139,7 @@ function MoneyRow({
 
 function BillingErrorPage({ id, message }: { id: string; message: string }) {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="space-y-3">
@@ -188,13 +188,15 @@ function SummaryPanel({ record }: { record: BillingDetail }) {
         <DetailField
           label="Source treatment"
           value={
-            record.treatmentId ? (
+            record.treatmentId && record.canReadTreatments ? (
               <Link
                 className="text-emerald-700 transition-colors duration-200 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
                 href={`/treatments/${record.treatmentId}`}
               >
                 View source treatment
               </Link>
+            ) : record.treatmentId ? (
+              "Restricted to clinic owners"
             ) : (
               "Not linked"
             )
@@ -444,7 +446,7 @@ export default async function BillingDetailPage({
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="space-y-3">
@@ -469,7 +471,7 @@ export default async function BillingDetailPage({
                 >
                   {formatPatientName(record)}
                 </Link>
-                {record.treatmentId ? (
+                {record.treatmentId && record.canReadTreatments ? (
                   <>
                     {" "}
                     linked to{" "}
@@ -480,6 +482,8 @@ export default async function BillingDetailPage({
                       source treatment
                     </Link>
                   </>
+                ) : record.treatmentId ? (
+                  <> linked to restricted source treatment</>
                 ) : null}
                 {record.appointmentId ? (
                   <>

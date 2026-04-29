@@ -1,0 +1,13 @@
+---
+description: Dental AI OS UI/UX rules for frontend planning, implementation, and review.
+globs: src/**/*.tsx,src/**/*.ts,app/**/*.tsx,components/**/*.tsx,.planning/ui-ux/**/*.md
+alwaysApply: false
+---
+
+- Follow `.planning/ui-ux/UI-UX-PRINCIPLES.md`.
+- Keep application screens compact, operational, and healthcare SaaS appropriate.
+- Do not add fake metrics, placeholder records, or marketing-style dashboard sections.
+- Prefer Server Components unless interactivity requires a Client Component.
+- Preserve clinic-scoped data, RBAC visibility, auditability, and privacy-safe copy.
+- Read local Next.js docs before framework-level changes.
+

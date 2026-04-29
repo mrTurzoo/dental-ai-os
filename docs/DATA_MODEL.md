@@ -13,6 +13,12 @@ The Dental AI OS data model must support:
 
 All clinic-owned entities must explicitly carry `clinicId`. This is a hard rule, not a convention.
 
+## PWA Data Boundary
+
+The MVP Progressive Web App shell does not introduce new clinic-owned data models. Installability metadata, icons, and the service worker are application shell concerns only.
+
+PWA implementation must not add browser-side persistence for clinic-owned records in the MVP. Any future offline capability would require explicit documentation updates, tenant-scoped storage design, encryption strategy, synchronization rules, conflict handling, and audit implications before implementation.
+
 ## Main Entities
 
 ### Clinic
@@ -365,6 +371,7 @@ Notes:
 - Permission checks should exist in UI routing, server actions, and data access services
 - Billing access should be narrower than general patient visibility where needed
 - AI review permissions should be explicit and role-gated
+- Treatment read and write capabilities are clinic-owner-only in the MVP; linked treatment context in other modules must also require `treatments.read`
 
 ### Permission Model Guidance
 
@@ -387,6 +394,11 @@ Use permission capabilities in code even if the database stores only the role en
 - `audit.read`
 
 This allows implementation to map roles to capabilities without embedding permission logic everywhere.
+
+MVP treatment capability mapping:
+
+- `CLINIC_OWNER`: `treatments.read`, `treatments.write`
+- `DENTIST`, `DENTAL_ASSISTANT`, `RECEPTIONIST`, `BILLING_ADMIN`: no treatment read or write access
 
 ## Audit Log Model
 

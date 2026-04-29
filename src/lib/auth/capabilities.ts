@@ -31,8 +31,6 @@ export const capabilitiesByRole = Object.freeze({
     "patients.read",
     "patients.write",
     "appointments.read",
-    "treatments.read",
-    "treatments.write",
     "ai.request",
     "ai.review",
   ] as const satisfies readonly Capability[]),
@@ -45,8 +43,6 @@ export const capabilitiesByRole = Object.freeze({
   DENTAL_ASSISTANT: Object.freeze([
     "patients.read",
     "appointments.read",
-    "treatments.read",
-    "treatments.write",
     "ai.request",
   ] as const satisfies readonly Capability[]),
   BILLING_ADMIN: Object.freeze([

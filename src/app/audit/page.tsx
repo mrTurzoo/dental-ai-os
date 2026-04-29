@@ -20,7 +20,7 @@ const secondaryButtonClassName =
   "inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200";
 
 const moduleScopeOptions = [
-  ["required", "Patient, appointment, treatment, billing, AI"],
+  ["required", "Required modules"],
   ["system", "Staff and settings"],
   ["all", "All audit modules"],
 ] as const satisfies readonly [AuditModuleScope, string][];
@@ -58,7 +58,7 @@ function PageHeader() {
 
 function AccessDeniedPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader />
         <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
@@ -372,7 +372,7 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader />
         <Filters

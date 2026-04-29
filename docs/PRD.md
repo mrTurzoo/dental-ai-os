@@ -28,8 +28,9 @@ Small and mid-sized clinics need a modern operating system that unifies these wo
 
 ### Dentist
 
-- Needs a reliable view of patients, appointments, treatments, and clinically relevant operational notes
+- Needs a reliable view of patients, appointments, and clinically relevant operational context permitted by clinic policy
 - Wants AI assistance only as a draft aid, never as an autonomous clinical system
+- Does not receive treatment record access in the MVP unless the clinic owner role is assigned
 
 ### Receptionist
 
@@ -38,8 +39,9 @@ Small and mid-sized clinics need a modern operating system that unifies these wo
 
 ### Dental Assistant
 
-- Needs treatment-adjacent workflow support, appointment context, and task visibility
+- Needs appointment context and task visibility
 - Should have limited access based on operational need
+- Does not receive treatment record access in the MVP unless the clinic owner role is assigned
 
 ### Billing And Admin Staff
 
@@ -53,8 +55,8 @@ Small and mid-sized clinics need a modern operating system that unifies these wo
 - A receptionist registers a new patient and manages contact and scheduling details
 - Staff search for patients within their clinic and review the minimum required operational context
 - A receptionist or assistant books, reschedules, or cancels appointments
-- A dentist or assistant records treatment progress and draft treatment notes
-- Billing staff create billing records tied to completed treatments or appointments
+- A clinic owner records treatment progress and draft treatment notes in the MVP owner-only treatment workflow
+- Billing staff create billing records tied to permitted billing source context; clinic owners may use completed treatment context
 - Staff use AI to generate draft summaries, draft follow-up messages, or draft internal notes for review
 - Managers review audit logs to understand who changed what and when
 
@@ -84,16 +86,17 @@ Small and mid-sized clinics need a modern operating system that unifies these wo
 
 ### 4. Treatment Tracking
 
-1. Clinical staff create treatment records linked to a patient, appointment, and clinic
+1. Clinic owners create treatment records linked to a patient, appointment, and clinic
 2. Treatments progress through defined operational states
-3. Staff can add structured notes and status updates
+3. Clinic owners can add structured notes and status updates
 4. Treatment changes are logged without storing unnecessary sensitive content in logs
 
 ### 5. Billing Workflow
 
-1. Billing staff create billing records tied to the appropriate clinic, patient, and treatment context
+1. Billing staff create billing records tied to the appropriate clinic, patient, and permitted source context
 2. Charges, adjustments, payment status, and invoice state are tracked
 3. Billing changes are auditable and role-restricted
+4. Treatment-linked billing context requires clinic owner treatment access
 
 ### 6. AI-Assisted Drafting
 
@@ -114,6 +117,7 @@ The MVP must deliver a realistic first release that proves clinic operations, te
 - Role-based access control for all staff-facing features
 - Cross-cutting audit logging for patient, appointment, treatment, billing, and AI actions
 - Demo/mock data policy for all development and test workflows
+- Responsive, installable Progressive Web App shell for mobile home screen access without native app store distribution
 
 ### Module Features
 
@@ -153,12 +157,13 @@ The MVP must deliver a realistic first release that proves clinic operations, te
 - Create and track treatment records and statuses
 - Associate treatments with patients, appointments, and assigned staff
 - Support draft treatment notes and operational tracking
+- Restrict treatment read and write access to the clinic owner role only in the MVP
 
 #### Billing
 
 - Create invoices or billing records
 - Track charges, payment status, and adjustments
-- Associate billing records to patients and treatments where applicable
+- Associate billing records to patients and, for clinic owners, treatments where applicable
 
 #### AI Assistant
 
@@ -185,7 +190,7 @@ The MVP must deliver a realistic first release that proves clinic operations, te
 - Inventory management
 - Multi-location enterprise rollups across parent organizations
 - Advanced analytics, forecasting, or benchmarking
-- Native mobile applications
+- Native mobile applications; the MVP may provide a responsive installable PWA shell, but not app-store-distributed iOS or Android apps
 - External EHR interoperability or standards integrations
 
 ## Success Criteria

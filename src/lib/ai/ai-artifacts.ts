@@ -39,6 +39,7 @@ const aiAccessError =
 type AiReadAccess = CurrentClinicContext & {
   canRequestAi: boolean;
   canReviewAi: boolean;
+  canReadTreatments: boolean;
 };
 
 export type AiArtifactSafeContext = {
@@ -303,6 +304,7 @@ async function requireAiReadAccess(): Promise<AiReadAccess> {
   const role = access.role as StaffRole;
   const canRequestAi = hasCapability(role, "ai.request");
   const canReviewAi = hasCapability(role, "ai.review");
+  const canReadTreatments = hasCapability(role, "treatments.read");
 
   if (!canRequestAi && !canReviewAi) {
     throw new Error(aiAccessError);
@@ -312,6 +314,7 @@ async function requireAiReadAccess(): Promise<AiReadAccess> {
     ...access,
     canRequestAi,
     canReviewAi,
+    canReadTreatments,
   };
 }
 
@@ -376,12 +379,15 @@ export async function listAiArtifacts(input?: unknown): Promise<{
 }> {
   const access = await requireAiReadAccess();
   const parsed = aiArtifactListQueryInputSchema.parse(input ?? {});
+  const treatmentVisibilityFilter: Prisma.AiArtifactWhereInput =
+    access.canReadTreatments ? {} : { treatmentId: null };
   const where = {
     clinicId: access.clinicId,
     status: parsed.status,
     artifactType: parsed.artifactType,
     requestedByMembershipId: parsed.requesterMembershipId,
     ...contextTypeWhere(parsed.contextType),
+    ...treatmentVisibilityFilter,
   } satisfies Prisma.AiArtifactWhereInput;
   const [artifacts, requesterRecords] = await Promise.all([
     prisma.aiArtifact.findMany({
@@ -391,7 +397,7 @@ export async function listAiArtifacts(input?: unknown): Promise<{
       select: aiArtifactSelect,
     }),
     prisma.aiArtifact.findMany({
-      where: { clinicId: access.clinicId },
+      where: { clinicId: access.clinicId, ...treatmentVisibilityFilter },
       distinct: ["requestedByMembershipId"],
       orderBy: { requestedByMembershipId: "asc" },
       select: {
@@ -428,6 +434,10 @@ export async function listAiArtifacts(input?: unknown): Promise<{
 
 export async function getAiDraftRequestOptions(): Promise<AiDraftRequestOptions> {
   const access = await requireCapability("ai.request");
+  const canReadTreatments = hasCapability(
+    access.role as StaffRole,
+    "treatments.read",
+  );
   const [patients, appointments, treatments] = await Promise.all([
     prisma.patient.findMany({
       where: {
@@ -452,19 +462,21 @@ export async function getAiDraftRequestOptions(): Promise<AiDraftRequestOptions>
         status: true,
       },
     }),
-    prisma.treatment.findMany({
-      where: {
-        clinicId: access.clinicId,
-      },
-      orderBy: [{ updatedAt: "desc" }],
-      take: 50,
-      select: {
-        id: true,
-        patientId: true,
-        appointmentId: true,
-        status: true,
-      },
-    }),
+    canReadTreatments
+      ? prisma.treatment.findMany({
+          where: {
+            clinicId: access.clinicId,
+          },
+          orderBy: [{ updatedAt: "desc" }],
+          take: 50,
+          select: {
+            id: true,
+            patientId: true,
+            appointmentId: true,
+            status: true,
+          },
+        })
+      : Promise.resolve([]),
   ]);
 
   return {
@@ -518,6 +530,10 @@ export async function getAiArtifactDetail(
     throw new Error(aiAccessError);
   }
 
+  if (artifact.treatmentId && !access.canReadTreatments) {
+    throw new Error(aiAccessError);
+  }
+
   return toDetail(access, artifact);
 }
 
@@ -536,6 +552,10 @@ export async function getAiArtifactsForContext(input: {
   let where: Prisma.AiArtifactWhereInput = { clinicId: access.clinicId };
 
   if (input.treatmentId) {
+    if (!access.canReadTreatments) {
+      return null;
+    }
+
     const treatment = await prisma.treatment.findFirst({
       where: { id: input.treatmentId, clinicId: access.clinicId },
       select: { id: true },
@@ -560,6 +580,9 @@ export async function getAiArtifactsForContext(input: {
     }
 
     where = { ...where, appointmentId: appointment.id };
+    if (!access.canReadTreatments) {
+      where = { ...where, treatmentId: null };
+    }
     requestHref = access.canRequestAi
       ? `/ai/new?appointmentId=${encodeURIComponent(appointment.id)}`
       : null;
@@ -574,6 +597,9 @@ export async function getAiArtifactsForContext(input: {
     }
 
     where = { ...where, patientId: patient.id };
+    if (!access.canReadTreatments) {
+      where = { ...where, treatmentId: null };
+    }
     requestHref = access.canRequestAi
       ? `/ai/new?patientId=${encodeURIComponent(patient.id)}`
       : null;
@@ -601,6 +627,14 @@ export async function requestAiDraft(
 ): Promise<AiArtifactMutationAuditMetadata> {
   const access = await requireCapability("ai.request");
   const parsed = requestAiDraftInputSchema.parse(input);
+
+  if (
+    parsed.treatmentId &&
+    !hasCapability(access.role as StaffRole, "treatments.read")
+  ) {
+    throw new Error(aiAccessError);
+  }
+
   const draftContext = await buildAiDraftContext({
     clinicId: access.clinicId,
     artifactType: parsed.artifactType,

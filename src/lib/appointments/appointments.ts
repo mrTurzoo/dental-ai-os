@@ -275,6 +275,7 @@ export type PatientAppointmentHistoryItem = {
 
 export type PatientAppointmentHistory = {
   timezone: string;
+  canWrite: boolean;
   upcoming: PatientAppointmentHistoryItem[];
   recent: PatientAppointmentHistoryItem[];
 };
@@ -1268,6 +1269,7 @@ export async function getPatientAppointmentHistory(
 
   return {
     timezone: access.timezone,
+    canWrite: hasCapability(access.role as StaffRole, "appointments.write"),
     upcoming: upcoming.map((appointment) =>
       toPatientAppointmentHistoryItem(appointment, access.timezone),
     ),

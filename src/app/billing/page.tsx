@@ -97,7 +97,7 @@ function StatusBadge({ status }: { status: BillingListItem["status"] }) {
 
 function AccessDeniedPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader canWrite={false} />
         <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
@@ -373,7 +373,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader canWrite={data.canWrite} />
         <Filters

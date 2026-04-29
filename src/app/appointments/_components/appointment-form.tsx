@@ -25,6 +25,9 @@ type AppointmentFormProps = {
   appointmentId?: string;
   submitLabel: "Create appointment" | "Save appointment" | "Reschedule appointment";
   defaultDurationMinutes: number;
+  defaults?: {
+    patientId?: string;
+  };
 };
 
 type FormControlProps = {
@@ -165,6 +168,7 @@ export function AppointmentForm({
   appointmentId,
   submitLabel,
   defaultDurationMinutes,
+  defaults,
 }: AppointmentFormProps) {
   async function validatedAction(
     previousState: AppointmentFormActionState,
@@ -185,6 +189,12 @@ export function AppointmentForm({
   const showDetailFields = mode === "create" || mode === "edit";
   const showPatientField = mode === "create" || mode === "edit";
   const currentAppointmentId = appointmentId ?? appointment?.appointmentId ?? "";
+  const defaultPatientId =
+    appointment?.patientId ??
+    (defaults?.patientId &&
+    options.patients.some((patient) => patient.patientId === defaults.patientId)
+      ? defaults.patientId
+      : "");
 
   return (
     <form
@@ -276,13 +286,13 @@ export function AppointmentForm({
             <Field field="patientId" fieldErrors={fieldErrors} label="Patient">
               {({ id, errorId, hasError }) => (
                 <select
-                  aria-describedby={errorId}
-                  aria-invalid={hasError}
-                  className={inputClassName}
-                  defaultValue={readAppointmentValue(appointment, "patientId")}
-                  id={id}
-                  name="patientId"
-                  required
+                aria-describedby={errorId}
+                aria-invalid={hasError}
+                className={inputClassName}
+                defaultValue={defaultPatientId}
+                id={id}
+                name="patientId"
+                required
                 >
                   <option value="">Select an active patient</option>
                   {options.patients.map((patient) => (

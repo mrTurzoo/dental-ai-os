@@ -35,6 +35,7 @@ The following are prohibited in MVP and future work unless the product policy is
 - Any feature that implies certainty, approval, or clinical sign-off from the model
 - Sending real patient-sensitive data to external AI systems
 - Invisible or background AI actions that modify operational records without human review
+- Push notifications or PWA background behavior that exposes AI output text, prompts, patient context, or approval-sensitive content outside the authenticated app
 
 ## Human Review Rules
 
@@ -50,12 +51,14 @@ The following are prohibited in MVP and future work unless the product policy is
 - Only authorized staff may request AI actions
 - Only authorized staff may approve AI outputs for operational use
 - Approval rights may be narrower than request rights
+- AI request and review surfaces must not expose linked treatment context unless the actor also has treatment read permission
 
 ### UX Requirements
 
 - AI-generated content must be visibly labeled as draft-only
 - The interface must not imply the AI has verified medical accuracy
 - Users must understand that human judgment is still required
+- Mobile or PWA presentation must preserve the same draft-only labels, review actions, and safety language as desktop surfaces
 
 ## Prompt And Data Safety Rules
 

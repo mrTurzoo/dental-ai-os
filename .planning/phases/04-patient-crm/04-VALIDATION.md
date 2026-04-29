@@ -1,8 +1,8 @@
 ---
 phase: 04
 slug: patient-crm
-status: blocked
-nyquist_compliant: false
+status: complete
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-04-25
 ---
@@ -90,9 +90,11 @@ created: 2026-04-25
 
 Update this result before Phase 4 final sign-off:
 
-Manual smoke checklist result: blocked - no interactive authenticated browser session or manual role/tenant harness is available in this executor context.
+Manual smoke checklist result: completed - browser smoke verified Patient CRM list, create, detail, archive, archived filter, and billing-admin read-only RBAC behavior.
 
-2026-04-26: Automated and static validation passed, including RBAC token checks, tenant-scoped DAL checks, archive-only lifecycle checks, audit-redaction checks, and downstream-boundary checks. Manual smoke remains blocked until an interactive authenticated browser session or equivalent role/tenant harness verifies RBAC smoke, tenant isolation smoke, archive behavior smoke, and UI smoke end to end. Impacted requirements: PAT-01, PAT-02, PAT-03, PAT-04, PAT-05. Automated/static checks still passed.
+2026-04-26: Automated and static validation passed, including RBAC token checks, tenant-scoped DAL checks, archive-only lifecycle checks, audit-redaction checks, and downstream-boundary checks.
+
+2026-04-26: Human browser smoke completed. Evidence included successful `/patients`, `/patients/new`, create redirect, patient detail, archive action, archived filter, and read-only billing-admin access checks. Billing admin could load patient list/detail while direct edit access was denied by `requireCapability`, confirming server-side RBAC.
 
 Allowed final values:
 
@@ -108,6 +110,6 @@ Allowed final values:
 - [x] Wave 0 gaps are explicit and deferred by current project testing direction
 - [x] No watch-mode flags
 - [x] Feedback latency < 120s for automated checks
-- [ ] `nyquist_compliant: true` set in frontmatter after automated and manual checks pass or accepted gaps are documented
+- [x] `nyquist_compliant: true` set in frontmatter after automated and manual checks pass or accepted gaps are documented
 
-**Approval:** blocked - manual smoke requires an interactive authenticated browser session or equivalent role/tenant harness.
+**Approval:** complete - automated/static validation and human browser smoke passed.

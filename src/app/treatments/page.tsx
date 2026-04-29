@@ -93,7 +93,7 @@ function StatusBadge({ status }: { status: TreatmentStatus }) {
 
 function AccessDeniedPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -114,7 +114,7 @@ function AccessDeniedPage() {
         </header>
 
         <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
-          Treatment access requires clinical treatment permissions.
+          Treatment access requires clinic owner permissions.
         </section>
       </div>
     </main>
@@ -197,7 +197,7 @@ export default async function TreatmentsPage({
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -224,7 +224,7 @@ export default async function TreatmentsPage({
 
         {!data.canWrite ? (
           <section className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
-            You can view treatments. Status changes and notes require treatment write access.
+            You can view treatments. Status changes and notes require clinic owner treatment access.
           </section>
         ) : null}
 

@@ -1,8 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.985 0.006 180);
+  --foreground: oklch(0.215 0.018 235);
+  --surface: oklch(0.998 0.004 180);
+  --surface-muted: oklch(0.962 0.009 190);
+  --surface-subtle: oklch(0.936 0.012 205);
+  --border: oklch(0.872 0.014 210);
+  --border-strong: oklch(0.744 0.021 215);
+  --muted: oklch(0.482 0.026 230);
+  --muted-strong: oklch(0.356 0.026 230);
+  --primary: oklch(0.505 0.112 170);
+  --primary-hover: oklch(0.435 0.108 170);
+  --primary-foreground: oklch(0.985 0.006 180);
+  --primary-subtle: oklch(0.938 0.043 170);
+  --info: oklch(0.536 0.104 220);
+  --info-subtle: oklch(0.938 0.035 220);
+  --success: oklch(0.528 0.118 150);
+  --success-subtle: oklch(0.936 0.044 150);
+  --warning: oklch(0.642 0.126 75);
+  --warning-subtle: oklch(0.948 0.052 78);
+  --danger: oklch(0.548 0.151 25);
+  --danger-subtle: oklch(0.944 0.046 25);
+  --focus: oklch(0.695 0.116 175);
 }
 
 @theme inline {
@@ -12,15 +32,205 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer components {
+  .da-page {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .da-page * {
+    border-color: var(--border);
+  }
+
+  .da-page :is(h1, h2, h3, p, dd, dt, th, td, a) {
+    overflow-wrap: break-word;
+  }
+
+  .da-page :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--focus) 45%, transparent);
+    outline-offset: 2px;
+  }
+
+  .da-page :is(input, select, textarea) {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--foreground);
+    border-radius: 0.5rem;
+  }
+
+  .da-page :is(input, select, textarea)::placeholder {
+    color: var(--muted);
+  }
+
+  .da-page :is(input, select, textarea):focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--focus) 28%, transparent);
+  }
+
+  .da-page :is(input, select, textarea):disabled {
+    background: var(--surface-muted);
+    color: var(--muted);
+  }
+
+  .da-page :is(.rounded-2xl, .rounded-xl, .rounded-lg) {
+    border-radius: 0.5rem !important;
+  }
+
+  .da-page .bg-slate-50,
+  .da-page .bg-slate-100 {
+    background-color: var(--surface-muted) !important;
+  }
+
+  .da-page .bg-white,
+  .da-page .bg-white\/95 {
+    background-color: var(--surface) !important;
+  }
+
+  .da-page .bg-emerald-600,
+  .da-page .bg-slate-900 {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+  }
+
+  .da-page .bg-amber-700 {
+    background-color: oklch(0.46 0.102 75) !important;
+    color: var(--primary-foreground) !important;
+  }
+
+  .da-page .bg-rose-700 {
+    background-color: var(--danger) !important;
+    color: var(--primary-foreground) !important;
+  }
+
+  .da-page .bg-slate-300 {
+    background-color: var(--border-strong) !important;
+    color: var(--primary-foreground) !important;
+  }
+
+  .da-page .hover\:bg-emerald-700:hover,
+  .da-page .hover\:bg-slate-900:hover {
+    background-color: var(--primary-hover) !important;
+  }
+
+  .da-page .hover\:bg-amber-800:hover {
+    background-color: oklch(0.39 0.098 75) !important;
+  }
+
+  .da-page .hover\:bg-rose-800:hover {
+    background-color: oklch(0.47 0.145 25) !important;
+  }
+
+  .da-page .bg-emerald-50 {
+    background-color: var(--success-subtle) !important;
+  }
+
+  .da-page .bg-sky-50,
+  .da-page .bg-cyan-50 {
+    background-color: var(--info-subtle) !important;
+  }
+
+  .da-page .bg-amber-50 {
+    background-color: var(--warning-subtle) !important;
+  }
+
+  .da-page .bg-rose-50 {
+    background-color: var(--danger-subtle) !important;
+  }
+
+  .da-page .text-white {
+    color: var(--primary-foreground) !important;
+  }
+
+  .da-page :is(.text-slate-950, .text-slate-900) {
+    color: var(--foreground) !important;
+  }
+
+  .da-page :is(.text-slate-800, .text-slate-700) {
+    color: var(--muted-strong) !important;
+  }
+
+  .da-page :is(.text-slate-600, .text-slate-500, .text-slate-400) {
+    color: var(--muted) !important;
+  }
+
+  .da-page :is(.text-emerald-800, .text-emerald-700) {
+    color: oklch(0.31 0.075 150) !important;
+  }
+
+  .da-page :is(.text-sky-800, .text-cyan-800) {
+    color: oklch(0.34 0.087 220) !important;
+  }
+
+  .da-page :is(.text-amber-900, .text-amber-800, .text-amber-700) {
+    color: oklch(0.38 0.072 75) !important;
+  }
+
+  .da-page :is(.text-rose-900, .text-rose-800, .text-rose-700) {
+    color: oklch(0.37 0.11 25) !important;
+  }
+
+  .da-page :is(.border-slate-200, .border-slate-300) {
+    border-color: var(--border) !important;
+  }
+
+  .da-page :is(.border-emerald-200, .border-emerald-300) {
+    border-color: oklch(0.82 0.052 150) !important;
+  }
+
+  .da-page :is(.border-sky-200, .border-cyan-200) {
+    border-color: oklch(0.82 0.052 220) !important;
+  }
+
+  .da-page :is(.border-amber-200, .border-amber-300) {
+    border-color: oklch(0.84 0.078 78) !important;
+  }
+
+  .da-page :is(.border-rose-200, .border-rose-300) {
+    border-color: oklch(0.82 0.065 25) !important;
+  }
+
+  .da-page .divide-slate-200 > :not(:last-child) {
+    border-color: var(--border) !important;
+  }
+
+  .da-page :is(.shadow-sm, .shadow-xs) {
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 5%, transparent) !important;
+  }
+
+  .da-page .backdrop-blur {
+    backdrop-filter: none !important;
+  }
+
+  .da-page table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .da-page th {
+    white-space: nowrap;
+  }
+
+  .da-page :is(button, a.inline-flex, span.inline-flex) {
+    white-space: nowrap;
+  }
+
+  .da-page thead {
+    background: var(--surface-muted);
+    color: var(--muted);
+  }
+
+  .da-page tbody tr:hover {
+    background: var(--surface-muted);
+  }
+
+  .da-page summary {
+    color: var(--primary);
+  }
 }

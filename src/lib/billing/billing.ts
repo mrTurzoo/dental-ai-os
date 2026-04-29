@@ -100,6 +100,7 @@ export type BillingDetail = BillingListItem &
       }
     >;
     canWrite: boolean;
+    canReadTreatments: boolean;
   };
 
 export type BillingFormOptions = {
@@ -286,6 +287,7 @@ function toBillingListItem(record: BillingRecordForList): BillingListItem {
 function toBillingDetail(
   record: BillingRecordWithLines,
   canWrite: boolean,
+  canReadTreatments: boolean,
 ): BillingDetail {
   const result = {
     ...toBillingListItem(record),
@@ -302,6 +304,7 @@ function toBillingDetail(
         sortOrder: lineItem.sortOrder,
       })),
     canWrite,
+    canReadTreatments,
   } as BillingDetail;
 
   result["note"] = record.note ?? "";
@@ -535,6 +538,10 @@ export async function validateBillingTreatmentSource({
   access: BillingAccess;
   treatmentId: string;
 }) {
+  if (!hasCapability(access.role as StaffRole, "treatments.read")) {
+    throw new Error(billingTreatmentError);
+  }
+
   const treatment = await prisma.treatment.findFirst({
     where: {
       id: treatmentId,
@@ -785,6 +792,7 @@ export async function getBillingRecordDetail(
   return toBillingDetail(
     billingRecord,
     hasCapability(access.role as StaffRole, "billing.write"),
+    hasCapability(access.role as StaffRole, "treatments.read"),
   );
 }
 
@@ -857,6 +865,11 @@ export async function getTreatmentBillingContext(
   treatmentId: string,
 ): Promise<LinkedTreatmentBillingContext> {
   const access = await requireCapability("billing.read");
+
+  if (!hasCapability(access.role as StaffRole, "treatments.read")) {
+    throw new Error(billingAccessError);
+  }
+
   const treatment = await prisma.treatment.findFirst({
     where: {
       id: treatmentId,
@@ -985,6 +998,10 @@ export async function getBillingFormOptions(defaults?: {
   appointmentId?: string;
 }): Promise<BillingFormOptions> {
   const access = await requireCapability("billing.write");
+  const canReadTreatments = hasCapability(
+    access.role as StaffRole,
+    "treatments.read",
+  );
 
   if (defaults?.patientId) {
     await validateActiveBillingPatient(access, defaults.patientId);
@@ -1019,24 +1036,26 @@ export async function getBillingFormOptions(defaults?: {
         lastName: true,
       },
     }),
-    prisma.treatment.findMany({
-      where: {
-        clinicId: access.clinicId,
-        status: TreatmentStatus.COMPLETED,
-        patient: { status: PatientStatus.ACTIVE },
-        billingRecord: { is: null },
-      },
-      orderBy: [{ completedAt: "desc" }, { updatedAt: "desc" }],
-      take: 100,
-      select: {
-        id: true,
-        patientId: true,
-        appointmentId: true,
-        title: true,
-        code: true,
-        completedAt: true,
-      },
-    }),
+    canReadTreatments
+      ? prisma.treatment.findMany({
+          where: {
+            clinicId: access.clinicId,
+            status: TreatmentStatus.COMPLETED,
+            patient: { status: PatientStatus.ACTIVE },
+            billingRecord: { is: null },
+          },
+          orderBy: [{ completedAt: "desc" }, { updatedAt: "desc" }],
+          take: 100,
+          select: {
+            id: true,
+            patientId: true,
+            appointmentId: true,
+            title: true,
+            code: true,
+            completedAt: true,
+          },
+        })
+      : Promise.resolve([]),
     prisma.appointment.findMany({
       where: {
         clinicId: access.clinicId,
@@ -1083,7 +1102,7 @@ export async function getBillingFormOptions(defaults?: {
     })),
     defaults: {
       patientId: defaults?.patientId ?? "",
-      treatmentId: defaults?.treatmentId ?? "",
+      treatmentId: canReadTreatments ? (defaults?.treatmentId ?? "") : "",
       appointmentId: defaults?.appointmentId ?? "",
     },
   };
@@ -1118,6 +1137,13 @@ export async function getBillingRecordFormData(
 
   if (!canEditBillingRecord(billingRecord.status)) {
     throw new Error(draftEditError);
+  }
+
+  if (
+    billingRecord.treatmentId &&
+    !hasCapability(access.role as StaffRole, "treatments.read")
+  ) {
+    throw new Error(billingAccessError);
   }
 
   return toBillingFormData(billingRecord);

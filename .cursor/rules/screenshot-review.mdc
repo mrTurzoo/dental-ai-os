@@ -1,0 +1,12 @@
+---
+description: Screenshot review and responsive QA rules for Dental AI OS.
+globs: tests/ui/**/*.ts,.planning/ui-ux/**/*.md,src/**/*.tsx,components/**/*.tsx
+alwaysApply: false
+---
+
+- Use `.planning/ui-ux/SCREENSHOT-REVIEW.md` for visual finding format.
+- Capture or review the required viewports: 320, 375, 414, 768, 1024, and 1440 widths.
+- Flag overflow, clipped text, hidden actions, weak hierarchy, nested card bloat, and oversized spacing.
+- Verify screenshots use demo or mock data only.
+- Link screenshot paths from the phase screenshot manifest and verification docs.
+- Treat automated screenshots as evidence; visual judgment still requires human or agent review.

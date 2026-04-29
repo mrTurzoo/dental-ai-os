@@ -1,0 +1,14 @@
+---
+description: shadcn/ui component selection and consistency rules for Dental AI OS.
+globs: src/**/*.tsx,src/**/*.ts,components/**/*.tsx
+alwaysApply: false
+---
+
+- Verify shadcn is initialized before assuming components exist.
+- Use the smallest component set needed for the workflow.
+- Use tables for tabular data on desktop.
+- Use intentional mobile table behavior: scroll wrapper or stacked cards.
+- Use dialogs only for meaningful confirmations.
+- Use badges for status, not decoration.
+- Do not introduce third-party component registries without documentation approval.
+

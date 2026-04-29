@@ -55,6 +55,7 @@ Security is not a later hardening phase. It is a foundational requirement that m
 - Permissions are granted through clinic membership, not only authentication
 - The platform should enforce least privilege rather than broad role access
 - Sensitive financial and AI review actions should be more restricted than basic operational viewing
+- Treatment record access is restricted to clinic owners only in the MVP, including read, write, status changes, and linked treatment context exposed through AI or billing workflows
 
 ### Enforcement Layers
 
@@ -164,6 +165,18 @@ Audit logs are mandatory for actions involving:
 - Label sample clinics and users clearly as demo entities
 - Keep demo scenarios realistic enough to validate workflows without mimicking real people
 
+## Progressive Web App Security
+
+The MVP PWA is limited to installability and app-like presentation of the existing web application. It must not provide offline access to authenticated clinic-owned records.
+
+Service worker behavior must:
+
+- Avoid caching patient, appointment, treatment, billing, AI artifact, audit log, or authenticated dashboard responses
+- Avoid storing user-entered content, prompts, AI outputs, or billing details in browser-managed caches
+- Use no-cache service worker headers so browser clients receive service worker updates promptly
+- Keep notification payloads, if added later, free of patient-sensitive content and scoped to safe operational alerts
+- Preserve the same server-side tenant isolation, RBAC, audit logging, and AI review rules as the desktop web app
+
 ## Secure-By-Default Product Expectations
 
 - New clinic-owned models must include `clinicId`
@@ -171,6 +184,7 @@ Audit logs are mandatory for actions involving:
 - New patient, appointment, treatment, billing, and AI features must emit audit events
 - New logs must be reviewed for sensitive content exposure risk
 - New AI features must pass the AI policy before implementation
+- New cross-module links to treatment records must check `treatments.read` before exposing treatment identifiers, labels, or navigation
 
 ## Release Gate
 

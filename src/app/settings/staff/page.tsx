@@ -78,8 +78,8 @@ export default async function StaffRolesPage({
   ).length;
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.08),_transparent_34%),linear-gradient(180deg,_#f8fbfa_0%,_#eef7f3_100%)] text-slate-950">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="da-page">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
         <header className="rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-3">
@@ -88,7 +88,7 @@ export default async function StaffRolesPage({
               </span>
               <div className="space-y-2">
                 <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-                  Staff Roles
+                  Staff roles
                 </h1>
                 <p className="max-w-3xl text-sm leading-6 text-slate-600">
                   Create clinic staff memberships and manage role or lifecycle
@@ -141,14 +141,14 @@ export default async function StaffRolesPage({
             className="inline-flex w-fit cursor-pointer items-center rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-800 transition-colors duration-200 hover:border-emerald-500 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
             href="/settings"
           >
-            Back to Settings
+            Back to settings
           </Link>
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-semibold text-slate-900">
-              Create Staff Membership
+              Create staff membership
             </h2>
             <p className="text-sm leading-6 text-slate-600">
               Add a clinic staff member with the role they need for their
@@ -202,7 +202,7 @@ export default async function StaffRolesPage({
                 className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
                 type="submit"
               >
-                Create Membership
+                Create membership
               </button>
             </div>
           </form>
@@ -212,7 +212,7 @@ export default async function StaffRolesPage({
           <div className="flex flex-col gap-1 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-slate-900">
-                Current Staff
+                Current staff
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 Review membership details before changing role or status.

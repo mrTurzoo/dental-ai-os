@@ -21,6 +21,7 @@ The MVP is not a full dental ERP, full EHR, or autonomous AI system. It is a pri
 - Audit event capture for required regulated or sensitive operational actions
 - Read-only audit log visibility for authorized users
 - Development and testing limited to demo/mock data only
+- Responsive, installable Progressive Web App shell for mobile staff access using the same web application and tenant controls
 
 ## Excluded From MVP
 
@@ -29,7 +30,8 @@ The MVP is not a full dental ERP, full EHR, or autonomous AI system. It is a pri
 - External payment processor integration
 - Insurance submission or clearinghouse workflows
 - Patient self-service portal or online booking
-- Native mobile apps
+- Native iOS or Android apps distributed through app stores
+- Offline access to clinic-owned patient, appointment, treatment, billing, AI, or audit data
 - Imaging or radiograph handling
 - Inventory and procurement management
 - Telephony, SMS, and production email delivery integrations
@@ -140,16 +142,18 @@ Included:
 - Linkage to patient and optional appointment
 - Assigned clinical staff where needed
 - Draft notes and treatment workflow metadata
+- Owner-only access for reading, creating, updating, and changing treatment status in the MVP
 
 Excluded:
 
 - Autonomous treatment planning
 - Imaging workflows
 - Deep odontogram or specialty charting tools
+- Non-owner treatment record access for dentists, dental assistants, receptionists, or billing/admin staff
 
 Exit condition:
 
-- Authorized clinical staff can document and track treatment progress operationally
+- Clinic owners can document and track treatment progress operationally while non-owner roles are denied treatment record access
 
 ### 7. Billing
 
@@ -158,6 +162,7 @@ Included:
 - Billing record creation tied to patient and clinic context
 - Line items, totals, adjustments, balance state, and payment status
 - Staff-restricted visibility and editing
+- Treatment-linked billing source selection only when the actor also has owner-only treatment read access
 
 Excluded:
 
@@ -237,6 +242,7 @@ Important implementation note:
 - Logs avoid unnecessary sensitive content
 - Demo/mock data is the only allowed data class in development and test environments
 - AI features are clearly draft-only and require human review before use
+- PWA behavior does not cache authenticated clinic-owned records or sensitive workflow content for offline use
 
 ### Module Acceptance Criteria
 
@@ -268,7 +274,8 @@ Important implementation note:
 #### Treatments
 
 - Treatment records are linked correctly and update through valid workflow states
-- Clinical roles can perform allowed actions while non-clinical roles are restricted
+- Only clinic owners can read or mutate treatment records in the MVP
+- Non-owner roles cannot access treatment records directly or through linked AI and billing context surfaces
 
 #### Billing
 

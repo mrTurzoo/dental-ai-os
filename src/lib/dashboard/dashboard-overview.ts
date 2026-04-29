@@ -213,16 +213,6 @@ function getRoleQueue(
         moduleKey: "patients",
       },
       {
-        id: "dentist-treatment-readiness",
-        label: "Treatment workflow readiness",
-        priority: "treatment",
-        status: "available",
-        detail:
-          "Track treatment records, assignments, and operational draft notes.",
-        capability: "treatments.read",
-        moduleKey: "treatments",
-      },
-      {
         id: "dentist-ai-review",
         label: "AI review readiness",
         priority: "clinical",
@@ -263,15 +253,6 @@ function getRoleQueue(
         detail: "View today's schedule and near-term appointment context.",
         capability: "appointments.read",
         moduleKey: "appointments",
-      },
-      {
-        id: "assistant-treatment-support",
-        label: "Treatment support readiness",
-        priority: "treatment",
-        status: "available",
-        detail: "Track treatment records, assignments, and operational draft notes.",
-        capability: "treatments.write",
-        moduleKey: "treatments",
       },
       {
         id: "assistant-ai-request",

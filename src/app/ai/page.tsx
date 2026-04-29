@@ -128,7 +128,7 @@ function PageHeader({ canRequest }: { canRequest: boolean }) {
 
 function AccessDeniedPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader canRequest={false} />
         <DraftOnlyNotice />
@@ -359,7 +359,7 @@ export default async function AiPage({ searchParams }: AiPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="da-page">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader canRequest={data.canRequest} />
         <DraftOnlyNotice />
